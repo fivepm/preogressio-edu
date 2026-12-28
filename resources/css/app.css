@@ -1,0 +1,154 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --color-navy: #003461;
+    --color-navy-dark: #002342;
+    --color-navy-ink: #0F2438;
+    --color-slate-body: #334155;
+    --color-slate-muted: #52637A;
+    --color-gold: #F4A93C;
+    --color-yellow: #FBBC30;
+    --color-gold-deep: #E49A39;
+    --color-mist: #F3F6FA;
+    --color-ice: #EAF1F8;
+    --color-cream: #FFF9EE;
+    --color-line: #D4E0EE;
+
+    --font-display: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        background-color: #ffffff;
+        color: var(--color-navy-ink);
+        font-family: var(--font-sans);
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+        font-family: var(--font-display);
+        color: var(--color-navy);
+    }
+
+    a[href],
+    button:not(:disabled),
+    summary,
+    select,
+    label[for],
+    input[type='radio'],
+    input[type='checkbox'] {
+        cursor: pointer;
+    }
+
+    button:disabled {
+        cursor: not-allowed;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--color-gold);
+        outline-offset: 2px;
+        border-radius: 4px;
+    }
+
+    section[id] {
+        scroll-margin-top: 5.5rem;
+    }
+}
+
+#site-header[data-scrolled='true'] {
+    background-color: #ffffff;
+    border-bottom-color: var(--color-line);
+    box-shadow: 0 1px 2px 0 rgb(0 52 97 / 0.06);
+}
+
+#site-header[data-scrolled='true'] [data-header-logo-wrap] {
+    background-color: transparent;
+    padding: 0.25rem 0;
+    box-shadow: none;
+}
+
+#site-header[data-scrolled='true'] [data-header-link] {
+    color: var(--color-navy-ink);
+}
+
+#site-header[data-scrolled='true'] [data-header-link]:hover {
+    color: var(--color-navy);
+}
+
+#site-header[data-scrolled='true'] [data-header-cta] {
+    background-color: var(--color-navy);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+#site-header[data-scrolled='true'] [data-header-cta]:hover {
+    background-color: var(--color-navy-dark);
+}
+
+#site-header[data-scrolled='true'] [data-header-login] {
+    border-color: var(--color-navy);
+    color: var(--color-navy);
+}
+
+#site-header[data-scrolled='true'] [data-header-login]:hover {
+    background-color: var(--color-mist);
+}
+
+#site-header[data-scrolled='true'] #mobile-menu-toggle {
+    border-color: var(--color-line);
+    color: var(--color-navy);
+}
+
+#site-header[data-scrolled='true'] #mobile-menu-toggle:hover {
+    background-color: var(--color-mist);
+}
+
+.cat-option[aria-pressed='true'] {
+    border-color: var(--color-navy);
+    background-color: #EBF2FA;
+}
+
+.cat-option.is-correct {
+    border-color: #15803D;
+    background-color: #ECFDF5;
+}
+
+.cat-option.is-wrong {
+    border-color: #B91C1C;
+    background-color: #FEF2F2;
+}
+
+.faq-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.25s ease;
+}
+
+.faq-panel[data-open='true'] {
+    grid-template-rows: 1fr;
+}
+
+.faq-panel > div {
+    overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

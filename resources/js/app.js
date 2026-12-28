@@ -1,0 +1,468 @@
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
+
+function initStickyHeader() {
+    const header = document.getElementById('site-header');
+    const mobileToggle = document.getElementById('mobile-menu-toggle');
+    if (!header) return;
+
+    const syncHeaderState = () => {
+        const isMenuOpen = mobileToggle?.getAttribute('aria-expanded') === 'true';
+        const isScrolled = window.scrollY > 24 || isMenuOpen;
+        header.dataset.scrolled = String(isScrolled);
+    };
+
+    syncHeaderState();
+    window.addEventListener('scroll', syncHeaderState, { passive: true });
+    window.addEventListener('header:sync', syncHeaderState);
+}
+
+function initMobileNav() {
+    const toggle = document.getElementById('mobile-menu-toggle');
+    const drawer = document.getElementById('mobile-nav');
+    if (!toggle || !drawer) return;
+
+    const openIcon = toggle.querySelector('[data-menu-icon="open"]');
+    const closeIcon = toggle.querySelector('[data-menu-icon="close"]');
+
+    const setOpen = (isOpen) => {
+        toggle.setAttribute('aria-expanded', String(isOpen));
+        toggle.setAttribute('aria-label', isOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+        drawer.classList.toggle('hidden', !isOpen);
+        openIcon?.classList.toggle('hidden', isOpen);
+        closeIcon?.classList.toggle('hidden', !isOpen);
+        window.dispatchEvent(new CustomEvent('header:sync'));
+    };
+
+    toggle.addEventListener('click', () => {
+        const currentlyOpen = toggle.getAttribute('aria-expanded') === 'true';
+        setOpen(!currentlyOpen);
+    });
+
+    drawer.querySelectorAll('[data-mobile-nav-link]').forEach((link) => {
+        link.addEventListener('click', () => setOpen(false));
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+            setOpen(false);
+            toggle.focus();
+        }
+    });
+}
+
+function initCatDemo() {
+    const widget = document.getElementById('cat-demo-widget');
+    if (!widget) return;
+
+    let questions = [];
+    try {
+        questions = JSON.parse(widget.dataset.catQuestions || '[]');
+    } catch {
+        questions = [];
+    }
+
+    const badgeEl = document.getElementById('cat-question-badge');
+    const subtopicEl = document.getElementById('cat-subtopic');
+    const questionTextEl = document.getElementById('cat-question-text');
+    const optionsContainer = document.getElementById('cat-options-container');
+    const feedback = document.getElementById('cat-feedback');
+    const feedbackStatus = document.getElementById('cat-feedback-status');
+    const feedbackExplanation = document.getElementById('cat-feedback-explanation');
+    const resetBtn = document.getElementById('cat-reset-btn');
+    const nextQuestionBtn = document.getElementById('cat-next-question-btn');
+
+    const STORAGE_KEY = 'progressio_last_tiu_index';
+    let currentIndex = 0;
+
+    const pickNextRandomIndex = (excludeIndex) => {
+        if (questions.length <= 1) return 0;
+        const candidates = [];
+        for (let i = 0; i < questions.length; i++) {
+            if (i !== excludeIndex) candidates.push(i);
+        }
+        return candidates[Math.floor(Math.random() * candidates.length)];
+    };
+
+    const getOptions = () => Array.from(widget.querySelectorAll('[data-cat-option]'));
+
+    const resetFeedback = () => {
+        getOptions().forEach((btn) => {
+            btn.setAttribute('aria-pressed', 'false');
+            btn.classList.remove('is-correct', 'is-wrong');
+        });
+        if (feedback) {
+            feedback.classList.add('hidden');
+            feedback.classList.remove(
+                'border-green-700/30',
+                'bg-green-50',
+                'border-red-700/30',
+                'bg-red-50'
+            );
+        }
+    };
+
+    const renderQuestion = (index) => {
+        if (!questions[index]) return;
+        currentIndex = index;
+        const q = questions[index];
+        widget.dataset.correctKey = q.correct_key;
+
+        if (badgeEl) badgeEl.textContent = `Soal ${index + 1} dari ${questions.length} TIU`;
+        if (subtopicEl) subtopicEl.textContent = q.subtopic;
+        if (questionTextEl) questionTextEl.textContent = q.question;
+        if (feedbackExplanation) feedbackExplanation.textContent = q.explanation;
+
+        if (optionsContainer) {
+            const buttons = getOptions();
+            q.options.forEach((opt, i) => {
+                const btn = buttons[i];
+                if (!btn) return;
+                btn.dataset.catOption = opt.key;
+                const keyBadge = btn.querySelector('span:first-child');
+                const textEl = btn.querySelector('[data-cat-option-text]');
+                if (keyBadge) keyBadge.textContent = opt.key;
+                if (textEl) textEl.textContent = opt.text;
+            });
+        }
+
+        resetFeedback();
+
+        try {
+            window.localStorage.setItem(STORAGE_KEY, String(index));
+        } catch { }
+    };
+
+    // Pick a fresh random TIU question different from the last visit/refresh
+    if (questions.length > 0) {
+        let lastIndex = -1;
+        try {
+            const saved = window.localStorage.getItem(STORAGE_KEY);
+            if (saved !== null) lastIndex = Number.parseInt(saved, 10);
+        } catch { }
+        renderQuestion(pickNextRandomIndex(lastIndex));
+    }
+
+    getOptions().forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const correctKey = widget.dataset.correctKey;
+            const chosenKey = btn.dataset.catOption;
+            const isCorrect = chosenKey === correctKey;
+
+            window.dispatchEvent(new CustomEvent('cat:interacted'));
+
+            getOptions().forEach((item) => {
+                const key = item.dataset.catOption;
+                item.setAttribute('aria-pressed', String(key === chosenKey));
+                item.classList.remove('is-correct', 'is-wrong');
+
+                if (key === correctKey) {
+                    item.classList.add('is-correct');
+                } else if (key === chosenKey && !isCorrect) {
+                    item.classList.add('is-wrong');
+                }
+            });
+
+            if (feedback && feedbackStatus) {
+                feedback.classList.remove(
+                    'hidden',
+                    'border-green-700/30',
+                    'bg-green-50',
+                    'border-red-700/30',
+                    'bg-red-50'
+                );
+
+                if (isCorrect) {
+                    feedback.classList.add('border-green-700/30', 'bg-green-50');
+                    feedbackStatus.textContent = `Jawaban tepat. Pilihan ${correctKey} benar.`;
+                    feedbackStatus.className = 'font-bold text-green-800';
+                } else {
+                    feedback.classList.add('border-red-700/30', 'bg-red-50');
+                    feedbackStatus.textContent = `Belum tepat. Kamu memilih ${chosenKey}, jawaban yang benar adalah ${correctKey}.`;
+                    feedbackStatus.className = 'font-bold text-red-800';
+                }
+            }
+        });
+    });
+
+    resetBtn?.addEventListener('click', () => {
+        resetFeedback();
+        getOptions()[0]?.focus();
+    });
+
+    nextQuestionBtn?.addEventListener('click', () => {
+        window.dispatchEvent(new CustomEvent('cat:interacted'));
+        renderQuestion(pickNextRandomIndex(currentIndex));
+        getOptions()[0]?.focus();
+    });
+}
+
+function initHeroCarousel() {
+    const root = document.getElementById('hero-carousel');
+    if (!root) return;
+
+    const slides = Array.from(root.querySelectorAll('[data-carousel-slide]'));
+    const dots = Array.from(root.querySelectorAll('[data-carousel-dot]'));
+    const prevBtn = document.getElementById('carousel-prev');
+    const nextBtn = document.getElementById('carousel-next');
+
+    if (slides.length <= 1) return;
+
+    const intervalMs = Number.parseInt(root.dataset.interval || '5000', 10);
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let activeIndex = 0;
+    let isHovering = false;
+    let isCatLocked = false;
+    let timerId = null;
+
+    const stopTimer = () => {
+        if (timerId !== null) {
+            window.clearInterval(timerId);
+            timerId = null;
+        }
+    };
+
+    const startTimer = () => {
+        stopTimer();
+        if (prefersReducedMotion || isHovering || isCatLocked) return;
+        timerId = window.setInterval(() => {
+            goToSlide((activeIndex + 1) % slides.length, 1);
+        }, intervalMs);
+    };
+
+    const goToSlide = (index, direction = 1) => {
+        const nextIndex = (index + slides.length) % slides.length;
+        if (nextIndex === activeIndex) return;
+
+        activeIndex = nextIndex;
+        const activeSlide = slides[activeIndex];
+
+        slides.forEach((slide, i) => {
+            slide.classList.toggle('hidden', i !== activeIndex);
+        });
+
+        dots.forEach((dot, i) => {
+            const isActive = i === activeIndex;
+            dot.setAttribute('aria-selected', String(isActive));
+            const visual = dot.querySelector('[data-dot-visual]');
+            if (visual) {
+                visual.classList.toggle('w-6', isActive);
+                visual.classList.toggle('bg-yellow', isActive);
+                visual.classList.toggle('w-2.5', !isActive);
+                visual.classList.toggle('bg-white/40', !isActive);
+            }
+        });
+
+        if (!prefersReducedMotion && activeSlide) {
+            gsap.killTweensOf(activeSlide);
+            gsap.fromTo(
+                activeSlide,
+                { x: direction > 0 ? 56 : -56, opacity: 0 },
+                { x: 0, opacity: 1, duration: 0.42, ease: 'power3.out', clearProps: 'transform,opacity' }
+            );
+        }
+    };
+
+    prevBtn?.addEventListener('click', () => {
+        isCatLocked = false;
+        goToSlide(activeIndex - 1, -1);
+        startTimer();
+    });
+
+    nextBtn?.addEventListener('click', () => {
+        isCatLocked = false;
+        goToSlide(activeIndex + 1, 1);
+        startTimer();
+    });
+
+    dots.forEach((dot) => {
+        dot.addEventListener('click', () => {
+            const idx = Number.parseInt(dot.dataset.carouselDot || '0', 10);
+            const direction = idx > activeIndex ? 1 : -1;
+            isCatLocked = false;
+            goToSlide(idx, direction);
+            startTimer();
+        });
+    });
+
+    root.addEventListener('mouseenter', () => {
+        isHovering = true;
+        stopTimer();
+    });
+
+    root.addEventListener('mouseleave', () => {
+        isHovering = false;
+        startTimer();
+    });
+
+    window.addEventListener('cat:interacted', () => {
+        isCatLocked = true;
+        stopTimer();
+    });
+
+    // Touch swipe support on mobile
+    let touchStartX = 0;
+    root.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0]?.clientX ?? 0;
+    }, { passive: true });
+
+    root.addEventListener('touchend', (e) => {
+        const touchEndX = e.changedTouches[0]?.clientX ?? 0;
+        const delta = touchEndX - touchStartX;
+        if (Math.abs(delta) > 45) {
+            const dir = delta < 0 ? 1 : -1;
+            isCatLocked = false;
+            goToSlide(activeIndex + dir, dir);
+            startTimer();
+        }
+    }, { passive: true });
+
+    startTimer();
+}
+
+function initFaqAccordion() {
+    const triggers = document.querySelectorAll('[data-faq-trigger]');
+    triggers.forEach((trigger) => {
+        trigger.addEventListener('click', () => {
+            const panelId = trigger.getAttribute('aria-controls');
+            const panel = panelId ? document.getElementById(panelId) : null;
+            const icon = trigger.querySelector('[data-faq-icon]');
+            if (!panel) return;
+
+            const isExpanded = trigger.getAttribute('aria-expanded') === 'true';
+            const nextState = !isExpanded;
+
+            trigger.setAttribute('aria-expanded', String(nextState));
+            panel.dataset.open = String(nextState);
+            icon?.classList.toggle('rotate-45', nextState);
+        });
+    });
+}
+
+function initScrollAnimations() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+    }
+
+    const skdSection = document.querySelector('[data-skd-section]');
+    if (skdSection) {
+        const bars = skdSection.querySelectorAll('[data-skd-bar]');
+        gsap.from(bars, {
+            scaleX: 0,
+            transformOrigin: 'left center',
+            duration: 0.75,
+            stagger: 0.12,
+            ease: 'power2.out',
+            scrollTrigger: {
+                trigger: skdSection,
+                start: 'top 82%',
+                once: true,
+            },
+        });
+    }
+
+    const flowSection = document.querySelector('[data-learning-flow]');
+    if (flowSection) {
+        const mm = gsap.matchMedia();
+
+        mm.add('(min-width: 1024px)', () => {
+            const path = flowSection.querySelector('[data-flow-path-desktop]');
+            const arrowhead = flowSection.querySelector('[data-flow-arrowhead-desktop]');
+            if (!path) return;
+
+            const length = path.getTotalLength();
+            gsap.set(path, { strokeDasharray: length, strokeDashoffset: length });
+
+            const tl = gsap.timeline({
+                scrollTrigger: {
+                    trigger: flowSection,
+                    start: 'top 76%',
+                    end: 'center 52%',
+                    scrub: 0.5,
+                },
+            });
+
+            tl.to(path, { strokeDashoffset: 0, ease: 'none', duration: 0.9 });
+            if (arrowhead) {
+                gsap.set(arrowhead, { opacity: 0 });
+                tl.to(arrowhead, { opacity: 1, duration: 0.1 }, 0.88);
+            }
+        });
+
+        mm.add('(max-width: 1023px)', () => {
+            const path = flowSection.querySelector('[data-flow-path-mobile]');
+            const arrowhead = flowSection.querySelector('[data-flow-arrowhead-mobile]');
+            if (!path) return;
+
+            const length = path.getTotalLength();
+            gsap.set(path, { strokeDasharray: length, strokeDashoffset: length });
+
+            const tl = gsap.timeline({
+                scrollTrigger: {
+                    trigger: flowSection,
+                    start: 'top 78%',
+                    end: 'bottom 78%',
+                    scrub: 0.5,
+                },
+            });
+
+            tl.to(path, { strokeDashoffset: 0, ease: 'none', duration: 0.92 });
+            if (arrowhead) {
+                gsap.set(arrowhead, { opacity: 0 });
+                tl.to(arrowhead, { opacity: 1, duration: 0.08 }, 0.9);
+            }
+        });
+    }
+
+    document.querySelectorAll('[data-reveal-group]').forEach((group) => {
+        gsap.from(group, {
+            y: 16,
+            opacity: 0,
+            duration: 0.55,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+                trigger: group,
+                start: 'top 86%',
+                once: true,
+            },
+        });
+    });
+}
+
+function initPortalModal() {
+    const dialog = document.getElementById('portal-modal');
+    if (!dialog) return;
+
+    const openers = document.querySelectorAll('[data-open-portal-modal]');
+    const closers = dialog.querySelectorAll('[data-close-portal-modal]');
+
+    openers.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            if (!dialog.open) dialog.showModal();
+        });
+    });
+
+    closers.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            if (dialog.open) dialog.close();
+        });
+    });
+
+    dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close();
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    initStickyHeader();
+    initMobileNav();
+    initPortalModal();
+    initCatDemo();
+    initHeroCarousel();
+    initFaqAccordion();
+    initScrollAnimations();
+});
