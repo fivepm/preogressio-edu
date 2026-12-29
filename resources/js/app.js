@@ -1092,6 +1092,230 @@ function initAdminUi() {
             }
         });
     }
+
+    // Profile photo circular cropper inside modal
+    const cropForm = document.querySelector('[data-profile-crop-form]');
+    if (cropForm) {
+        const fileInput = cropForm.querySelector('[data-crop-file-input]');
+        const stageWrap = cropForm.querySelector('[data-crop-stage-wrap]');
+        const canvas = cropForm.querySelector('[data-crop-canvas]');
+        const zoomInput = cropForm.querySelector('[data-crop-zoom]');
+        const resetBtn = cropForm.querySelector('[data-crop-reset]');
+        const submitBtn = cropForm.querySelector('[data-crop-submit]');
+        const errorEl = cropForm.querySelector('[data-crop-error]');
+        const ctx = canvas?.getContext('2d');
+
+        let loadedImage = null;
+        let baseScale = 1;
+        let zoom = 1;
+        let offsetX = 0;
+        let offsetY = 0;
+        let dragging = false;
+        let lastX = 0;
+        let lastY = 0;
+        let isSubmittingCropped = false;
+
+        const STAGE_SIZE = 288;
+        const OUTPUT_SIZE = 512;
+
+        const showError = (msg) => {
+            if (!errorEl) return;
+            errorEl.textContent = msg || '';
+            errorEl.classList.toggle('hidden', !msg);
+        };
+
+        const clampOffsets = () => {
+            if (!loadedImage) return;
+            const scale = baseScale * zoom;
+            const drawW = loadedImage.naturalWidth * scale;
+            const drawH = loadedImage.naturalHeight * scale;
+            const maxX = Math.max(0, (drawW - STAGE_SIZE) / 2);
+            const maxY = Math.max(0, (drawH - STAGE_SIZE) / 2);
+            offsetX = Math.min(maxX, Math.max(-maxX, offsetX));
+            offsetY = Math.min(maxY, Math.max(-maxY, offsetY));
+        };
+
+        const renderCropPreview = () => {
+            if (!ctx || !canvas || !loadedImage) return;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = STAGE_SIZE * dpr;
+            canvas.height = STAGE_SIZE * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            ctx.clearRect(0, 0, STAGE_SIZE, STAGE_SIZE);
+            ctx.fillStyle = '#071525';
+            ctx.fillRect(0, 0, STAGE_SIZE, STAGE_SIZE);
+
+            const scale = baseScale * zoom;
+            const drawW = loadedImage.naturalWidth * scale;
+            const drawH = loadedImage.naturalHeight * scale;
+            const x = (STAGE_SIZE - drawW) / 2 + offsetX;
+            const y = (STAGE_SIZE - drawH) / 2 + offsetY;
+
+            ctx.drawImage(loadedImage, x, y, drawW, drawH);
+
+            // Dim area outside circular avatar mask
+            ctx.save();
+            ctx.fillStyle = 'rgba(7, 21, 37, 0.58)';
+            ctx.beginPath();
+            ctx.rect(0, 0, STAGE_SIZE, STAGE_SIZE);
+            ctx.arc(STAGE_SIZE / 2, STAGE_SIZE / 2, STAGE_SIZE * 0.46, 0, Math.PI * 2, true);
+            ctx.fill('evenodd');
+
+            ctx.strokeStyle = '#FBBC30';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(STAGE_SIZE / 2, STAGE_SIZE / 2, STAGE_SIZE * 0.46, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+        };
+
+        const resetCropState = () => {
+            if (!loadedImage) return;
+            const minSide = Math.min(loadedImage.naturalWidth, loadedImage.naturalHeight);
+            baseScale = STAGE_SIZE / minSide;
+            zoom = 1;
+            offsetX = 0;
+            offsetY = 0;
+            if (zoomInput) zoomInput.value = '1';
+            clampOffsets();
+            renderCropPreview();
+        };
+
+        fileInput?.addEventListener('change', () => {
+            const file = fileInput.files?.[0];
+            showError('');
+            if (!file) {
+                loadedImage = null;
+                stageWrap?.classList.add('hidden');
+                if (submitBtn) submitBtn.disabled = true;
+                return;
+            }
+
+            if (!file.type.startsWith('image/')) {
+                showError('File yang dipilih harus berupa gambar (JPG, PNG, atau WebP).');
+                loadedImage = null;
+                stageWrap?.classList.add('hidden');
+                if (submitBtn) submitBtn.disabled = true;
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                const img = new Image();
+                img.onload = () => {
+                    loadedImage = img;
+                    stageWrap?.classList.remove('hidden');
+                    if (submitBtn) submitBtn.disabled = false;
+                    resetCropState();
+                };
+                img.onerror = () => {
+                    showError('Gambar tidak dapat dibaca. Coba pilih file lain.');
+                    loadedImage = null;
+                    stageWrap?.classList.add('hidden');
+                    if (submitBtn) submitBtn.disabled = true;
+                };
+                img.src = String(reader.result || '');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        zoomInput?.addEventListener('input', () => {
+            zoom = Number.parseFloat(zoomInput.value || '1');
+            clampOffsets();
+            renderCropPreview();
+        });
+
+        resetBtn?.addEventListener('click', () => {
+            resetCropState();
+        });
+
+        canvas?.addEventListener('pointerdown', (e) => {
+            if (!loadedImage) return;
+            dragging = true;
+            lastX = e.clientX;
+            lastY = e.clientY;
+            canvas.setPointerCapture?.(e.pointerId);
+        });
+
+        canvas?.addEventListener('pointermove', (e) => {
+            if (!dragging || !loadedImage) return;
+            const rect = canvas.getBoundingClientRect();
+            const ratio = rect.width > 0 ? STAGE_SIZE / rect.width : 1;
+            offsetX += (e.clientX - lastX) * ratio;
+            offsetY += (e.clientY - lastY) * ratio;
+            lastX = e.clientX;
+            lastY = e.clientY;
+            clampOffsets();
+            renderCropPreview();
+        });
+
+        const endDrag = () => {
+            dragging = false;
+        };
+        canvas?.addEventListener('pointerup', endDrag);
+        canvas?.addEventListener('pointercancel', endDrag);
+
+        cropForm.addEventListener('submit', (event) => {
+            if (isSubmittingCropped || !loadedImage || !fileInput) return;
+
+            event.preventDefault();
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Menyimpan foto...';
+            }
+
+            const outCanvas = document.createElement('canvas');
+            outCanvas.width = OUTPUT_SIZE;
+            outCanvas.height = OUTPUT_SIZE;
+            const outCtx = outCanvas.getContext('2d');
+
+            if (!outCtx) {
+                isSubmittingCropped = true;
+                cropForm.submit();
+                return;
+            }
+
+            const scale = baseScale * zoom;
+            const drawW = loadedImage.naturalWidth * scale;
+            const drawH = loadedImage.naturalHeight * scale;
+            const x = (STAGE_SIZE - drawW) / 2 + offsetX;
+            const y = (STAGE_SIZE - drawH) / 2 + offsetY;
+
+            // Crop exactly the visible circle's inscribed square (radius = 0.46 * STAGE_SIZE)
+            const cropDiameter = STAGE_SIZE * 0.92;
+            const cropStart = (STAGE_SIZE - cropDiameter) / 2;
+            const ratio = OUTPUT_SIZE / cropDiameter;
+
+            outCtx.fillStyle = '#FFFFFF';
+            outCtx.fillRect(0, 0, OUTPUT_SIZE, OUTPUT_SIZE);
+            outCtx.drawImage(
+                loadedImage,
+                (x - cropStart) * ratio,
+                (y - cropStart) * ratio,
+                drawW * ratio,
+                drawH * ratio,
+            );
+
+            outCanvas.toBlob(
+                (blob) => {
+                    if (blob && typeof DataTransfer !== 'undefined') {
+                        const croppedFile = new File([blob], 'profile-photo.jpg', {
+                            type: 'image/jpeg',
+                            lastModified: Date.now(),
+                        });
+                        const dt = new DataTransfer();
+                        dt.items.add(croppedFile);
+                        fileInput.files = dt.files;
+                    }
+                    isSubmittingCropped = true;
+                    cropForm.submit();
+                },
+                'image/jpeg',
+                0.9,
+            );
+        });
+    }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
