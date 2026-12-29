@@ -46,6 +46,24 @@ class PackageCatalogController extends Controller
         ]);
     }
 
+    public function myPackages(Request $request): View
+    {
+        $user = $request->user();
+
+        $entitlements = $user->entitlements()
+            ->active()
+            ->with('package')
+            ->latest('id')
+            ->get()
+            ->filter(fn ($entitlement) => $entitlement->package !== null)
+            ->unique('package_id')
+            ->values();
+
+        return view('packages.mine', [
+            'entitlements' => $entitlements,
+        ]);
+    }
+
     public function show(Request $request, TryoutPackage $package): View
     {
         $user = $request->user();

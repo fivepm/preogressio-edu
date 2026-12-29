@@ -76,6 +76,7 @@ Route::middleware(['auth', 'single.device'])->group(function () {
     Route::middleware('profile.complete')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/paket', [PackageCatalogController::class, 'index'])->name('packages.index');
+        Route::get('/paket-saya', [PackageCatalogController::class, 'myPackages'])->name('packages.mine');
         Route::get('/paket/{package:slug}', [PackageCatalogController::class, 'show'])->name('packages.show');
         Route::post('/paket/{package:slug}/checkout', [PackageCatalogController::class, 'checkout'])->name('packages.checkout');
         Route::post('/paket/{package:slug}/mulai', [ExamController::class, 'start'])->name('exam.start');

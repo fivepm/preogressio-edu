@@ -99,8 +99,11 @@ class CatalogAndCheckoutTest extends TestCase
         $this->actingAs($user)
             ->get(route('packages.show', $package))
             ->assertOk()
+            ->assertSee('Buka Paket Try Out')
             ->assertSee('QRIS')
-            ->assertSee('Bayar dengan QRIS')
+            ->assertSee('Beli Paket')
+            ->assertSee('Bayar lebih mudah dari semua m-banking dan e-wallet')
+            ->assertDontSee('Biaya admin metode pembayaran')
             ->assertDontSee('BRI Virtual Account');
 
         $this->actingAs($user)
@@ -130,7 +133,7 @@ class CatalogAndCheckoutTest extends TestCase
         $this->actingAs($user)
             ->get(route('packages.show', $package))
             ->assertOk()
-            ->assertSee('Bayar dengan QRIS')
+            ->assertSee('Beli Paket')
             ->assertDontSee('Daftar metode pembayaran sedang tidak dapat dimuat');
     }
 

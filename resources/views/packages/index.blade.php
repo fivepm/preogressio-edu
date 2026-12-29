@@ -59,11 +59,7 @@
                                 <span class="inline-flex items-center rounded-md bg-navy/90 px-2.5 py-0.5 text-[11px] font-bold text-white shadow-xs backdrop-blur-xs">
                                     {{ $package->typeLabel() }}
                                 </span>
-                                @if ($hasAccess)
-                                    <span class="inline-flex items-center rounded-md border border-status-success-border bg-status-success-bg px-2.5 py-0.5 text-[11px] font-bold text-status-success-fg shadow-xs">
-                                        Akses Aktif
-                                    </span>
-                                @elseif ($package->isFree())
+                                @if (! $hasAccess && $package->isFree())
                                     <span class="inline-flex items-center rounded-md bg-yellow px-2.5 py-0.5 text-[11px] font-bold text-navy shadow-xs">
                                         Gratis
                                     </span>
@@ -98,7 +94,7 @@
                                     href="{{ route('packages.show', $package) }}"
                                     class="inline-flex min-h-11 w-full items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors {{ $hasAccess ? 'border border-line bg-transparent text-heading hover:bg-mist' : 'bg-navy text-white hover:bg-navy-dark dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep' }}"
                                 >
-                                    {{ $hasAccess ? 'Lihat Detail Paket' : ($package->isFree() ? 'Ambil Akses Gratis' : 'Pilih Paket') }}
+                                    {{ $hasAccess ? 'Buka Paket' : 'Selengkapnya' }}
                                 </a>
                             </div>
                         </div>

@@ -8,11 +8,12 @@ Aplikasi web **Progressio Edu Solutions** untuk bimbingan belajar SKD (TWK, TIU,
 ## 2. Status Saat Ini
 - **Fokus aktif**: Perbaikan UI tampilan web pada branch khusus `ui/web-improvements` (perbaikan panel Admin, panel Operator, dan portal Peserta selesai).
 - **Branch aktif**: `ui/web-improvements` (dibuat dari `main`).
-- **Deploy & Uji**: Uji otomatis seluruhnya lulus (**136 test, 1011 assertions**). Aset Vite berhasil di-build dan migration `thumbnail` paket sudah dijalankan di MySQL lokal.
+- **Deploy & Uji**: Uji otomatis seluruhnya lulus (**137 test, 1028 assertions**). Aset Vite berhasil di-build dan migration `thumbnail` paket sudah dijalankan di MySQL lokal.
 
 ## 3. Pekerjaan Selesai
 - **Perbaikan UI Portal Peserta & Thumbnail Paket** (`ui/web-improvements`):
-  - Layout portal peserta baru `<x-user.layout>` dengan menu navigasi (**Dashboard**, **Katalog Paket**, **Transaksi**) langsung di header, header berwarna biru terang sesuai palet brand pada tema terang (`#0D5EA6`–`#1673C2`, aksen emas `#FBBC30`) serta midnight navy pada tema gelap, dan dropdown menu responsif di HP.
+  - Layout portal peserta baru `<x-user.layout>` dengan menu navigasi (**Dashboard**, **Katalog Paket**, **Paket Try Out Saya**, **Transaksi**) langsung di header, header berwarna biru terang sesuai palet brand pada tema terang (`#0D5EA6`–`#1673C2`, aksen emas `#FBBC30`) serta midnight navy pada tema gelap, dan dropdown menu responsif di HP.
+  - Halaman mandiri **Paket Try Out Saya** (`GET /paket-saya`, `packages.mine`) untuk seluruh paket yang sudah dimiliki (baik dibeli maupun gratis); label katalog & detail diperbarui (hapus badge `Akses Aktif`, tombol `Buka Paket` / `Selengkapnya`, judul `Buka Paket Try Out`, thumbnail bersih tanpa badge tipe), serta alur pembelian lewat tombol **Beli** -> modal `<dialog>` pilih metode pembayaran **QRIS** (logo QRIS + keterangan *Bayar lebih mudah dari semua m-banking dan e-wallet*) -> tombol **Beli Paket**.
   - Latar portal peserta `.user-portal-bg` bertekstur halus (gradien ambient biru/emas + pola titik geometris halus) di mode terang maupun gelap.
   - Fitur **Thumbnail Foto Paket**: migration `2027_01_02_000001_add_thumbnail_to_tryout_packages_table`, upload/ganti/hapus thumbnail (JPG/PNG/WebP maks. 2 MB) pada form tambah & ubah paket Admin, route `GET /media/paket/{package}/thumbnail`, pratinjau di tabel Admin, serta tampilan cover thumbnail pada Katalog Paket, Detail Paket, dan daftar Paket Aktif di Dashboard Peserta (dengan fallback cover ber-brand Progressio bila belum ada foto).
 - **Perbaikan UI Panel Operator** (`ui/web-improvements`):
@@ -39,7 +40,7 @@ Aplikasi web **Progressio Edu Solutions** untuk bimbingan belajar SKD (TWK, TIU,
 - **Fase 4 Tugas 6 — Pembahasan & Retensi Riwayat** (`90eee20`, `fec97d9`): halaman pembahasan (`exam/review.blade.php`) dua kolom seperti halaman ujian (1 soal aktif di kiri, dropdown materi TWK 1–30 / TIU 31–65 / TKP 66–110 + grid 5 kolom di kanan & laci HP), filter semua/salah/ragu-ragu/kosong (untuk TKP "salah" = poin < 5), poin tiap opsi TKP, kunci TWK/TIU, card Pembahasan penuh lebar (atas-bawah) dengan KEY MASTER di dalamnya, waktu pengerjaan per soal, akses ketat hanya untuk pemilik pengerjaan selesai, dan retensi otomatis (simpan pengerjaan #1 dan 2 selesai terakhir, hapus sisanya beserta file media yatim, sementara nomor pengerjaan tetap naik).
 
 ## 4. Hasil Test & Uji Manual
-- **Test otomatis** (`php artisan test`): **136 lulus, 0 gagal (1011 assertions)** via SQLite `:memory:` (mencakup Fase 1–4 serta perbaikan UI & fitur panel Admin, Operator, dan Peserta).
+- **Test otomatis** (`php artisan test`): **137 lulus, 0 gagal (1028 assertions)** via SQLite `:memory:` (mencakup Fase 1–4 serta perbaikan UI & fitur panel Admin, Operator, dan Peserta).
 - **Asset build** (`npm.cmd run build`): berhasil (termasuk bundle baru `exam.css`, `exam.js`, `alpinejs`, dan KaTeX self-hosted).
 - **Migration lokal**: 5 migration Fase 4 (`2027_01_01_000001`..`2027_01_01_000005`) berhasil dijalankan di MySQL lokal.
 - **Uji manual**:
@@ -49,7 +50,7 @@ Aplikasi web **Progressio Edu Solutions** untuk bimbingan belajar SKD (TWK, TIU,
   - Webhook Paycraft produksi & OTP Gmail produksi: **menunggu deploy**.
 
 ## 5. Peta Singkat Aplikasi
-- **Route peserta** (`auth`, `single.device`, `profile.complete`): `/dashboard`, `/paket`, `/paket/{package:slug}`, `POST /paket/{package:slug}/checkout`, `POST /paket/{package:slug}/mulai`, `/ujian/{attempt}`, `POST /ujian/{attempt}/jawaban`, `POST /ujian/{attempt}/aktivitas`, `POST /ujian/{attempt}/selesai`, `/ujian/{attempt}/hasil`, `/ujian/{attempt}/pembahasan`, `GET /ujian/{attempt}/media/{position}/{slot}`, `/transaksi`, `/transaksi/{order}`, `GET /transaksi/{order}/status`, `POST /transaksi/{order}/batal`.
+- **Route peserta** (`auth`, `single.device`, `profile.complete`): `/dashboard`, `/paket`, `/paket-saya`, `/paket/{package:slug}`, `POST /paket/{package:slug}/checkout`, `POST /paket/{package:slug}/mulai`, `/ujian/{attempt}`, `POST /ujian/{attempt}/jawaban`, `POST /ujian/{attempt}/aktivitas`, `POST /ujian/{attempt}/selesai`, `/ujian/{attempt}/hasil`, `/ujian/{attempt}/pembahasan`, `GET /ujian/{attempt}/media/{position}/{slot}`, `/transaksi`, `/transaksi/{order}`, `GET /transaksi/{order}/status`, `POST /transaksi/{order}/batal`.
 - **Route media soal privat**: `GET /media/soal/{question}/{slot}` (`body`, `explanation`, `option-A`..`option-E`) untuk admin/operator/peserta ber-entitlement aktif.
 - **Route operator** (`/{OPERATOR_PATH}`, middleware `operator.active`): `/`, `/soal*`, `/soal/materi/{twk|tiu|tkp}`, `PATCH /soal/{question}/siap-dipakai`, `/soal/import*`.
 - **Route admin** (`/{ADMIN_PATH}`, middleware `admin`): `/operators*`, `/packages*` (termasuk `/packages/create`), `/packages/{package}/questions*` (termasuk `POST .../questions/random`), `/sub-materials*`, `/transactions*`, `/entitlements*`.

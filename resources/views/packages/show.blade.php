@@ -122,15 +122,12 @@
                 <div class="lg:col-span-4">
                     @if ($package->thumbnailUrl())
                         <div class="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
-                            <div class="relative aspect-video w-full overflow-hidden bg-navy">
+                            <div class="aspect-video w-full overflow-hidden bg-navy">
                                 <img
                                     src="{{ $package->thumbnailUrl() }}"
                                     alt="{{ $package->name }}"
                                     class="h-full w-full object-cover"
                                 >
-                                <span class="absolute top-3 left-3 inline-flex items-center rounded-md bg-yellow px-2.5 py-0.5 text-[11px] font-bold text-navy shadow-xs">
-                                    {{ $package->typeLabel() }}
-                                </span>
                             </div>
                             <div class="flex items-center justify-between gap-2 bg-navy px-4 py-2.5 text-[11px] text-white/90 tabular-nums">
                                 <span>Ambang: {{ $package->passing_twk }}/{{ $package->passing_tiu }}/{{ $package->passing_tkp }}</span>
@@ -480,8 +477,8 @@
                 </aside>
             </div>
         @else
-            {{-- Belum Punya Akses: Aktivasi Gratis atau Checkout Paycraft --}}
-            <x-auth.card title="Aktifkan Akses Paket" subtitle="{{ $package->typeLabel() }} | {{ $package->accessLabel() }}">
+            {{-- Belum Punya Akses: Aktivasi Gratis atau Beli via Modal Pembayaran --}}
+            <x-auth.card title="Buka Paket Try Out" subtitle="{{ $package->typeLabel() }} | {{ $package->accessLabel() }}">
                 <div class="rounded-xl border border-line bg-mist p-4">
                     <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                         <span class="text-sm text-slate-muted">Harga Paket</span>
@@ -489,123 +486,127 @@
                             {{ $package->formattedPrice() }}
                         </span>
                     </div>
-                    @if (! $package->isFree())
-                        <p class="mt-2 text-xs text-slate-muted">
-                            Biaya admin metode pembayaran ditambahkan pada total tagihan sesuai ketentuan Paycraft.
-                        </p>
-                    @endif
                 </div>
 
                 @if ($package->isFree())
                     <form method="POST" action="{{ route('packages.checkout', $package) }}" data-loading-form class="mt-6">
                         @csrf
-                        <x-auth.button loading-text="Mengaktifkan akses...">
-                            Aktifkan Akses Gratis Sekarang
+                        <x-auth.button loading-text="Membuka akses...">
+                            Buka Paket Gratis Sekarang
                         </x-auth.button>
                     </form>
                 @else
-                    <div class="mt-6 space-y-4">
-                        @php
-                            $onlyQris = empty($paymentMethods['va']) && $paymentMethods['qris'] !== null;
-                        @endphp
-
-                        <h2 class="font-display text-base font-bold text-heading">
-                            {{ $onlyQris ? 'Metode Pembayaran' : 'Pilih Metode Pembayaran' }}
-                        </h2>
-
+                    <div class="mt-6">
                         @if ($paymentMethodsError)
                             <x-auth.alert type="error">
                                 {{ $paymentMethodsError }}
                             </x-auth.alert>
+                        @elseif (empty($paymentMethods['va']) && $paymentMethods['qris'] === null)
+                            <x-auth.alert type="info">
+                                Belum ada metode pembayaran aktif dari penyedia pembayaran.
+                            </x-auth.alert>
                         @else
-                            <form method="POST" action="{{ route('packages.checkout', $package) }}" data-loading-form class="space-y-4">
-                                @csrf
-
-                                @if (! empty($paymentMethods['va']))
-                                    <div class="space-y-2.5">
-                                        <p class="text-xs font-semibold text-slate-muted">Virtual Account</p>
-                                        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                                            @foreach ($paymentMethods['va'] as $bank)
-                                                <label class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-line bg-surface p-3.5 transition-colors hover:bg-mist">
-                                                    <span class="flex items-center gap-3">
-                                                        <input
-                                                            type="radio"
-                                                            name="payment_choice"
-                                                            value="va:{{ $bank['bank_code'] }}"
-                                                            data-method-radio
-                                                            data-method="va"
-                                                            data-bank-code="{{ $bank['bank_code'] }}"
-                                                            class="h-4 w-4 accent-navy"
-                                                            @checked(old('method') === 'va' && old('bank_code') === $bank['bank_code'])
-                                                        >
-                                                        <span class="text-sm font-semibold text-navy-ink">
-                                                            {{ $bank['name'] }}
-                                                        </span>
-                                                    </span>
-                                                    @if ($bank['admin_fee'] !== null)
-                                                        <span class="text-xs font-medium text-slate-muted tabular-nums">
-                                                            +Rp {{ number_format($bank['admin_fee'], 0, ',', '.') }}
-                                                        </span>
-                                                    @endif
-                                                </label>
-                                            @endforeach
-                                        </div>
-                                    </div>
-                                @endif
-
-                                @if ($paymentMethods['qris'] !== null)
-                                    <div class="space-y-2.5">
-                                        @if (! $onlyQris)
-                                            <p class="text-xs font-semibold text-slate-muted">QRIS</p>
-                                        @endif
-                                        <label class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-line bg-surface p-3.5 transition-colors hover:bg-mist">
-                                            <span class="flex items-center gap-3">
-                                                <input
-                                                    type="radio"
-                                                    name="payment_choice"
-                                                    value="qris"
-                                                    data-method-radio
-                                                    data-method="qris"
-                                                    data-bank-code=""
-                                                    class="h-4 w-4 accent-navy"
-                                                    @checked($onlyQris || old('method') === 'qris')
-                                                >
-                                                <span class="text-sm font-semibold text-navy-ink">
-                                                    {{ $paymentMethods['qris']['name'] }}
-                                                </span>
-                                            </span>
-                                            @if ($paymentMethods['qris']['admin_fee'] !== null)
-                                                <span class="text-xs font-medium text-slate-muted tabular-nums">
-                                                    +Rp {{ number_format($paymentMethods['qris']['admin_fee'], 0, ',', '.') }}
-                                                </span>
-                                            @else
-                                                <span class="text-xs font-medium text-slate-muted">
-                                                    Semua e-wallet dan m-banking
-                                                </span>
-                                            @endif
-                                        </label>
-                                    </div>
-                                @endif
-
-                                <input type="hidden" name="method" id="checkout-method" value="{{ old('method', $onlyQris ? 'qris' : '') }}">
-                                <input type="hidden" name="bank_code" id="checkout-bank-code" value="{{ old('bank_code', '') }}">
-
-                                @if (empty($paymentMethods['va']) && $paymentMethods['qris'] === null)
-                                    <x-auth.alert type="info">
-                                        Belum ada metode pembayaran aktif dari penyedia pembayaran.
-                                    </x-auth.alert>
-                                @else
-                                    <x-auth.button loading-text="Membuat tagihan...">
-                                        {{ $onlyQris ? 'Bayar dengan QRIS' : 'Lanjut ke Pembayaran' }}
-                                    </x-auth.button>
-                                @endif
-                            </form>
+                            <button
+                                type="button"
+                                data-modal-open="modal-payment-method"
+                                class="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-navy px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-dark dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep"
+                            >
+                                Beli
+                            </button>
                         @endif
                     </div>
                 @endif
             </x-auth.card>
         @endif
     </div>
+
+    {{-- Modal Pilih Metode Pembayaran (<dialog> native) --}}
+    @if (! $hasAccessOrHistory && ! $package->isFree() && ! $paymentMethodsError && ($paymentMethods['qris'] !== null || ! empty($paymentMethods['va'])))
+        <dialog
+            id="modal-payment-method"
+            closedby="any"
+            aria-labelledby="modal-payment-method-title"
+            class="progressio-modal m-auto w-[min(92vw,30rem)] rounded-2xl border border-line bg-card p-0 text-navy-ink shadow-xl"
+        >
+            <div class="flex items-center justify-between gap-3 border-b border-line px-6 py-4">
+                <div>
+                    <h1 id="modal-payment-method-title" class="font-display text-lg font-bold text-heading">
+                        Pilih Metode Pembayaran
+                    </h1>
+                    <p class="mt-0.5 text-xs text-slate-body">
+                        {{ $package->name }} · <strong class="text-heading tabular-nums">{{ $package->formattedPrice() }}</strong>
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    data-modal-close
+                    aria-label="Tutup dialog pembayaran"
+                    class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line text-heading hover:bg-mist"
+                >
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M18 6 6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <form method="POST" action="{{ route('packages.checkout', $package) }}" data-loading-form class="space-y-5 p-6">
+                @csrf
+                <input type="hidden" name="method" id="checkout-method" value="qris">
+                <input type="hidden" name="bank_code" id="checkout-bank-code" value="">
+
+                @if ($paymentMethods['qris'] !== null)
+                    <label class="flex cursor-pointer items-center gap-4 rounded-xl border-2 border-navy bg-ice/60 p-4 transition-colors dark:border-yellow dark:bg-mist">
+                        <input
+                            type="radio"
+                            name="payment_choice"
+                            value="qris"
+                            data-method-radio
+                            data-method="qris"
+                            data-bank-code=""
+                            checked
+                            class="h-4 w-4 shrink-0 accent-navy"
+                        >
+
+                        {{-- Logo QRIS --}}
+                        <span class="inline-flex h-11 shrink-0 items-center justify-center rounded-lg border border-line bg-white px-3 shadow-2xs" aria-hidden="true">
+                            <svg class="h-6 w-auto" viewBox="0 0 112 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="1" y="3" width="12" height="12" rx="1.5" stroke="#111827" stroke-width="2.4"/>
+                                <rect x="5" y="7" width="4" height="4" fill="#111827"/>
+                                <rect x="17" y="3" width="12" height="12" rx="1.5" stroke="#111827" stroke-width="2.4"/>
+                                <rect x="21" y="7" width="4" height="4" fill="#111827"/>
+                                <rect x="1" y="19" width="12" height="12" rx="1.5" stroke="#111827" stroke-width="2.4"/>
+                                <rect x="5" y="23" width="4" height="4" fill="#111827"/>
+                                <rect x="17" y="19" width="5" height="5" fill="#DC2626"/>
+                                <rect x="24" y="19" width="5" height="5" fill="#111827"/>
+                                <rect x="17" y="26" width="12" height="5" fill="#111827"/>
+                                <text x="36" y="25" fill="#111827" font-family="Poppins, Plus Jakarta Sans, sans-serif" font-size="21" font-weight="800" letter-spacing="1.2">QRIS</text>
+                            </svg>
+                        </span>
+
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-sm font-bold text-heading">QRIS</span>
+                            <span class="mt-0.5 block text-xs leading-snug text-slate-body">
+                                Bayar lebih mudah dari semua m-banking dan e-wallet
+                            </span>
+                        </span>
+                    </label>
+                @endif
+
+                <div class="flex flex-wrap items-center justify-end gap-2.5 border-t border-line pt-4">
+                    <button
+                        type="button"
+                        data-modal-close
+                        class="inline-flex min-h-10 items-center justify-center rounded-lg border border-line px-4 py-2 text-sm font-semibold text-heading transition-colors hover:bg-mist"
+                    >
+                        Batal
+                    </button>
+                    <x-auth.button :full-width="false" loading-text="Membuat tagihan...">
+                        Beli Paket
+                    </x-auth.button>
+                </div>
+            </form>
+        </dialog>
+    @endif
 
     {{-- Modal Pengingat Sebelum Memulai Ujian (<dialog> native) --}}
     @if ($activeEntitlement !== null && $activeAttempt === null && $packageReady)

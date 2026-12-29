@@ -27,6 +27,11 @@
             'href' => route('packages.index'),
         ],
         [
+            'key' => 'my-packages',
+            'label' => 'Paket Try Out Saya',
+            'href' => route('packages.mine'),
+        ],
+        [
             'key' => 'orders',
             'label' => 'Transaksi',
             'href' => route('orders.index'),
