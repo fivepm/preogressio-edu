@@ -1,9 +1,12 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\Admin\EntitlementManagementController;
 use App\Http\Controllers\Admin\OperatorManagementController;
 use App\Http\Controllers\Admin\PackageManagementController;
 use App\Http\Controllers\Admin\PackageQuestionController;
+use App\Http\Controllers\Admin\PromoCodeManagementController;
+use App\Http\Controllers\Admin\SubMaterialManagementController;
 use App\Http\Controllers\Admin\TransactionManagementController;
 use App\Http\Controllers\Auth\CompleteProfileController;
 use App\Http\Controllers\Auth\EmailOtpVerificationController;
@@ -20,7 +23,9 @@ use App\Http\Controllers\Operator\QuestionController;
 use App\Http\Controllers\Operator\QuestionImportController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PackageCatalogController;
+use App\Http\Controllers\PackageThumbnailController;
 use App\Http\Controllers\PaycraftWebhookController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionMediaController;
 use Illuminate\Support\Facades\Route;
 
@@ -72,8 +77,16 @@ Route::middleware(['auth', 'single.device'])->group(function () {
 
     Route::middleware('profile.complete')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/profil', [ProfileController::class, 'show'])->name('profile.show');
+        Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
+        Route::get('/profil/foto', [ProfileController::class, 'showPhoto'])->name('profile.photo.show');
+        Route::post('/profil/foto', [ProfileController::class, 'updatePhoto'])->name('profile.photo.update');
+        Route::delete('/profil/foto', [ProfileController::class, 'destroyPhoto'])->name('profile.photo.destroy');
+        Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
         Route::get('/paket', [PackageCatalogController::class, 'index'])->name('packages.index');
+        Route::get('/paket-saya', [PackageCatalogController::class, 'myPackages'])->name('packages.mine');
         Route::get('/paket/{package:slug}', [PackageCatalogController::class, 'show'])->name('packages.show');
+        Route::post('/paket/{package:slug}/cek-promo', [PackageCatalogController::class, 'checkPromo'])->name('packages.promo.check');
         Route::post('/paket/{package:slug}/checkout', [PackageCatalogController::class, 'checkout'])->name('packages.checkout');
         Route::post('/paket/{package:slug}/mulai', [ExamController::class, 'start'])->name('exam.start');
 
@@ -117,6 +130,7 @@ Route::prefix($adminPath)->name('admin.')->group(function () {
         Route::patch('/operators/{operator}/reset-password', [OperatorManagementController::class, 'resetPassword'])->name('operators.reset-password');
 
         Route::get('/packages', [PackageManagementController::class, 'index'])->name('packages.index');
+        Route::get('/packages/create', [PackageManagementController::class, 'create'])->name('packages.create');
         Route::post('/packages', [PackageManagementController::class, 'store'])->name('packages.store');
         Route::get('/packages/{package}/edit', [PackageManagementController::class, 'edit'])->name('packages.edit');
         Route::put('/packages/{package}', [PackageManagementController::class, 'update'])->name('packages.update');
@@ -124,18 +138,36 @@ Route::prefix($adminPath)->name('admin.')->group(function () {
 
         Route::get('/packages/{package}/questions', [PackageQuestionController::class, 'edit'])->name('packages.questions.edit');
         Route::post('/packages/{package}/questions', [PackageQuestionController::class, 'attach'])->name('packages.questions.attach');
+        Route::post('/packages/{package}/questions/random', [PackageQuestionController::class, 'attachRandom'])->name('packages.questions.random');
         Route::delete('/packages/{package}/questions/{question}', [PackageQuestionController::class, 'detach'])->name('packages.questions.detach');
         Route::put('/packages/{package}/questions/reorder', [PackageQuestionController::class, 'reorder'])->name('packages.questions.reorder');
         Route::post('/packages/{package}/publish', [PackageQuestionController::class, 'publish'])->name('packages.publish');
         Route::post('/packages/{package}/unpublish', [PackageQuestionController::class, 'unpublish'])->name('packages.unpublish');
 
+        Route::get('/sub-materials', [SubMaterialManagementController::class, 'index'])->name('sub-materials.index');
+        Route::post('/sub-materials', [SubMaterialManagementController::class, 'store'])->name('sub-materials.store');
+        Route::put('/sub-materials/{subMaterial}', [SubMaterialManagementController::class, 'update'])->name('sub-materials.update');
+        Route::delete('/sub-materials/{subMaterial}', [SubMaterialManagementController::class, 'destroy'])->name('sub-materials.destroy');
+
+        Route::get('/promo-codes', [PromoCodeManagementController::class, 'index'])->name('promo-codes.index');
+        Route::post('/promo-codes', [PromoCodeManagementController::class, 'store'])->name('promo-codes.store');
+        Route::get('/promo-codes/{promoCode}/edit', [PromoCodeManagementController::class, 'edit'])->name('promo-codes.edit');
+        Route::put('/promo-codes/{promoCode}', [PromoCodeManagementController::class, 'update'])->name('promo-codes.update');
+        Route::patch('/promo-codes/{promoCode}/toggle-active', [PromoCodeManagementController::class, 'toggleActive'])->name('promo-codes.toggle');
+        Route::delete('/promo-codes/{promoCode}', [PromoCodeManagementController::class, 'destroy'])->name('promo-codes.destroy');
+
         Route::get('/transactions', [TransactionManagementController::class, 'index'])->name('transactions.index');
         Route::get('/transactions/{order}', [TransactionManagementController::class, 'show'])->name('transactions.show');
         Route::post('/transactions/{order}/approve-review', [TransactionManagementController::class, 'approveReview'])->name('transactions.approve-review');
-        Route::post('/entitlements/grant', [TransactionManagementController::class, 'grantEntitlement'])->name('entitlements.grant');
-        Route::patch('/entitlements/{entitlement}/revoke', [TransactionManagementController::class, 'revokeEntitlement'])->name('entitlements.revoke');
+
+        Route::get('/entitlements', [EntitlementManagementController::class, 'index'])->name('entitlements.index');
+        Route::post('/entitlements/grant', [EntitlementManagementController::class, 'grant'])->name('entitlements.grant');
+        Route::patch('/entitlements/{entitlement}/revoke', [EntitlementManagementController::class, 'revoke'])->name('entitlements.revoke');
     });
 });
+
+Route::get('/media/paket/{package}/thumbnail', [PackageThumbnailController::class, 'show'])
+    ->name('packages.thumbnail');
 
 Route::get('/media/soal/{question}/{slot}', [QuestionMediaController::class, 'show'])
     ->where('slot', 'body|explanation|option-[A-E]')
@@ -151,8 +183,12 @@ Route::prefix($operatorPath)->name('operator.')->group(function () {
         Route::post('/logout', [OperatorAuthController::class, 'destroy'])->name('logout');
 
         Route::get('/soal', [QuestionController::class, 'index'])->name('questions.index');
+        Route::get('/soal/materi/{subtest}', [QuestionController::class, 'bySubtest'])
+            ->whereIn('subtest', ['twk', 'tiu', 'tkp'])
+            ->name('questions.subtest');
         Route::get('/soal/tambah', [QuestionController::class, 'create'])->name('questions.create');
         Route::post('/soal', [QuestionController::class, 'store'])->name('questions.store');
+        Route::patch('/soal/siap-dipakai-massal', [QuestionController::class, 'bulkMarkReady'])->name('questions.bulk-mark-ready');
         Route::get('/soal/import', [QuestionImportController::class, 'show'])->name('questions.import.show');
         Route::get('/soal/import/template', [QuestionImportController::class, 'downloadTemplate'])->name('questions.import.template');
         Route::post('/soal/import/preview', [QuestionImportController::class, 'preview'])->name('questions.import.preview');
@@ -161,6 +197,7 @@ Route::prefix($operatorPath)->name('operator.')->group(function () {
         Route::get('/soal/{question}/ubah', [QuestionController::class, 'edit'])->name('questions.edit');
         Route::put('/soal/{question}', [QuestionController::class, 'update'])->name('questions.update');
         Route::get('/soal/{question}/pratinjau', [QuestionController::class, 'preview'])->name('questions.preview');
+        Route::patch('/soal/{question}/siap-dipakai', [QuestionController::class, 'markReady'])->name('questions.mark-ready');
         Route::patch('/soal/{question}/arsipkan', [QuestionController::class, 'archive'])->name('questions.archive');
         Route::delete('/soal/{question}', [QuestionController::class, 'destroy'])->name('questions.destroy');
     });

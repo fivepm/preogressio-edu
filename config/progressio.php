@@ -10,6 +10,7 @@ return [
 
     'admin' => [
         'path' => trim((string) (env('ADMIN_PATH') ?: 'admin'), '/'),
+        'name' => trim((string) (env('ADMIN_NAME') ?: 'Administrator')),
         'username' => (string) env('ADMIN_USERNAME', ''),
         'password_hash' => (string) env('ADMIN_PASSWORD_HASH', ''),
     ],

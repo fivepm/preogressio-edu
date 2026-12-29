@@ -283,14 +283,96 @@ html.dark .cat-option.is-wrong {
     overflow: hidden;
 }
 
-dialog.progressio-modal:modal {
+dialog.progressio-modal:modal,
+dialog.progressio-drawer:modal {
     overscroll-behavior: contain;
 }
 
-dialog.progressio-modal::backdrop {
+dialog.progressio-modal::backdrop,
+dialog.progressio-drawer::backdrop {
     background-color: rgb(7 21 37 / 0.62);
     overflow: hidden;
     overscroll-behavior: contain;
+}
+
+.admin-table-wrap {
+    overflow-x: auto;
+    max-inline-size: 100%;
+    border-radius: 0.75rem;
+    border: 1px solid var(--border-line);
+    background-color: var(--surface-card);
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.875rem;
+    text-align: left;
+}
+
+.admin-table thead th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    background-color: var(--surface-mist);
+    color: var(--fg-muted);
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.01em;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border-line);
+    white-space: nowrap;
+}
+
+.admin-table tbody td {
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--border-line);
+    vertical-align: middle;
+}
+
+.admin-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.admin-table tbody tr:hover td {
+    background-color: color-mix(in srgb, var(--surface-mist) 55%, transparent);
+}
+
+/* Portal Peserta: Header Biru Terang (Light) & Midnight Navy (Dark) */
+.user-portal-header {
+    background: linear-gradient(95deg, #0D5EA6 0%, #1673C2 52%, #0B569A 100%);
+    border-bottom: 2px solid rgb(244 169 60 / 0.55);
+    box-shadow: 0 4px 18px -6px rgb(0 52 97 / 0.28);
+}
+
+html.dark .user-portal-header {
+    background: linear-gradient(95deg, #091E35 0%, #0E2947 52%, #081A2E 100%);
+    border-bottom: 1px solid #1E3A57;
+    box-shadow: 0 4px 20px -6px rgb(0 0 0 / 0.5);
+}
+
+/* Portal Peserta: Latar Bertekstur Halus Sesuai Palet Brand */
+.user-portal-bg {
+    background-color: #EDF4FC;
+    background-image:
+        radial-gradient(circle at 8% 0%, rgb(22 115 194 / 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 92% 6%, rgb(244 169 60 / 0.14) 0%, transparent 38%),
+        radial-gradient(circle at 50% 100%, rgb(0 52 97 / 0.08) 0%, transparent 48%),
+        radial-gradient(rgb(0 52 97 / 0.075) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+    background-attachment: fixed;
+}
+
+html.dark .user-portal-bg {
+    background-color: #071525;
+    background-image:
+        radial-gradient(circle at 10% 0%, rgb(22 115 194 / 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 90% 8%, rgb(244 169 60 / 0.08) 0%, transparent 36%),
+        radial-gradient(circle at 50% 100%, rgb(13 33 55 / 0.45) 0%, transparent 50%),
+        radial-gradient(rgb(148 163 184 / 0.07) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+    background-attachment: fixed;
 }
 
 @media (prefers-reduced-motion: reduce) {

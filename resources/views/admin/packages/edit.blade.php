@@ -1,20 +1,19 @@
-<x-auth.layout
+<x-admin.layout
     title="Ubah Paket Try Out"
+    subtitle="Perbarui detail, ambang batas, harga, masa aktif, atau status paket try out."
     description="Perbarui detail, ambang batas, harga, masa aktif, atau status paket try out."
-    max-width="max-w-3xl"
+    active="packages"
 >
     <x-slot:headerActions>
         <a
             href="{{ route('admin.packages.index') }}"
-            class="inline-flex min-h-11 items-center rounded-lg border border-line px-4 text-sm font-semibold text-heading transition-colors hover:bg-mist"
+            class="inline-flex min-h-10 items-center rounded-lg border border-line px-3.5 py-2 text-sm font-semibold text-heading transition-colors hover:bg-mist"
         >
             Kembali ke Daftar Paket
         </a>
     </x-slot:headerActions>
 
-    <div class="space-y-6">
-        <x-admin.nav active="packages" />
-
+    <div class="max-w-4xl space-y-6">
         @if ($errors->any())
             <x-auth.alert type="error">
                 <ul class="list-disc space-y-1 pl-5 text-xs">
@@ -45,7 +44,7 @@
                 </a>
             </div>
 
-            <form method="POST" action="{{ route('admin.packages.update', $package) }}" data-loading-form class="space-y-4">
+            <form method="POST" action="{{ route('admin.packages.update', $package) }}" enctype="multipart/form-data" data-loading-form class="space-y-4">
                 @csrf
                 @method('PUT')
 
@@ -107,16 +106,26 @@
                     />
                 </div>
 
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                     <x-auth.input
                         name="price"
-                        label="Harga (Rupiah)"
+                        label="Harga asli (Rupiah)"
                         type="number"
                         min="0"
                         step="1"
                         :value="old('price', $package->price)"
                         hint="Isi 0 untuk paket gratis."
                         required
+                    />
+
+                    <x-auth.input
+                        name="discount_amount"
+                        label="Potongan harga (Rupiah)"
+                        type="number"
+                        min="0"
+                        step="1"
+                        :value="old('discount_amount', $package->discount_amount ?? 0)"
+                        hint="Nominal potongan langsung (bukan %)."
                     />
 
                     <x-auth.input
@@ -129,6 +138,38 @@
                         placeholder="Selamanya"
                         hint="Kosongkan untuk akses selamanya."
                     />
+                </div>
+
+                <div class="space-y-2">
+                    <label for="thumbnail" class="block text-sm font-semibold text-navy-ink">
+                        Thumbnail foto paket (opsional)
+                    </label>
+                    @if ($package->thumbnailUrl())
+                        <div class="flex flex-col gap-3 rounded-xl border border-line bg-mist p-3 sm:flex-row sm:items-center">
+                            <img
+                                src="{{ $package->thumbnailUrl() }}"
+                                alt="Thumbnail {{ $package->name }}"
+                                class="aspect-video w-44 rounded-lg border border-line object-cover"
+                            >
+                            <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-status-error-fg">
+                                <input type="checkbox" name="remove_thumbnail" value="1" class="h-4 w-4 rounded border-line">
+                                <span>Hapus thumbnail saat ini</span>
+                            </label>
+                        </div>
+                    @endif
+                    <input
+                        id="thumbnail"
+                        name="thumbnail"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        class="block w-full rounded-lg border border-line bg-surface p-2 text-sm text-slate-body file:mr-3 file:rounded-lg file:border-0 file:bg-navy file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-white dark:file:bg-yellow dark:file:text-navy"
+                    >
+                    <p class="text-xs text-slate-muted">
+                        Rasio 16:9 disarankan. Format JPG, PNG, atau WebP, maksimal 2 MB. Unggah gambar baru untuk mengganti thumbnail.
+                    </p>
+                    @error('thumbnail')
+                        <p class="text-xs font-medium text-status-error-fg">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <div class="space-y-1.5">
@@ -186,4 +227,4 @@
             </form>
         </x-auth.card>
     </div>
-</x-auth.layout>
+</x-admin.layout>

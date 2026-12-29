@@ -3,17 +3,29 @@
     $pageTitle = $isEdit ? "Ubah Soal #{$question->id}" : 'Tambah Soal Baru';
     $actionUrl = $isEdit ? route('operator.questions.update', $question) : route('operator.questions.store');
     $existingOptions = $isEdit ? $question->options->keyBy('label') : collect();
-    $selectedSubMaterialId = (int) old('sub_material_id', $question?->sub_material_id ?? $subMaterials->first()?->id);
+    $defaultSubtest = $defaultSubtest ?? '';
+    $fallbackSubMaterial = $defaultSubtest !== ''
+        ? ($subMaterials->firstWhere('subtest', $defaultSubtest) ?? $subMaterials->first())
+        : $subMaterials->first();
+    $selectedSubMaterialId = (int) old('sub_material_id', $question?->sub_material_id ?? $fallbackSubMaterial?->id);
     $selectedSubMaterial = $subMaterials->firstWhere('id', $selectedSubMaterialId);
     $isTkpInitial = $selectedSubMaterial?->subtest === \App\Models\SubMaterial::SUBTEST_TKP;
     $selectedStatus = (string) old('status', $question?->status ?? \App\Models\Question::STATUS_DRAFT);
     $selectedCorrect = (string) old('correct_option', $isEdit ? ($question->options->firstWhere('is_correct', true)?->label ?? '') : '');
+    $contextSubtest = $isEdit
+        ? ($question->subMaterial?->subtest ?? '')
+        : $defaultSubtest;
+    $activeNav = $contextSubtest !== '' ? "questions-{$contextSubtest}" : 'questions';
+    $backUrl = $contextSubtest !== ''
+        ? route('operator.questions.subtest', $contextSubtest)
+        : route('operator.questions.index');
 @endphp
 
-<x-auth.layout
+<x-operator.layout
     :title="$pageTitle"
+    subtitle="Pilih sub materi dari TWK, TIU, atau TKP sesuai kebutuhan. Draft boleh belum lengkap; status Siap Dipakai wajib lengkap."
     description="Editor bank soal Progressio Edu Solutions dengan dukungan rumus KaTeX, gambar privat, dan pratinjau peserta."
-    max-width="max-w-6xl"
+    :active="$activeNav"
 >
     @push('head')
         @vite(['resources/css/question-editor.css', 'resources/js/question-editor.js'])
@@ -21,7 +33,7 @@
 
     <x-slot:headerActions>
         <a
-            href="{{ route('operator.questions.index') }}"
+            href="{{ $backUrl }}"
             class="inline-flex min-h-10 items-center rounded-lg border border-line px-3.5 py-2 text-sm font-semibold text-heading transition-colors hover:bg-mist"
         >
             Kembali ke Bank Soal
@@ -29,20 +41,6 @@
     </x-slot:headerActions>
 
     <div class="space-y-6">
-        <x-operator.nav :active="$isEdit ? 'questions' : 'create'" />
-
-        @if (session('status'))
-            <x-auth.alert type="success">
-                {{ session('status') }}
-            </x-auth.alert>
-        @endif
-
-        @if (session('error'))
-            <x-auth.alert type="error">
-                {{ session('error') }}
-            </x-auth.alert>
-        @endif
-
         @if ($errors->any())
             <x-auth.alert type="error">
                 <p class="font-semibold">Periksa kembali isian soal:</p>
@@ -617,4 +615,4 @@
             </div>
         </div>
     </dialog>
-</x-auth.layout>
+</x-operator.layout>

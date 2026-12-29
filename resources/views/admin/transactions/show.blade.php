@@ -1,32 +1,19 @@
-<x-auth.layout
+<x-admin.layout
     title="Detail Transaksi {{ $order->ref_client }}"
+    subtitle="Detail order, log webhook Paycraft, status hak akses, dan audit log."
     description="Detail order, log webhook Paycraft, status hak akses, dan audit log."
-    max-width="max-w-5xl"
+    active="transactions"
 >
     <x-slot:headerActions>
         <a
             href="{{ route('admin.transactions.index') }}"
-            class="inline-flex min-h-11 items-center rounded-lg border border-line px-4 text-sm font-semibold text-heading transition-colors hover:bg-mist"
+            class="inline-flex min-h-10 items-center rounded-lg border border-line px-3.5 py-2 text-sm font-semibold text-heading transition-colors hover:bg-mist"
         >
             Kembali ke Transaksi
         </a>
     </x-slot:headerActions>
 
     <div class="space-y-6">
-        <x-admin.nav active="transactions" />
-
-        @if (session('status'))
-            <x-auth.alert type="success">
-                {{ session('status') }}
-            </x-auth.alert>
-        @endif
-
-        @if (session('error'))
-            <x-auth.alert type="error">
-                {{ session('error') }}
-            </x-auth.alert>
-        @endif
-
         <x-auth.card
             title="Order {{ $order->ref_client }}"
             subtitle="Status: {{ $order->statusLabel() }}"
@@ -82,6 +69,7 @@
                         <form method="POST" action="{{ route('admin.entitlements.revoke', $order->entitlement) }}" data-loading-form>
                             @csrf
                             @method('PATCH')
+                            <input type="hidden" name="redirect_to" value="transaction">
                             <x-auth.button variant="danger" :full-width="false" loading-text="Mencabut...">
                                 Cabut Akses
                             </x-auth.button>
@@ -140,4 +128,4 @@
             @endif
         </x-auth.card>
     </div>
-</x-auth.layout>
+</x-admin.layout>

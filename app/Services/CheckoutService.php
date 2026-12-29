@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\PromoCode;
 use App\Models\TryoutPackage;
 use App\Models\User;
 use App\Services\Paycraft\PaycraftClient;
@@ -41,14 +42,16 @@ class CheckoutService
     }
 
     /**
-     * Membuat atau menggunakan ulang order pending untuk paket dan metode yang sama.
-     * Harga selalu diambil dari database ($package->price).
+     * Membuat atau menggunakan ulang order pending untuk paket, metode, dan kode promo yang sama.
+     * Harga selalu diambil dari database ($package->effectivePrice()).
      */
     public function createOrReuseOrder(
         User $user,
         TryoutPackage $package,
         string $method,
         ?string $bankCode = null,
+        ?PromoCode $promo = null,
+        int $promoDiscount = 0,
     ): Order {
         if (! $package->isPublished()) {
             throw ValidationException::withMessages([
@@ -67,18 +70,23 @@ class CheckoutService
             ? strtoupper(trim($bankCode))
             : null;
 
+        $originalAmount = $package->effectivePrice();
+        $appliedDiscount = $promo !== null ? min($originalAmount, max(0, $promoDiscount)) : 0;
+        $amount = max(0, $originalAmount - $appliedDiscount);
+
         $existingOrder = $this->findReusablePendingOrder(
             $user,
             $package,
             $normalizedMethod,
             $normalizedBankCode,
+            $promo?->id,
+            $amount,
         );
 
         if ($existingOrder !== null) {
             return $existingOrder;
         }
 
-        $amount = $package->price;
         $refClient = $this->generateRefClient($user->id, $package->id, $normalizedMethod);
 
         if ($normalizedMethod === Payment::METHOD_VA) {
@@ -112,7 +120,10 @@ class CheckoutService
         return DB::transaction(function () use (
             $user,
             $package,
+            $promo,
             $refClient,
+            $originalAmount,
+            $appliedDiscount,
             $amount,
             $adminFee,
             $grandTotal,
@@ -124,7 +135,11 @@ class CheckoutService
             $order = Order::query()->create([
                 'user_id' => $user->id,
                 'package_id' => $package->id,
+                'promo_code_id' => $promo?->id,
+                'promo_code' => $promo?->code,
                 'ref_client' => $refClient,
+                'original_amount' => $originalAmount,
+                'promo_discount' => $appliedDiscount,
                 'amount' => $amount,
                 'admin_fee' => $adminFee,
                 'grand_total' => $grandTotal,
@@ -152,12 +167,20 @@ class CheckoutService
         TryoutPackage $package,
         string $method,
         ?string $bankCode,
+        ?int $promoCodeId,
+        int $expectedAmount,
     ): ?Order {
         return Order::query()
             ->with(['package', 'payment'])
             ->where('user_id', $user->id)
             ->where('package_id', $package->id)
             ->where('status', Order::STATUS_PENDING)
+            ->where('amount', $expectedAmount)
+            ->when(
+                $promoCodeId === null,
+                fn ($q) => $q->whereNull('promo_code_id'),
+                fn ($q) => $q->where('promo_code_id', $promoCodeId),
+            )
             ->where(function ($query) {
                 $query->whereNull('expires_at')->orWhere('expires_at', '>', now());
             })

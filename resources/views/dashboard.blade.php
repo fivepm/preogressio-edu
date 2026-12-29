@@ -1,29 +1,9 @@
-<x-auth.layout
+<x-user.layout
     title="Dashboard Peserta"
     description="Halaman akun peserta Progressio Edu Solutions."
-    max-width="max-w-2xl"
+    active="dashboard"
+    max-width="max-w-4xl"
 >
-    <x-slot:headerActions>
-        <a
-            href="{{ route('packages.index') }}"
-            class="inline-flex min-h-11 items-center rounded-lg border border-line px-3.5 text-sm font-semibold text-heading transition-colors hover:bg-mist"
-        >
-            Katalog Paket
-        </a>
-        <a
-            href="{{ route('orders.index') }}"
-            class="inline-flex min-h-11 items-center rounded-lg border border-line px-3.5 text-sm font-semibold text-heading transition-colors hover:bg-mist"
-        >
-            Transaksi
-        </a>
-        <form method="POST" action="{{ route('logout') }}" data-loading-form>
-            @csrf
-            <x-auth.button variant="secondary" :full-width="false" loading-text="Keluar...">
-                Keluar
-            </x-auth.button>
-        </form>
-    </x-slot:headerActions>
-
     <x-auth.card
         title="Halo, {{ $user->name }}"
         subtitle="Selamat datang di portal peserta Progressio Edu Solutions."
@@ -65,33 +45,39 @@
                 <h2 class="font-display text-base font-bold text-heading">
                     Paket Aktif Kamu
                 </h2>
-                <div class="space-y-2.5">
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     @foreach ($activeEntitlements as $entitlement)
                         <a
                             href="{{ route('packages.show', $entitlement->package) }}"
-                            class="flex flex-col gap-1 rounded-xl border border-line bg-mist px-4 py-3 text-sm transition-colors hover:border-navy dark:hover:border-yellow sm:flex-row sm:items-center sm:justify-between"
+                            class="group flex items-center gap-3.5 rounded-xl border border-line bg-surface p-3 text-sm transition-colors hover:border-navy hover:bg-mist dark:hover:border-yellow"
                         >
-                            <span class="font-semibold text-navy-ink">
-                                {{ $entitlement->package->name }}
-                            </span>
-                            <span class="text-xs text-slate-muted">
+                            @if ($entitlement->package->thumbnailUrl())
+                                <img
+                                    src="{{ $entitlement->package->thumbnailUrl() }}"
+                                    alt="{{ $entitlement->package->name }}"
+                                    class="aspect-video w-20 shrink-0 rounded-lg border border-line object-cover"
+                                    loading="lazy"
+                                >
+                            @else
+                                <div class="flex aspect-video w-20 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#0D5EA6] to-navy text-[10px] font-bold text-yellow">
+                                    {{ $entitlement->package->typeLabel() }}
+                                </div>
+                            @endif
+
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate font-semibold text-navy-ink group-hover:text-heading">
+                                    {{ $entitlement->package->name }}
+                                </p>
                                 @if ($entitlement->ends_at)
-                                    Aktif hingga {{ $entitlement->ends_at->copy()->timezone(config('progressio.display_timezone', 'Asia/Jakarta'))->translatedFormat('d M Y, H:i') }} WIB
-                                @else
-                                    Akses selamanya
+                                    <p class="mt-0.5 text-xs text-slate-muted">
+                                        Aktif hingga {{ $entitlement->ends_at->copy()->timezone(config('progressio.display_timezone', 'Asia/Jakarta'))->translatedFormat('d M Y, H:i') }} WIB
+                                    </p>
                                 @endif
-                            </span>
+                            </div>
                         </a>
                     @endforeach
                 </div>
             </div>
         @endif
-
-        <form method="POST" action="{{ route('logout') }}" data-loading-form class="mt-6 sm:w-fit">
-            @csrf
-            <x-auth.button variant="secondary" :full-width="false" loading-text="Keluar...">
-                Keluar dari Akun
-            </x-auth.button>
-        </form>
     </x-auth.card>
-</x-auth.layout>
+</x-user.layout>

@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Attempt;
+use App\Models\Order;
 use App\Models\Payment;
+use App\Models\PromoCode;
 use App\Models\TryoutPackage;
 use App\Services\CheckoutService;
 use App\Services\EntitlementService;
@@ -11,9 +13,14 @@ use App\Services\ExamAttemptService;
 use App\Services\ExamScoringService;
 use App\Services\PackageCompositionService;
 use App\Services\Paycraft\PaycraftException;
+use App\Services\PromoCodeService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class PackageCatalogController extends Controller
@@ -24,25 +31,45 @@ class PackageCatalogController extends Controller
         private readonly ExamAttemptService $examAttemptService,
         private readonly ExamScoringService $examScoringService,
         private readonly PackageCompositionService $compositionService,
+        private readonly PromoCodeService $promoCodeService,
     ) {}
 
     public function index(Request $request): View
     {
         $user = $request->user();
-        $packages = TryoutPackage::query()
-            ->published()
-            ->orderBy('price')
-            ->orderBy('name')
-            ->get();
-
         $activePackageIds = $user->entitlements()
             ->active()
             ->pluck('package_id')
             ->all();
 
+        $packages = TryoutPackage::query()
+            ->published()
+            ->when($activePackageIds !== [], fn ($q) => $q->whereNotIn('id', $activePackageIds))
+            ->orderBy('price')
+            ->orderBy('name')
+            ->get();
+
         return view('packages.index', [
             'packages' => $packages,
-            'activePackageIds' => $activePackageIds,
+            'hasOwnedPackages' => $activePackageIds !== [],
+        ]);
+    }
+
+    public function myPackages(Request $request): View
+    {
+        $user = $request->user();
+
+        $entitlements = $user->entitlements()
+            ->active()
+            ->with('package')
+            ->latest('id')
+            ->get()
+            ->filter(fn ($entitlement) => $entitlement->package !== null)
+            ->unique('package_id')
+            ->values();
+
+        return view('packages.mine', [
+            'entitlements' => $entitlements,
         ]);
     }
 
@@ -114,6 +141,42 @@ class PackageCatalogController extends Controller
         ]);
     }
 
+    public function checkPromo(Request $request, TryoutPackage $package): JsonResponse
+    {
+        abort_unless($package->isPublished(), 404);
+
+        $user = $request->user();
+        $code = (string) $request->input('promo_code', '');
+
+        try {
+            $result = $this->promoCodeService->validateAndCalculate(
+                rawCode: $code,
+                user: $user,
+                scope: PromoCode::SCOPE_TRYOUT_PACKAGE,
+                baseAmount: $package->effectivePrice(),
+                package: $package,
+            );
+        } catch (ValidationException $e) {
+            return response()->json([
+                'valid' => false,
+                'message' => collect($e->errors())->flatten()->first() ?: 'Kode promo tidak valid.',
+            ], 422);
+        }
+
+        return response()->json([
+            'valid' => true,
+            'code' => $result['promo']->code,
+            'name' => $result['promo']->name,
+            'discount' => $result['discount'],
+            'final_amount' => $result['final_amount'],
+            'formatted_discount' => '-Rp '.number_format($result['discount'], 0, ',', '.'),
+            'formatted_final_amount' => $result['final_amount'] === 0
+                ? 'Gratis'
+                : 'Rp '.number_format($result['final_amount'], 0, ',', '.'),
+            'message' => "Promo {$result['promo']->code} diterapkan ({$result['promo']->name}).",
+        ]);
+    }
+
     public function checkout(Request $request, TryoutPackage $package): RedirectResponse
     {
         abort_unless($package->isPublished(), 404);
@@ -147,11 +210,53 @@ class PackageCatalogController extends Controller
                 'string',
                 'max:30',
             ],
+            'promo_code' => ['nullable', 'string', 'max:50'],
         ], [
             'method.required' => 'Pilih metode pembayaran terlebih dahulu.',
             'method.in' => 'Metode pembayaran yang dipilih saat ini tidak tersedia.',
             'bank_code.required' => 'Pilih bank Virtual Account terlebih dahulu.',
         ]);
+
+        $promo = null;
+        $promoDiscount = 0;
+        $rawPromoCode = trim((string) ($validated['promo_code'] ?? ''));
+
+        if ($rawPromoCode !== '') {
+            $promoResult = $this->promoCodeService->validateAndCalculate(
+                rawCode: $rawPromoCode,
+                user: $user,
+                scope: PromoCode::SCOPE_TRYOUT_PACKAGE,
+                baseAmount: $package->effectivePrice(),
+                package: $package,
+            );
+            $promo = $promoResult['promo'];
+            $promoDiscount = $promoResult['discount'];
+
+            if ($promoResult['final_amount'] === 0) {
+                DB::transaction(function () use ($user, $package, $promo, $promoDiscount): void {
+                    $order = Order::query()->create([
+                        'user_id' => $user->id,
+                        'package_id' => $package->id,
+                        'promo_code_id' => $promo->id,
+                        'promo_code' => $promo->code,
+                        'ref_client' => 'PRG-PRM-'.$user->id.'-'.$package->id.'-'.now()->format('ymdHis').'-'.strtoupper(Str::random(4)),
+                        'original_amount' => $package->effectivePrice(),
+                        'promo_discount' => $promoDiscount,
+                        'amount' => 0,
+                        'admin_fee' => 0,
+                        'grand_total' => 0,
+                        'status' => Order::STATUS_PAID,
+                        'paid_at' => now(),
+                    ]);
+
+                    $this->entitlementService->grantFromOrder($order);
+                });
+
+                return redirect()
+                    ->route('packages.show', $package)
+                    ->with('status', "Promo {$promo->code} berhasil diterapkan! Akses paket {$package->name} sekarang aktif.");
+            }
+        }
 
         try {
             $order = $this->checkoutService->createOrReuseOrder(
@@ -159,6 +264,8 @@ class PackageCatalogController extends Controller
                 package: $package,
                 method: $validated['method'],
                 bankCode: $validated['bank_code'] ?? null,
+                promo: $promo,
+                promoDiscount: $promoDiscount,
             );
         } catch (PaycraftException) {
             return redirect()

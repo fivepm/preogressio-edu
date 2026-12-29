@@ -209,6 +209,95 @@ class QuestionService
         return $updated;
     }
 
+    public function markReady(Question $question, Operator $operator): Question
+    {
+        if (! $question->canBeEdited()) {
+            throw ValidationException::withMessages([
+                'status' => 'Soal ini sedang dipakai pada paket terbit sehingga statusnya tidak dapat diubah.',
+            ]);
+        }
+
+        $question->load(['subMaterial', 'options']);
+        $subMaterial = $question->subMaterial;
+        if (! $subMaterial) {
+            throw ValidationException::withMessages([
+                'sub_material_id' => 'Sub materi soal tidak valid.',
+            ]);
+        }
+
+        $isTkp = $subMaterial->subtest === SubMaterial::SUBTEST_TKP;
+        $existingOptions = $question->options->keyBy('label');
+        $options = [];
+        $correctOption = '';
+
+        foreach (QuestionOption::LABELS as $label) {
+            $opt = $existingOptions->get($label);
+            if (! $isTkp && $opt?->is_correct) {
+                $correctOption = $label;
+            }
+            $options[$label] = [
+                'body' => $opt?->body !== null && trim((string) $opt->body) !== '' ? $opt->body : null,
+                'has_image' => $opt?->image !== null,
+                'is_correct' => (bool) ($opt?->is_correct ?? false),
+                'tkp_point' => $isTkp ? $opt?->tkp_point : null,
+            ];
+        }
+
+        $prepared = [
+            'status' => Question::STATUS_READY,
+            'body' => $question->body !== null && trim((string) $question->body) !== '' ? $question->body : null,
+            'explanation' => $question->explanation !== null && trim((string) $question->explanation) !== '' ? $question->explanation : null,
+            'key_master' => $question->key_master !== null && trim((string) $question->key_master) !== '' ? $question->key_master : null,
+            'has_body_image' => $question->image !== null,
+            'has_explanation_image' => $question->explanation_image !== null,
+            'correct_option' => $correctOption,
+            'options' => $options,
+        ];
+
+        $this->assertReadyRulesIfNeeded($subMaterial, $prepared);
+
+        $question->update([
+            'status' => Question::STATUS_READY,
+            'updated_by' => $operator->id,
+        ]);
+
+        return $question;
+    }
+
+    /**
+     * Ubah banyak soal (Draft / Diarsipkan) menjadi Siap Dipakai.
+     * Soal yang belum memenuhi syarat kelengkapan atau terkunci paket terbit akan dilewati.
+     *
+     * @param  iterable<Question>  $questions
+     * @return array{updated: int, skipped: int, skipped_ids: list<int>}
+     */
+    public function bulkMarkReady(iterable $questions, Operator $operator): array
+    {
+        $updated = 0;
+        $skipped = 0;
+        $skippedIds = [];
+
+        foreach ($questions as $question) {
+            if ($question->status === Question::STATUS_READY) {
+                continue;
+            }
+
+            try {
+                $this->markReady($question, $operator);
+                $updated++;
+            } catch (ValidationException) {
+                $skipped++;
+                $skippedIds[] = $question->id;
+            }
+        }
+
+        return [
+            'updated' => $updated,
+            'skipped' => $skipped,
+            'skipped_ids' => $skippedIds,
+        ];
+    }
+
     public function archive(Question $question, Operator $operator): Question
     {
         if (! $question->canBeArchived()) {

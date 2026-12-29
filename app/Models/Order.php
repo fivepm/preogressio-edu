@@ -10,7 +10,11 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 #[Fillable([
     'user_id',
     'package_id',
+    'promo_code_id',
+    'promo_code',
     'ref_client',
+    'original_amount',
+    'promo_discount',
     'amount',
     'admin_fee',
     'grand_total',
@@ -38,12 +42,22 @@ class Order extends Model
     protected function casts(): array
     {
         return [
+            'original_amount' => 'integer',
+            'promo_discount' => 'integer',
             'amount' => 'integer',
             'admin_fee' => 'integer',
             'grand_total' => 'integer',
             'expires_at' => 'datetime',
             'paid_at' => 'datetime',
         ];
+    }
+
+    /**
+     * @return BelongsTo<PromoCode, $this>
+     */
+    public function promo(): BelongsTo
+    {
+        return $this->belongsTo(PromoCode::class, 'promo_code_id');
     }
 
     /**

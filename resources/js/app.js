@@ -849,6 +849,563 @@ function initQrisDownload() {
     });
 }
 
+function initAdminUi() {
+    // Mobile sidebar drawers (admin & operator)
+    const wireDrawer = (drawer, openBtn, closeBtn) => {
+        if (!drawer || !openBtn) return;
+
+        const openDrawer = () => {
+            if (!drawer.open) {
+                drawer.showModal();
+                openBtn.setAttribute('aria-expanded', 'true');
+            }
+        };
+
+        const closeDrawer = () => {
+            if (drawer.open) {
+                drawer.close();
+            }
+        };
+
+        openBtn.addEventListener('click', openDrawer);
+        closeBtn?.addEventListener('click', closeDrawer);
+        drawer.addEventListener('close', () => {
+            openBtn.setAttribute('aria-expanded', 'false');
+        });
+        drawer.addEventListener('click', (event) => {
+            const rect = drawer.getBoundingClientRect();
+            const isOutside =
+                event.clientX < rect.left ||
+                event.clientX > rect.right ||
+                event.clientY < rect.top ||
+                event.clientY > rect.bottom;
+            if (isOutside) {
+                closeDrawer();
+            }
+        });
+    };
+
+    wireDrawer(
+        document.getElementById('admin-mobile-drawer'),
+        document.querySelector('[data-admin-drawer-open]'),
+        document.querySelector('[data-admin-drawer-close]'),
+    );
+
+    document.querySelectorAll('[data-drawer-open]').forEach((openBtn) => {
+        const id = openBtn.dataset.drawerOpen;
+        const drawer = id ? document.getElementById(id) : null;
+        const closeBtn = id ? document.querySelector(`[data-drawer-close="${id}"]`) : null;
+        wireDrawer(drawer, openBtn, closeBtn);
+    });
+
+    // Generic modal dialogs with light-dismiss fallback
+    document.querySelectorAll('[data-modal-open]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const targetId = btn.dataset.modalOpen;
+            const dialog = targetId ? document.getElementById(targetId) : null;
+            if (dialog && typeof dialog.showModal === 'function' && !dialog.open) {
+                dialog.showModal();
+            }
+        });
+    });
+
+    document.querySelectorAll('dialog.progressio-modal').forEach((dialog) => {
+        dialog.querySelectorAll('[data-modal-close]').forEach((closeBtn) => {
+            closeBtn.addEventListener('click', () => {
+                if (dialog.open) dialog.close();
+            });
+        });
+
+        if (!('closedBy' in HTMLDialogElement.prototype) && dialog.getAttribute('closedby') === 'any') {
+            let pressedOutside = false;
+            const isOutside = (e) => {
+                const r = dialog.getBoundingClientRect();
+                return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+            };
+            dialog.addEventListener('pointerdown', (e) => {
+                pressedOutside = isOutside(e);
+            });
+            dialog.addEventListener('pointerup', (e) => {
+                if (pressedOutside && isOutside(e) && dialog.open) {
+                    dialog.close();
+                }
+            });
+        }
+
+        if (dialog.dataset.autoOpen === 'true' && !dialog.open) {
+            dialog.showModal();
+        }
+    });
+
+    // Dynamic Reset Password Operator modal
+    const resetModal = document.getElementById('modal-reset-operator-password');
+    if (resetModal) {
+        const form = resetModal.querySelector('form');
+        const labelEl = resetModal.querySelector('[data-reset-operator-label]');
+        document.querySelectorAll('[data-reset-operator-btn]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                if (form && btn.dataset.action) {
+                    form.action = btn.dataset.action;
+                }
+                if (labelEl) {
+                    labelEl.textContent = btn.dataset.operatorLabel || '';
+                }
+                if (!resetModal.open) resetModal.showModal();
+            });
+        });
+    }
+
+    // Dynamic Edit Sub Material modal
+    const editSubModal = document.getElementById('modal-edit-sub-material');
+    if (editSubModal) {
+        const form = editSubModal.querySelector('form');
+        const nameInput = editSubModal.querySelector('[name="name"]');
+        const subtestSelect = editSubModal.querySelector('[name="subtest"]');
+        const lockNote = editSubModal.querySelector('[data-subtest-lock-note]');
+        const hiddenSubtest = editSubModal.querySelector('[data-subtest-hidden]');
+
+        document.querySelectorAll('[data-edit-submaterial-btn]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                if (form && btn.dataset.action) {
+                    form.action = btn.dataset.action;
+                }
+                if (nameInput) {
+                    nameInput.value = btn.dataset.name || '';
+                }
+                const subtestVal = btn.dataset.subtest || 'twk';
+                const questionCount = Number(btn.dataset.questionsCount || '0');
+                if (subtestSelect) {
+                    subtestSelect.value = subtestVal;
+                    subtestSelect.disabled = questionCount > 0;
+                }
+                if (hiddenSubtest) {
+                    hiddenSubtest.value = subtestVal;
+                    hiddenSubtest.disabled = questionCount === 0;
+                }
+                if (lockNote) {
+                    lockNote.classList.toggle('hidden', questionCount === 0);
+                }
+                if (!editSubModal.open) editSubModal.showModal();
+            });
+        });
+    }
+
+    // Random Question Picker live sum calculator
+    document.querySelectorAll('[data-random-question-form]').forEach((form) => {
+        const inputs = Array.from(form.querySelectorAll('[data-random-count-input]'));
+        const totalEl = form.querySelector('[data-random-total]');
+        const warningEl = form.querySelector('[data-random-warning]');
+        const submitBtn = form.querySelector('[data-random-submit]');
+        const remainingQuota = Number(form.dataset.remainingQuota || '0');
+
+        const updateTotal = () => {
+            let sum = 0;
+            inputs.forEach((input) => {
+                const val = Number.parseInt(input.value || '0', 10);
+                if (!Number.isNaN(val) && val > 0) sum += val;
+            });
+
+            if (totalEl) totalEl.textContent = String(sum);
+            const exceeds = sum > remainingQuota;
+            if (warningEl) {
+                warningEl.classList.toggle('hidden', !exceeds);
+            }
+            if (submitBtn) {
+                submitBtn.disabled = sum <= 0 || exceeds;
+            }
+        };
+
+        inputs.forEach((input) => input.addEventListener('input', updateTotal));
+        updateTotal();
+    });
+
+    // Operator bulk select checkboxes for mark-ready
+    const bulkBar = document.querySelector('[data-bulk-select-bar]');
+    if (bulkBar) {
+        const selectAll = bulkBar.querySelector('[data-bulk-select-all]');
+        const countEl = bulkBar.querySelector('[data-bulk-count]');
+        const submitBtn = bulkBar.querySelector('[data-bulk-submit]');
+        const checkboxes = Array.from(document.querySelectorAll('[data-bulk-question-checkbox]'));
+
+        const syncBulkState = () => {
+            const checkedCount = checkboxes.filter((cb) => cb.checked).length;
+            if (countEl) countEl.textContent = String(checkedCount);
+            if (submitBtn) submitBtn.disabled = checkedCount === 0;
+            if (selectAll) {
+                selectAll.checked = checkboxes.length > 0 && checkedCount === checkboxes.length;
+                selectAll.indeterminate = checkedCount > 0 && checkedCount < checkboxes.length;
+            }
+        };
+
+        selectAll?.addEventListener('change', () => {
+            checkboxes.forEach((cb) => {
+                cb.checked = Boolean(selectAll.checked);
+            });
+            syncBulkState();
+        });
+
+        checkboxes.forEach((cb) => cb.addEventListener('change', syncBulkState));
+        syncBulkState();
+    }
+
+    // User portal header mobile menu toggle
+    const userNavBtn = document.querySelector('[data-user-nav-toggle]');
+    const userMobileNav = document.getElementById('user-mobile-nav');
+    if (userNavBtn && userMobileNav) {
+        const openIcon = userNavBtn.querySelector('[data-user-nav-icon="open"]');
+        const closeIcon = userNavBtn.querySelector('[data-user-nav-icon="close"]');
+        userNavBtn.addEventListener('click', () => {
+            const nextOpen = userMobileNav.classList.toggle('hidden') === false;
+            userNavBtn.setAttribute('aria-expanded', String(nextOpen));
+            userNavBtn.setAttribute('aria-label', nextOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+            openIcon?.classList.toggle('hidden', nextOpen);
+            closeIcon?.classList.toggle('hidden', !nextOpen);
+        });
+    }
+
+    // User profile avatar dropdown menu
+    const profileRoot = document.querySelector('[data-profile-menu-root]');
+    const profileToggle = profileRoot?.querySelector('[data-profile-menu-toggle]');
+    const profileMenu = document.getElementById('user-profile-dropdown');
+    if (profileRoot && profileToggle && profileMenu) {
+        const setProfileOpen = (isOpen) => {
+            profileMenu.classList.toggle('hidden', !isOpen);
+            profileToggle.setAttribute('aria-expanded', String(isOpen));
+        };
+
+        profileToggle.addEventListener('click', (event) => {
+            event.stopPropagation();
+            const isCurrentlyOpen = !profileMenu.classList.contains('hidden');
+            setProfileOpen(!isCurrentlyOpen);
+        });
+
+        document.addEventListener('click', (event) => {
+            if (!profileRoot.contains(event.target) && !profileMenu.classList.contains('hidden')) {
+                setProfileOpen(false);
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !profileMenu.classList.contains('hidden')) {
+                setProfileOpen(false);
+                profileToggle.focus();
+            }
+        });
+    }
+
+    // Profile photo circular cropper inside modal
+    const cropForm = document.querySelector('[data-profile-crop-form]');
+    if (cropForm) {
+        const fileInput = cropForm.querySelector('[data-crop-file-input]');
+        const stageWrap = cropForm.querySelector('[data-crop-stage-wrap]');
+        const canvas = cropForm.querySelector('[data-crop-canvas]');
+        const zoomInput = cropForm.querySelector('[data-crop-zoom]');
+        const resetBtn = cropForm.querySelector('[data-crop-reset]');
+        const submitBtn = cropForm.querySelector('[data-crop-submit]');
+        const errorEl = cropForm.querySelector('[data-crop-error]');
+        const ctx = canvas?.getContext('2d');
+
+        let loadedImage = null;
+        let baseScale = 1;
+        let zoom = 1;
+        let offsetX = 0;
+        let offsetY = 0;
+        let dragging = false;
+        let lastX = 0;
+        let lastY = 0;
+        let isSubmittingCropped = false;
+
+        const STAGE_SIZE = 288;
+        const OUTPUT_SIZE = 512;
+
+        const showError = (msg) => {
+            if (!errorEl) return;
+            errorEl.textContent = msg || '';
+            errorEl.classList.toggle('hidden', !msg);
+        };
+
+        const clampOffsets = () => {
+            if (!loadedImage) return;
+            const scale = baseScale * zoom;
+            const drawW = loadedImage.naturalWidth * scale;
+            const drawH = loadedImage.naturalHeight * scale;
+            const maxX = Math.max(0, (drawW - STAGE_SIZE) / 2);
+            const maxY = Math.max(0, (drawH - STAGE_SIZE) / 2);
+            offsetX = Math.min(maxX, Math.max(-maxX, offsetX));
+            offsetY = Math.min(maxY, Math.max(-maxY, offsetY));
+        };
+
+        const renderCropPreview = () => {
+            if (!ctx || !canvas || !loadedImage) return;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = STAGE_SIZE * dpr;
+            canvas.height = STAGE_SIZE * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            ctx.clearRect(0, 0, STAGE_SIZE, STAGE_SIZE);
+            ctx.fillStyle = '#071525';
+            ctx.fillRect(0, 0, STAGE_SIZE, STAGE_SIZE);
+
+            const scale = baseScale * zoom;
+            const drawW = loadedImage.naturalWidth * scale;
+            const drawH = loadedImage.naturalHeight * scale;
+            const x = (STAGE_SIZE - drawW) / 2 + offsetX;
+            const y = (STAGE_SIZE - drawH) / 2 + offsetY;
+
+            ctx.drawImage(loadedImage, x, y, drawW, drawH);
+
+            // Dim area outside circular avatar mask
+            ctx.save();
+            ctx.fillStyle = 'rgba(7, 21, 37, 0.58)';
+            ctx.beginPath();
+            ctx.rect(0, 0, STAGE_SIZE, STAGE_SIZE);
+            ctx.arc(STAGE_SIZE / 2, STAGE_SIZE / 2, STAGE_SIZE * 0.46, 0, Math.PI * 2, true);
+            ctx.fill('evenodd');
+
+            ctx.strokeStyle = '#FBBC30';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(STAGE_SIZE / 2, STAGE_SIZE / 2, STAGE_SIZE * 0.46, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+        };
+
+        const resetCropState = () => {
+            if (!loadedImage) return;
+            const minSide = Math.min(loadedImage.naturalWidth, loadedImage.naturalHeight);
+            baseScale = STAGE_SIZE / minSide;
+            zoom = 1;
+            offsetX = 0;
+            offsetY = 0;
+            if (zoomInput) zoomInput.value = '1';
+            clampOffsets();
+            renderCropPreview();
+        };
+
+        fileInput?.addEventListener('change', () => {
+            const file = fileInput.files?.[0];
+            showError('');
+            if (!file) {
+                loadedImage = null;
+                stageWrap?.classList.add('hidden');
+                if (submitBtn) submitBtn.disabled = true;
+                return;
+            }
+
+            if (!file.type.startsWith('image/')) {
+                showError('File yang dipilih harus berupa gambar (JPG, PNG, atau WebP).');
+                loadedImage = null;
+                stageWrap?.classList.add('hidden');
+                if (submitBtn) submitBtn.disabled = true;
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                const img = new Image();
+                img.onload = () => {
+                    loadedImage = img;
+                    stageWrap?.classList.remove('hidden');
+                    if (submitBtn) submitBtn.disabled = false;
+                    resetCropState();
+                };
+                img.onerror = () => {
+                    showError('Gambar tidak dapat dibaca. Coba pilih file lain.');
+                    loadedImage = null;
+                    stageWrap?.classList.add('hidden');
+                    if (submitBtn) submitBtn.disabled = true;
+                };
+                img.src = String(reader.result || '');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        zoomInput?.addEventListener('input', () => {
+            zoom = Number.parseFloat(zoomInput.value || '1');
+            clampOffsets();
+            renderCropPreview();
+        });
+
+        resetBtn?.addEventListener('click', () => {
+            resetCropState();
+        });
+
+        canvas?.addEventListener('pointerdown', (e) => {
+            if (!loadedImage) return;
+            dragging = true;
+            lastX = e.clientX;
+            lastY = e.clientY;
+            canvas.setPointerCapture?.(e.pointerId);
+        });
+
+        canvas?.addEventListener('pointermove', (e) => {
+            if (!dragging || !loadedImage) return;
+            const rect = canvas.getBoundingClientRect();
+            const ratio = rect.width > 0 ? STAGE_SIZE / rect.width : 1;
+            offsetX += (e.clientX - lastX) * ratio;
+            offsetY += (e.clientY - lastY) * ratio;
+            lastX = e.clientX;
+            lastY = e.clientY;
+            clampOffsets();
+            renderCropPreview();
+        });
+
+        const endDrag = () => {
+            dragging = false;
+        };
+        canvas?.addEventListener('pointerup', endDrag);
+        canvas?.addEventListener('pointercancel', endDrag);
+
+        cropForm.addEventListener('submit', (event) => {
+            if (isSubmittingCropped || !loadedImage || !fileInput) return;
+
+            event.preventDefault();
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Menyimpan foto...';
+            }
+
+            const outCanvas = document.createElement('canvas');
+            outCanvas.width = OUTPUT_SIZE;
+            outCanvas.height = OUTPUT_SIZE;
+            const outCtx = outCanvas.getContext('2d');
+
+            if (!outCtx) {
+                isSubmittingCropped = true;
+                cropForm.submit();
+                return;
+            }
+
+            const scale = baseScale * zoom;
+            const drawW = loadedImage.naturalWidth * scale;
+            const drawH = loadedImage.naturalHeight * scale;
+            const x = (STAGE_SIZE - drawW) / 2 + offsetX;
+            const y = (STAGE_SIZE - drawH) / 2 + offsetY;
+
+            // Crop exactly the visible circle's inscribed square (radius = 0.46 * STAGE_SIZE)
+            const cropDiameter = STAGE_SIZE * 0.92;
+            const cropStart = (STAGE_SIZE - cropDiameter) / 2;
+            const ratio = OUTPUT_SIZE / cropDiameter;
+
+            outCtx.fillStyle = '#FFFFFF';
+            outCtx.fillRect(0, 0, OUTPUT_SIZE, OUTPUT_SIZE);
+            outCtx.drawImage(
+                loadedImage,
+                (x - cropStart) * ratio,
+                (y - cropStart) * ratio,
+                drawW * ratio,
+                drawH * ratio,
+            );
+
+            outCanvas.toBlob(
+                (blob) => {
+                    if (blob && typeof DataTransfer !== 'undefined') {
+                        const croppedFile = new File([blob], 'profile-photo.jpg', {
+                            type: 'image/jpeg',
+                            lastModified: Date.now(),
+                        });
+                        const dt = new DataTransfer();
+                        dt.items.add(croppedFile);
+                        fileInput.files = dt.files;
+                    }
+                    isSubmittingCropped = true;
+                    cropForm.submit();
+                },
+                'image/jpeg',
+                0.9,
+            );
+        });
+    }
+
+    // Live promo code checker in checkout payment modal
+    const promoBox = document.querySelector('[data-promo-box]');
+    if (promoBox) {
+        const checkUrl = promoBox.dataset.promoCheckUrl;
+        const basePriceLabel = promoBox.dataset.basePriceLabel || '';
+        const input = promoBox.querySelector('[data-promo-input]');
+        const applyBtn = promoBox.querySelector('[data-promo-apply-btn]');
+        const feedback = promoBox.querySelector('[data-promo-feedback]');
+        const discountRow = promoBox.querySelector('[data-promo-discount-row]');
+        const appliedCodeEl = promoBox.querySelector('[data-promo-applied-code]');
+        const discountAmountEl = promoBox.querySelector('[data-promo-discount-amount]');
+        const finalAmountEl = promoBox.querySelector('[data-promo-final-amount]');
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+        const resetPreview = () => {
+            discountRow?.classList.add('hidden');
+            discountRow?.classList.remove('flex');
+            if (finalAmountEl) finalAmountEl.textContent = basePriceLabel;
+        };
+
+        const showFeedback = (text, isError) => {
+            if (!feedback) return;
+            feedback.textContent = text;
+            feedback.classList.remove('hidden', 'text-status-error-fg', 'text-status-success-fg');
+            feedback.classList.add(isError ? 'text-status-error-fg' : 'text-status-success-fg');
+        };
+
+        const checkPromo = async () => {
+            const code = (input?.value || '').trim().toUpperCase();
+            if (input) input.value = code;
+
+            if (!code) {
+                resetPreview();
+                feedback?.classList.add('hidden');
+                return;
+            }
+
+            if (applyBtn) {
+                applyBtn.disabled = true;
+                applyBtn.textContent = 'Memeriksa...';
+            }
+
+            try {
+                const res = await fetch(checkUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({ promo_code: code }),
+                });
+
+                const data = await res.json();
+                if (!res.ok || !data.valid) {
+                    resetPreview();
+                    showFeedback(data.message || 'Kode promo tidak valid.', true);
+                    return;
+                }
+
+                if (appliedCodeEl) appliedCodeEl.textContent = data.code || code;
+                if (discountAmountEl) discountAmountEl.textContent = data.formatted_discount || '-Rp 0';
+                if (finalAmountEl) finalAmountEl.textContent = data.formatted_final_amount || basePriceLabel;
+                discountRow?.classList.remove('hidden');
+                discountRow?.classList.add('flex');
+                showFeedback(data.message || 'Kode promo diterapkan.', false);
+            } catch {
+                resetPreview();
+                showFeedback('Gagal memeriksa kode promo. Coba lagi.', true);
+            } finally {
+                if (applyBtn) {
+                    applyBtn.disabled = false;
+                    applyBtn.textContent = 'Terapkan';
+                }
+            }
+        };
+
+        applyBtn?.addEventListener('click', checkPromo);
+        input?.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                checkPromo();
+            }
+        });
+    }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     initThemeToggle();
     initStickyHeader();
@@ -863,4 +1420,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initCopyButtons();
     initPaymentStatusPolling();
     initQrisDownload();
+    initAdminUi();
 });
