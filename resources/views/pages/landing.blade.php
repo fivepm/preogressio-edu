@@ -27,12 +27,12 @@
 
         <x-landing.learning-flow :flow="$landing['learning_flow']" />
 
-        <x-landing.pricing
+        <!-- <x-landing.pricing
             :pricing="$landing['pricing']"
             :wa-url="$waUrl"
-        />
+        /> -->
 
-        <x-landing.mentors-testimonials :data="$landing['mentors_testimonials']" />
+        <!-- <x-landing.mentors-testimonials :data="$landing['mentors_testimonials']" /> -->
 
         <x-landing.faq
             :faq="$landing['faq']"
