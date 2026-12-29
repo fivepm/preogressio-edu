@@ -389,6 +389,11 @@ class ExamController extends Controller
                 }
             }
 
+            $rawKeyMaster = is_string($q['key_master'] ?? null) ? $q['key_master'] : null;
+            $normalizedKeyMaster = ($rawKeyMaster !== null && trim(strip_tags($rawKeyMaster, '<img><svg><math>')) !== '')
+                ? $rawKeyMaster
+                : null;
+
             $reviewItems[] = [
                 'position' => $position,
                 'question_id' => $questionId,
@@ -400,7 +405,7 @@ class ExamController extends Controller
                 'image_url' => ! empty($q['image']) ? route('exam.media.show', [$attempt, $position, 'body']) : null,
                 'explanation' => $q['explanation'] ?? null,
                 'explanation_image_url' => ! empty($q['explanation_image']) ? route('exam.media.show', [$attempt, $position, 'explanation']) : null,
-                'key_master' => $q['key_master'] ?? null,
+                'key_master' => $normalizedKeyMaster,
                 'correct_option' => $correctOption,
                 'selected_option' => $selected,
                 'earned_point' => $earnedPoint,

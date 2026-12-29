@@ -132,7 +132,11 @@
                 @endforeach
             </div>
 
-            <div class="mt-7 grid grid-cols-1 gap-4 lg:grid-cols-2">
+            @php
+                $hasKeyMaster = filled($question->key_master) && trim(strip_tags((string) $question->key_master, '<img><svg><math>')) !== '';
+            @endphp
+
+            <div class="mt-7 grid grid-cols-1 gap-4 {{ $hasKeyMaster ? 'lg:grid-cols-2' : '' }}">
                 <div class="rounded-xl border p-4" style="border-color: var(--border-line); background-color: var(--surface-mist);">
                     <h2 class="font-display text-sm font-bold" style="color: var(--fg-heading);">Pembahasan</h2>
                     @if ($question->explanation)
@@ -152,16 +156,14 @@
                     @endif
                 </div>
 
-                <div class="rounded-xl border p-4" style="border-color: #F4A93C; background-color: var(--surface-cream);">
-                    <h2 class="font-display text-sm font-bold" style="color: var(--fg-heading);">KEY MASTER</h2>
-                    @if ($question->key_master)
+                @if ($hasKeyMaster)
+                    <div class="rounded-xl border p-4" style="border-color: #F4A93C; background-color: var(--surface-cream);">
+                        <h2 class="font-display text-sm font-bold" style="color: var(--fg-heading);">KEY MASTER</h2>
                         <div class="question-prose mt-2 text-sm leading-relaxed" style="color: var(--fg-ink);">
                             {!! $question->key_master !!}
                         </div>
-                    @else
-                        <p class="mt-2 text-sm italic" style="color: var(--fg-muted);">KEY MASTER belum diisi.</p>
-                    @endif
-                </div>
+                    </div>
+                @endif
             </div>
         </div>
     </div>

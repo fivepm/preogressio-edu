@@ -338,41 +338,33 @@
                         </div>
                     </div>
 
-                    {{-- Grid 5 Kolom Dikelompokkan TWK / TIU / TKP --}}
-                    <div class="mt-4 flex-1 space-y-5 overflow-y-auto pr-1">
-                        <template x-for="group in subtestGroups" :key="group.key">
-                            <div>
-                                <div class="mb-2 flex items-center justify-between text-xs font-bold text-heading">
-                                    <span x-text="group.label"></span>
-                                    <span class="text-slate-muted tabular-nums" x-text="`No. ${group.range}`"></span>
-                                </div>
-                                <div class="grid grid-cols-5 gap-2">
-                                    <template x-for="item in group.items" :key="item.question_id">
-                                        <button
-                                            type="button"
-                                            class="cat-num-btn"
-                                            :data-state="questionState(item.question_id)"
-                                            :data-current="String(currentIndex === item.index)"
-                                            :aria-current="currentIndex === item.index ? 'step' : false"
-                                            :aria-label="questionAriaLabel(item)"
-                                            @click="goTo(item.index)"
-                                        >
-                                            <span x-text="item.position"></span>
-                                            <span
-                                                class="cat-num-marker"
-                                                aria-hidden="true"
-                                                x-show="questionState(item.question_id) === 'answered'"
-                                            >✓</span>
-                                            <span
-                                                class="cat-num-marker"
-                                                aria-hidden="true"
-                                                x-show="questionState(item.question_id) === 'doubt'"
-                                            >?</span>
-                                        </button>
-                                    </template>
-                                </div>
-                            </div>
-                        </template>
+                    {{-- Grid 5 Kolom Langsung Nomor 1 sampai 110 --}}
+                    <div class="mt-4 flex-1 overflow-y-auto pr-1">
+                        <div class="grid grid-cols-5 gap-2">
+                            <template x-for="(item, idx) in questions" :key="item.question_id">
+                                <button
+                                    type="button"
+                                    class="cat-num-btn"
+                                    :data-state="questionState(item.question_id)"
+                                    :data-current="String(currentIndex === idx)"
+                                    :aria-current="currentIndex === idx ? 'step' : false"
+                                    :aria-label="questionAriaLabel(item)"
+                                    @click="goTo(idx)"
+                                >
+                                    <span x-text="item.position"></span>
+                                    <span
+                                        class="cat-num-marker"
+                                        aria-hidden="true"
+                                        x-show="questionState(item.question_id) === 'answered'"
+                                    >✓</span>
+                                    <span
+                                        class="cat-num-marker"
+                                        aria-hidden="true"
+                                        x-show="questionState(item.question_id) === 'doubt'"
+                                    >?</span>
+                                </button>
+                            </template>
+                        </div>
                     </div>
 
                     <div class="mt-4 border-t border-line pt-4">
@@ -435,40 +427,32 @@
                 </div>
             </div>
 
-            <div class="flex-1 space-y-5 overflow-y-auto p-4">
-                <template x-for="group in subtestGroups" :key="`drawer-${group.key}`">
-                    <div>
-                        <div class="mb-2 flex items-center justify-between text-xs font-bold text-heading">
-                            <span x-text="group.label"></span>
-                            <span class="text-slate-muted tabular-nums" x-text="`No. ${group.range}`"></span>
-                        </div>
-                        <div class="grid grid-cols-5 gap-2">
-                            <template x-for="item in group.items" :key="`drawer-q-${item.question_id}`">
-                                <button
-                                    type="button"
-                                    class="cat-num-btn"
-                                    :data-state="questionState(item.question_id)"
-                                    :data-current="String(currentIndex === item.index)"
-                                    :aria-current="currentIndex === item.index ? 'step' : false"
-                                    :aria-label="questionAriaLabel(item)"
-                                    @click="goTo(item.index)"
-                                >
-                                    <span x-text="item.position"></span>
-                                    <span
-                                        class="cat-num-marker"
-                                        aria-hidden="true"
-                                        x-show="questionState(item.question_id) === 'answered'"
-                                    >✓</span>
-                                    <span
-                                        class="cat-num-marker"
-                                        aria-hidden="true"
-                                        x-show="questionState(item.question_id) === 'doubt'"
-                                    >?</span>
-                                </button>
-                            </template>
-                        </div>
-                    </div>
-                </template>
+            <div class="flex-1 overflow-y-auto p-4">
+                <div class="grid grid-cols-5 gap-2">
+                    <template x-for="(item, idx) in questions" :key="`drawer-q-${item.question_id}`">
+                        <button
+                            type="button"
+                            class="cat-num-btn"
+                            :data-state="questionState(item.question_id)"
+                            :data-current="String(currentIndex === idx)"
+                            :aria-current="currentIndex === idx ? 'step' : false"
+                            :aria-label="questionAriaLabel(item)"
+                            @click="goTo(idx)"
+                        >
+                            <span x-text="item.position"></span>
+                            <span
+                                class="cat-num-marker"
+                                aria-hidden="true"
+                                x-show="questionState(item.question_id) === 'answered'"
+                            >✓</span>
+                            <span
+                                class="cat-num-marker"
+                                aria-hidden="true"
+                                x-show="questionState(item.question_id) === 'doubt'"
+                            >?</span>
+                        </button>
+                    </template>
+                </div>
             </div>
 
             <div class="border-t border-line bg-surface p-4">

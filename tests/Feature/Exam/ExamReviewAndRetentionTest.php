@@ -86,6 +86,7 @@ class ExamReviewAndRetentionTest extends TestCase
         $response->assertSee('TKP - No. 66-110');
         $response->assertSee('KEY MASTER');
         $response->assertSee('KEY MASTER rahasia soal 1.');
+        $response->assertDontSee('KEY MASTER belum tersedia.');
         $response->assertSee('Pembahasan rahasia soal 1 (twk).');
         $response->assertSee('Poin 5');
         $response->assertSee('Poin 4');

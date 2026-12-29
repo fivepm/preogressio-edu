@@ -324,21 +324,18 @@
                                     </template>
                                 </div>
 
-                                {{-- KEY MASTER di dalam Card Pembahasan (susunan atas-bawah) --}}
-                                <div class="mt-5 rounded-xl border border-gold bg-cream p-4 sm:p-5">
-                                    <h3 class="font-display text-sm font-bold text-heading sm:text-base">
-                                        KEY MASTER
-                                    </h3>
-                                    <template x-if="currentItem.key_master">
+                                {{-- KEY MASTER di dalam Card Pembahasan (hanya tampil jika terisi) --}}
+                                <template x-if="currentItem.key_master">
+                                    <div class="mt-5 rounded-xl border border-gold bg-cream p-4 sm:p-5">
+                                        <h3 class="font-display text-sm font-bold text-heading sm:text-base">
+                                            KEY MASTER
+                                        </h3>
                                         <div
                                             class="exam-prose mt-2 text-sm leading-relaxed text-navy-ink sm:text-base"
                                             x-html="currentItem.key_master"
                                         ></div>
-                                    </template>
-                                    <template x-if="!currentItem.key_master">
-                                        <p class="mt-2 text-sm text-slate-muted">KEY MASTER belum tersedia.</p>
-                                    </template>
-                                </div>
+                                    </div>
+                                </template>
                             </div>
 
                             {{-- Navigasi Bawah Soal --}}

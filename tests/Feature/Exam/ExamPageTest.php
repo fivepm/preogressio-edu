@@ -36,8 +36,12 @@ class ExamPageTest extends TestCase
         $response->assertSee('Soal Selanjutnya');
         $response->assertSee('Sebelumnya');
 
-        // Kunci jawaban, poin TKP, pembahasan, dan KEY MASTER tidak boleh muncul di HTML/JSON ujian.
+        // Daftar nomor soal langsung 1..110 tanpa dipisah per materi subtes.
         $content = (string) $response->getContent();
+        $this->assertStringNotContainsString('subtestGroups', $content);
+        $this->assertStringContainsString('x-for="(item, idx) in questions"', $content);
+
+        // Kunci jawaban, poin TKP, pembahasan, dan KEY MASTER tidak boleh muncul di HTML/JSON ujian.
         $this->assertStringNotContainsString('correct_option', $content);
         $this->assertStringNotContainsString('is_correct', $content);
         $this->assertStringNotContainsString('tkp_point', $content);
