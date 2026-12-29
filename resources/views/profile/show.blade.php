@@ -33,7 +33,7 @@
 
         {{-- Kartu Ringkasan Detail Profil --}}
         <section class="rounded-2xl border border-line bg-card p-5 shadow-xs sm:p-6">
-            <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
+            <div class="flex flex-col items-center gap-5 text-center sm:flex-row sm:items-center sm:text-left">
                 <div class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-navy/25 bg-ice text-heading dark:border-yellow/50 dark:bg-mist">
                     @if ($photoUrl)
                         <img
@@ -50,7 +50,7 @@
                 </div>
 
                 <div class="min-w-0 flex-1 space-y-1.5">
-                    <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
                         <h2 class="font-display text-xl font-bold text-heading">
                             {{ $user->name }}
                         </h2>
@@ -61,7 +61,7 @@
                         @endif
                     </div>
                     <p class="text-sm text-slate-body">{{ $user->email }}</p>
-                    <div class="flex flex-wrap gap-x-5 gap-y-1 pt-1 text-xs text-slate-muted">
+                    <div class="flex flex-wrap justify-center gap-x-5 gap-y-1 pt-1 text-xs text-slate-muted sm:justify-start">
                         <span>WhatsApp: <strong class="font-semibold text-navy-ink tabular-nums">{{ $user->phone ?: '-' }}</strong></span>
                         <span>Jenis Kelamin: <strong class="font-semibold text-navy-ink">{{ $user->genderLabel() }}</strong></span>
                         <span>Tanggal Lahir: <strong class="font-semibold text-navy-ink tabular-nums">{{ $user->birth_date ? $user->birth_date->translatedFormat('d F Y') : '-' }}</strong></span>
@@ -145,50 +145,33 @@
                     title="Foto Profil"
                     subtitle="Unggah dan potong foto profil kamu agar pas dalam bingkai lingkaran."
                 >
-                    <div class="flex flex-wrap items-center gap-4">
-                        <div class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-navy/25 bg-ice text-heading dark:border-yellow/50 dark:bg-mist">
-                            @if ($photoUrl)
-                                <img
-                                    src="{{ $photoUrl }}"
-                                    alt="{{ $user->name }}"
-                                    class="h-full w-full object-cover"
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button
+                            type="button"
+                            data-modal-open="modal-crop-profile-photo"
+                            class="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-navy-dark dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep"
+                        >
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                                <circle cx="12" cy="13" r="4"/>
+                            </svg>
+                            <span>{{ $photoUrl ? 'Ganti Foto Profil' : 'Unggah Foto Profil' }}</span>
+                        </button>
+
+                        @if ($photoUrl)
+                            <form method="POST" action="{{ route('profile.photo.destroy') }}" data-loading-form>
+                                @csrf
+                                @method('DELETE')
+                                <button
+                                    type="submit"
+                                    data-submit-button
+                                    data-loading-text="Menghapus..."
+                                    class="inline-flex min-h-10 items-center justify-center rounded-lg border border-status-error-border bg-status-error-bg px-3.5 py-2 text-xs font-semibold text-status-error-fg transition-opacity hover:opacity-90"
                                 >
-                            @else
-                                <svg class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                                    <circle cx="12" cy="7" r="4"/>
-                                </svg>
-                            @endif
-                        </div>
-
-                        <div class="flex flex-wrap items-center gap-2.5">
-                            <button
-                                type="button"
-                                data-modal-open="modal-crop-profile-photo"
-                                class="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-navy-dark dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep"
-                            >
-                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-                                    <circle cx="12" cy="13" r="4"/>
-                                </svg>
-                                <span>{{ $photoUrl ? 'Ganti Foto Profil' : 'Unggah Foto Profil' }}</span>
-                            </button>
-
-                            @if ($photoUrl)
-                                <form method="POST" action="{{ route('profile.photo.destroy') }}" data-loading-form>
-                                    @csrf
-                                    @method('DELETE')
-                                    <button
-                                        type="submit"
-                                        data-submit-button
-                                        data-loading-text="Menghapus..."
-                                        class="inline-flex min-h-10 items-center justify-center rounded-lg border border-status-error-border bg-status-error-bg px-3.5 py-2 text-xs font-semibold text-status-error-fg transition-opacity hover:opacity-90"
-                                    >
-                                        <span data-button-label>Hapus Foto</span>
-                                    </button>
-                                </form>
-                            @endif
-                        </div>
+                                    <span data-button-label>Hapus Foto</span>
+                                </button>
+                            </form>
+                        @endif
                     </div>
 
                     @error('photo')

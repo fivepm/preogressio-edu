@@ -43,8 +43,8 @@
 @section('content')
     <div class="user-portal-bg flex min-h-svh flex-col text-navy-ink">
         <header class="user-portal-header sticky top-0 z-30 text-white">
-            <div class="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-                <div class="flex items-center gap-6">
+            <div class="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 md:grid md:grid-cols-[1fr_auto_1fr] lg:px-8">
+                <div class="flex items-center">
                     <a
                         href="{{ route('dashboard') }}"
                         class="inline-flex shrink-0 items-center rounded-lg bg-white px-2.5 py-1.5 shadow-xs transition-opacity hover:opacity-95"
@@ -58,22 +58,22 @@
                             class="h-7 w-auto sm:h-8"
                         >
                     </a>
-
-                    <nav aria-label="Menu utama peserta" class="hidden items-center gap-1.5 md:flex">
-                        @foreach ($navItems as $item)
-                            @php($isActive = $active === $item['key'])
-                            <a
-                                href="{{ $item['href'] }}"
-                                @if ($isActive) aria-current="page" @endif
-                                class="inline-flex min-h-10 items-center rounded-lg px-4 py-2 text-sm font-semibold transition-colors {{ $isActive ? 'bg-yellow font-bold text-navy shadow-xs' : 'text-white/95 hover:bg-white/15 hover:text-white' }}"
-                            >
-                                {{ $item['label'] }}
-                            </a>
-                        @endforeach
-                    </nav>
                 </div>
 
-                <div class="flex items-center gap-2.5">
+                <nav aria-label="Menu utama peserta" class="hidden items-center justify-center gap-1.5 md:flex">
+                    @foreach ($navItems as $item)
+                        @php($isActive = $active === $item['key'])
+                        <a
+                            href="{{ $item['href'] }}"
+                            @if ($isActive) aria-current="page" @endif
+                            class="inline-flex min-h-10 items-center rounded-lg px-4 py-2 text-sm font-semibold transition-colors {{ $isActive ? 'bg-yellow font-bold text-navy shadow-xs' : 'text-white/95 hover:bg-white/15 hover:text-white' }}"
+                        >
+                            {{ $item['label'] }}
+                        </a>
+                    @endforeach
+                </nav>
+
+                <div class="flex items-center justify-end gap-2.5">
                     <button
                         type="button"
                         data-theme-toggle
