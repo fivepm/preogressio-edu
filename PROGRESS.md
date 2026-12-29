@@ -1,16 +1,19 @@
 # PROGRESS.md — Progressio Edu Solutions
 
 ## 1. Ringkasan Project & Stack
-Aplikasi web **Progressio Edu Solutions** untuk bimbingan belajar SKD (TWK, TIU, TKP) dan persiapan seleksi sekolah kedinasan. Landing page, Fase 1 (autentikasi lengkap + login Google + tampilan dua kolom), Fase 2 (pembayaran Paycraft VA/QRIS, katalog paket, webhook, hak akses, serta panel admin transaksi), Fase 3 (bank soal, editor operator dengan Quill + KaTeX + MathLive + sanitasi HTML + media privat, penyusunan paket 110 soal oleh admin, dan import Excel), dan Fase 4 (mesin ujian CAT, detail paket, auto-save + antrean offline, timer server, pencatatan waktu per soal, penilaian idempoten + auto-submit terjadwal, hasil, pembahasan + KEY MASTER, dan retensi riwayat) sudah selesai di level kode dan test otomatis.
+Aplikasi web **Progressio Edu Solutions** untuk bimbingan belajar SKD (TWK, TIU, TKP) dan persiapan seleksi sekolah kedinasan. Landing page, Fase 1 (autentikasi lengkap + login Google + tampilan dua kolom), Fase 2 (pembayaran Paycraft VA/QRIS, katalog paket, webhook, hak akses, serta panel admin transaksi), Fase 3 (bank soal, editor operator dengan Quill + KaTeX + MathLive + sanitasi HTML + media privat, penyusunan paket 110 soal oleh admin, dan import Excel), Fase 4 (mesin ujian CAT, detail paket, auto-save + antrean offline, timer server, pencatatan waktu per soal, penilaian idempoten + auto-submit terjadwal, hasil, pembahasan + KEY MASTER, dan retensi riwayat), dan Fase 5 (report pengerjaan pertama, statistik waktu per soal, rekomendasi berbasis aturan, grafik inline SVG + tren skor CPNS/Kedinasan) sudah selesai di level kode dan test otomatis.
 
 - **Stack**: PHP 8.3.30, Laravel 13.49.0, `laravel/socialite` ^5.33, `symfony/html-sanitizer` ^7.4, `phpoffice/phpspreadsheet` ^5.14, Blade, Alpine.js (`alpinejs` ^3.15), MySQL (lokal/produksi), SQLite `:memory:` (PHPUnit 12.5.12), Tailwind CSS 4 (`@tailwindcss/vite` ^4.0.0), Vite 8 (`^8.0.0`), `laravel-vite-plugin` ^3.1 (Bunny Fonts: Poppins 700 & Plus Jakarta Sans 400/600/700), GSAP ^3.15.1, Quill, KaTeX, MathLive, Node v22.22.0.
 
 ## 2. Status Saat Ini
-- **Fase**: Fase 4 selesai + perbaikan UI menyeluruh (Admin, Operator, Peserta), potongan harga paket, dan sistem kode promo sudah di-merge ke `main`.
-- **Branch aktif**: `main` (branch `ui/web-improvements` sudah di-merge ke `main` dan dihapus lokal maupun remote).
-- **Deploy & Uji**: Uji otomatis seluruhnya lulus (**145 test, 1115 assertions**). Aset Vite berhasil di-build dan seluruh migration baru (`thumbnail`, `profile_photo`, `discount_amount`, `promo_codes`) sudah dijalankan di MySQL lokal.
+- **Fase**: Fase 5 (Report Pengerjaan & Statistik Waktu) selesai dan sudah di-merge ke `main`.
+- **Branch aktif**: `main` (branch `fitur/fase-5-report` sudah di-merge ke `main` dan dihapus lokal maupun remote).
+- **Deploy & Uji**: Uji otomatis seluruhnya lulus (**160 test, 1230 assertions**). Aset Vite berhasil di-build. Tidak ada migration baru pada Fase 5 karena data `seconds_spent` dan `sub_material_name` di snapshot dari Fase 4 sudah mencukupi.
 
 ## 3. Pekerjaan Selesai
+- **Fase 5 Tugas 1 — Perhitungan Report & Cache Rata-rata Peserta** (`de83938`): penambahan konfigurasi ambang report di `config/progressio.php` (`progressio.report`), pembuatan `ReportService` yang menghitung skor/selisih ambang per subtes, akurasi per sub materi (TWK/TIU) dan rata-rata poin per sub materi (TKP) langsung dari snapshot & `attempt_answers` (dengan cadangan lookup nama sub materi untuk snapshot lama), statistik waktu total/rata-rata/per nomor/5 soal terlama, query agregat rata-rata peserta (minimal 10 peserta pengerjaan #1) dengan facade `Cache` bawaan Laravel + invalidasi saat pengerjaan #1 selesai di `ExamScoringService`, serta tren skor lintas paket dipisah CPNS dan Sekolah Kedinasan.
+- **Fase 5 Tugas 2 — Rekomendasi Berbasis Aturan** (`3a29ce3`): pembuatan `ReportRecommendationService` yang terintegrasi ke `ReportService` dengan prioritas 1 subtes di bawah ambang batas (urut selisih terbesar), latihan sub materi TWK/TIU (< 60%) dan TKP (rata-rata < 3,5), saran baca KEY MASTER saat banyak soal lambat (> 90 detik), saran manajemen waktu saat banyak soal kosong, dan saran coba paket berikutnya jika semua aman, dengan seluruh angka batas di `config/progressio.php`.
+- **Fase 5 Tugas 3 — Halaman Report & Grafik SVG** (`7e295b8`): `ExamReportController` dan route `GET /ujian/{attempt}/report` (`exam.report`, hanya milik peserta, terkunci pada pengerjaan #1, tetap dapat dibuka walau masa akses habis), tampilan responsif terang/gelap `resources/views/exam/report.blade.php` dengan grafik batang inline SVG detik per nomor (filter subtes + garis patokan 54 detik & batas 90 detik + tabel alternatif teks) dan grafik garis inline SVG tren skor CPNS & Sekolah Kedinasan (+ tabel alternatif teks) tanpa menambah library grafik eksternal, dukungan deep-link `?nomor=X` pada pembahasan (`resources/js/exam.js`), penautan tombol **Detail Perolehan** di halaman paket (`packages/show.blade.php`) dan tautan report di halaman hasil & pembahasan, serta penyesuaian menu header aktif & tautan tombol **Kembali** di halaman detail paket (`Paket Try Out Saya` bila sudah dimiliki/ada riwayat, `Katalog Paket` bila belum dimiliki).
 - **Potongan Harga Paket & Sistem Kode Promo** (`ui/web-improvements`, merged ke `main`):
   - **Potongan Harga Nominal Paket**: migration `2027_01_02_000003_add_discount_amount_to_tryout_packages_table`, input potongan harga nominal (Rp) pada form tambah/ubah paket Admin, serta tampilan harga asli dicoret + badge persentase potongan besar di kiri dan harga setelah potongan di kanan pada card **Katalog Paket** & detail paket (label "Akses selamanya" dihapus pada card tanpa batas akses).
   - **Kode Promo Terstruktur**: migration `2027_01_02_000004_create_promo_codes_table_and_order_columns`, model `PromoCode` dengan `target_scope` (`tryout_package`, `all`, `bundle`, `tryout_akbar`, `class_program`) dan opsi paket spesifik, `PromoCodeService` untuk validasi peruntukan/kuota/masa berlaku, halaman Admin **Kode Promo** (`/{ADMIN_PATH}/promo-codes`), endpoint `POST /paket/{package:slug}/cek-promo`, serta input & preview potongan kode promo langsung di dalam modal pilih metode pembayaran (termasuk aktivasi langsung bila total menjadi Rp 0).
@@ -45,8 +48,8 @@ Aplikasi web **Progressio Edu Solutions** untuk bimbingan belajar SKD (TWK, TIU,
 - **Fase 4 Tugas 6 — Pembahasan & Retensi Riwayat** (`90eee20`, `fec97d9`): halaman pembahasan (`exam/review.blade.php`) dua kolom seperti halaman ujian (1 soal aktif di kiri, dropdown materi TWK 1–30 / TIU 31–65 / TKP 66–110 + grid 5 kolom di kanan & laci HP), filter semua/salah/ragu-ragu/kosong (untuk TKP "salah" = poin < 5), poin tiap opsi TKP, kunci TWK/TIU, card Pembahasan penuh lebar (atas-bawah) dengan KEY MASTER di dalamnya, waktu pengerjaan per soal, akses ketat hanya untuk pemilik pengerjaan selesai, dan retensi otomatis (simpan pengerjaan #1 dan 2 selesai terakhir, hapus sisanya beserta file media yatim, sementara nomor pengerjaan tetap naik).
 
 ## 4. Hasil Test & Uji Manual
-- **Test otomatis** (`php artisan test`): **145 lulus, 0 gagal (1115 assertions)** via SQLite `:memory:` (mencakup Fase 1–4, perbaikan UI Admin/Operator/Peserta, potongan harga paket, dan sistem kode promo).
-- **Asset build** (`npm.cmd run build`): berhasil (termasuk bundle baru `exam.css`, `exam.js`, `alpinejs`, dan KaTeX self-hosted).
+- **Test otomatis** (`php artisan test`): **160 lulus, 0 gagal (1230 assertions)** via SQLite `:memory:` (mencakup Fase 1–5, perbaikan UI Admin/Operator/Peserta, potongan harga paket, dan sistem kode promo).
+- **Asset build** (`npm.cmd run build`): berhasil (termasuk pembaruan `exam.js` untuk deep-link `?nomor=X` dan kelas utilitas halaman report).
 - **Migration lokal**: 5 migration Fase 4 (`2027_01_01_000001`..`2027_01_01_000005`) berhasil dijalankan di MySQL lokal.
 - **Uji manual**:
   - Fase 2 lokal (checkout QRIS, QRIS SVG, unduh PNG, batal, bayar nyata -> Lunas + akses terbuka): **sudah diverifikasi di lokal**.
@@ -55,7 +58,7 @@ Aplikasi web **Progressio Edu Solutions** untuk bimbingan belajar SKD (TWK, TIU,
   - Webhook Paycraft produksi & OTP Gmail produksi: **menunggu deploy**.
 
 ## 5. Peta Singkat Aplikasi
-- **Route peserta** (`auth`, `single.device`, `profile.complete`): `/dashboard`, `/profil`, `/profil/foto`, `/profil/password`, `/paket`, `/paket-saya`, `/paket/{package:slug}`, `POST /paket/{package:slug}/checkout`, `POST /paket/{package:slug}/mulai`, `/ujian/{attempt}`, `POST /ujian/{attempt}/jawaban`, `POST /ujian/{attempt}/aktivitas`, `POST /ujian/{attempt}/selesai`, `/ujian/{attempt}/hasil`, `/ujian/{attempt}/pembahasan`, `GET /ujian/{attempt}/media/{position}/{slot}`, `/transaksi`, `/transaksi/{order}`, `GET /transaksi/{order}/status`, `POST /transaksi/{order}/batal`.
+- **Route peserta** (`auth`, `single.device`, `profile.complete`): `/dashboard`, `/profil`, `/profil/foto`, `/profil/password`, `/paket`, `/paket-saya`, `/paket/{package:slug}`, `POST /paket/{package:slug}/checkout`, `POST /paket/{package:slug}/mulai`, `/ujian/{attempt}`, `POST /ujian/{attempt}/jawaban`, `POST /ujian/{attempt}/aktivitas`, `POST /ujian/{attempt}/selesai`, `/ujian/{attempt}/hasil`, `/ujian/{attempt}/report`, `/ujian/{attempt}/pembahasan`, `GET /ujian/{attempt}/media/{position}/{slot}`, `/transaksi`, `/transaksi/{order}`, `GET /transaksi/{order}/status`, `POST /transaksi/{order}/batal`.
 - **Route media soal privat**: `GET /media/soal/{question}/{slot}` (`body`, `explanation`, `option-A`..`option-E`) untuk admin/operator/peserta ber-entitlement aktif.
 - **Route operator** (`/{OPERATOR_PATH}`, middleware `operator.active`): `/`, `/soal*`, `/soal/materi/{twk|tiu|tkp}`, `PATCH /soal/{question}/siap-dipakai`, `/soal/import*`.
 - **Route admin** (`/{ADMIN_PATH}`, middleware `admin`): `/operators*`, `/packages*` (termasuk `/packages/create`), `/packages/{package}/questions*` (termasuk `POST .../questions/random`), `/sub-materials*`, `/promo-codes*`, `/transactions*`, `/entitlements*`.
@@ -79,10 +82,10 @@ Aplikasi web **Progressio Edu Solutions** untuk bimbingan belajar SKD (TWK, TIU,
 - Konfirmasi nama HTTP header signature webhook Paycraft & uji end-to-end di sandbox/produksi.
 - Pengiriman email OTP Gmail di server produksi dan uji manual responsif terang/gelap di perangkat nyata.
 - Data placeholder `[ISI: ...]` di `config/landing.php` belum diisi.
-- Di luar Fase 4: report & statistik waktu peserta (Fase 5 — data `seconds_spent` per soal sudah tercatat di Fase 4), bundling & Try Out Akbar + leaderboard (Fase 6), video/grup/kelas offline (Fase 7).
+- Di luar Fase 5: bundling & Try Out Akbar + leaderboard (Fase 6), video/grup/kelas offline (Fase 7).
 
 ## 9. Langkah Berikutnya
-- Lanjut ke **Fase 5 — Report Pengerjaan & Statistik Waktu** (memanfaatkan data `seconds_spent` per soal dan pengerjaan pertama yang sudah tercatat di Fase 4).
+- Lanjut ke **Fase 6 — Bundling, Try Out Akbar, dan Leaderboard**.
 - Uji webhook Paycraft & OTP Gmail di server produksi setelah deploy.
 
 ## 10. Aturan Kerja

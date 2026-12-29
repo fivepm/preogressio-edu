@@ -121,9 +121,18 @@
 
             {{-- Tombol Aksi --}}
             <div class="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-5">
+                @if ($attempt->number === 1)
+                    <a
+                        href="{{ route('exam.report', $attempt) }}"
+                        class="inline-flex min-h-11 items-center justify-center rounded-lg bg-navy px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-dark dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep"
+                    >
+                        Lihat Report dan Statistik
+                    </a>
+                @endif
+
                 <a
                     href="{{ route('exam.review', $attempt) }}"
-                    class="inline-flex min-h-11 items-center justify-center rounded-lg bg-navy px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-dark dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep"
+                    class="inline-flex min-h-11 items-center justify-center rounded-lg {{ $attempt->number === 1 ? 'border border-line bg-mist text-heading hover:bg-ice' : 'bg-navy text-white hover:bg-navy-dark dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep' }} px-5 py-2.5 text-sm font-semibold transition-colors"
                 >
                     Lihat Pembahasan dan KEY MASTER
                 </a>

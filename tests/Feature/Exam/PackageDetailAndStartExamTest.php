@@ -189,4 +189,42 @@ class PackageDetailAndStartExamTest extends TestCase
             ->get(route('exam.review', $attempt))
             ->assertForbidden();
     }
+
+    public function test_package_detail_sets_active_header_nav_and_back_link_based_on_ownership(): void
+    {
+        $package = $this->createReadyPublishedPackage();
+        $user = $this->createVerifiedParticipant();
+
+        // Belum dibeli: header aktif Katalog Paket & tombol Kembali ke katalog paket
+        $unownedHtml = $this->actingAsParticipant($user)
+            ->get(route('packages.show', $package))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertMatchesRegularExpression(
+            '/<a\s+href="'.preg_quote(route('packages.index'), '/').'"\s+aria-current="page"/s',
+            $unownedHtml
+        );
+        $this->assertMatchesRegularExpression(
+            '/<a\s+href="'.preg_quote(route('packages.index'), '/').'"[^>]*>\s*<svg.*?<\/svg>\s*Kembali\s*<\/a>/s',
+            $unownedHtml
+        );
+
+        // Sudah dibeli / memiliki akses: header aktif Paket Try Out Saya & tombol Kembali ke paket saya
+        $this->grantActiveEntitlement($user, $package);
+
+        $ownedHtml = $this->actingAsParticipant($user)
+            ->get(route('packages.show', $package))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertMatchesRegularExpression(
+            '/<a\s+href="'.preg_quote(route('packages.mine'), '/').'"\s+aria-current="page"/s',
+            $ownedHtml
+        );
+        $this->assertMatchesRegularExpression(
+            '/<a\s+href="'.preg_quote(route('packages.mine'), '/').'"[^>]*>\s*<svg.*?<\/svg>\s*Kembali\s*<\/a>/s',
+            $ownedHtml
+        );
+    }
 }

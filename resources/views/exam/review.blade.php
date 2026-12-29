@@ -47,6 +47,14 @@
                 </div>
 
                 <div class="flex shrink-0 items-center gap-2">
+                    @if ($attempt->number === 1)
+                        <a
+                            href="{{ route('exam.report', $attempt) }}"
+                            class="hidden min-h-10 items-center rounded-lg bg-yellow px-3 text-xs font-bold text-navy transition-colors hover:bg-gold-deep sm:inline-flex"
+                        >
+                            Report
+                        </a>
+                    @endif
                     <a
                         href="{{ route('exam.result', $attempt) }}"
                         class="hidden min-h-10 items-center rounded-lg border border-white/25 bg-white/10 px-3 text-xs font-semibold text-white transition-colors hover:bg-white/20 sm:inline-flex"
