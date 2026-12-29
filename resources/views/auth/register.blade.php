@@ -1,39 +1,48 @@
-<x-auth.layout
+<x-auth.split-layout
     title="Daftar Akun Peserta"
     description="Buat akun peserta Progressio Edu Solutions untuk mengikuti kelas persiapan SKD dan tryout CAT."
-    max-width="max-w-lg"
+    panel-title="Mulai persiapan SKD yang terukur dari sekarang."
+    panel-subtitle="Daftar akun peserta untuk mengakses tes awal, materi terstruktur, drilling soal, dan tryout CAT berkala."
 >
-    <x-auth.card
-        title="Buat Akun Peserta"
-        subtitle="Lengkapi data diri berikut. Setelah mendaftar, kami akan mengirim kode OTP ke email kamu untuk verifikasi."
-    >
-        @if (session('status'))
-            <x-auth.alert type="success" class="mb-5">
-                {{ session('status') }}
-            </x-auth.alert>
-        @endif
+    <div class="mb-6 space-y-1.5">
+        <h1 class="font-display text-2xl font-bold tracking-tight text-white sm:text-[1.65rem]">
+            Buat Akun Peserta
+        </h1>
+        <p class="text-sm leading-relaxed text-white/80">
+            Isi data diri di bawah ini atau daftar lebih cepat dengan akun Google.
+        </p>
+    </div>
 
-        @if (session('error'))
-            <x-auth.alert type="error" class="mb-5">
-                {{ session('error') }}
-            </x-auth.alert>
-        @endif
+    @if (session('status'))
+        <x-auth.alert type="success" class="mb-5">
+            {{ session('status') }}
+        </x-auth.alert>
+    @endif
 
-        <form method="POST" action="{{ route('register') }}" data-loading-form class="space-y-4">
-            @csrf
+    @if (session('error'))
+        <x-auth.alert type="error" class="mb-5">
+            {{ session('error') }}
+        </x-auth.alert>
+    @endif
 
-            <x-auth.input
-                name="name"
-                label="Nama lengkap"
-                autocomplete="name"
-                placeholder="Masukkan nama lengkap sesuai identitas"
-                required
-            />
+    <form method="POST" action="{{ route('register') }}" data-loading-form class="space-y-4">
+        @csrf
 
+        <x-auth.input
+            name="name"
+            label="Nama lengkap"
+            tone="navy"
+            autocomplete="name"
+            placeholder="Masukkan nama lengkap sesuai identitas"
+            required
+        />
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <x-auth.input
                 name="email"
                 label="Email"
                 type="email"
+                tone="navy"
                 autocomplete="email"
                 placeholder="nama@email.com"
                 required
@@ -43,66 +52,80 @@
                 name="phone"
                 label="Nomor WhatsApp"
                 type="tel"
+                tone="navy"
                 inputmode="tel"
                 autocomplete="tel"
                 placeholder="081234567890"
-                hint="Gunakan nomor aktif. Format 08 atau +62 akan otomatis disimpan sebagai 62."
+                hint="Format 08 atau +62 otomatis disimpan sebagai 62."
+                required
+            />
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <x-auth.select name="gender" label="Jenis kelamin" tone="navy" required>
+                <option value="">Pilih jenis kelamin</option>
+                <option value="L" @selected(old('gender') === 'L')>Laki-laki</option>
+                <option value="P" @selected(old('gender') === 'P')>Perempuan</option>
+            </x-auth.select>
+
+            <x-auth.input
+                name="birth_date"
+                label="Tanggal lahir"
+                type="date"
+                tone="navy"
+                max="{{ now()->subDay()->format('Y-m-d') }}"
+                required
+            />
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <x-auth.input
+                name="password"
+                label="Password"
+                type="password"
+                tone="navy"
+                autocomplete="new-password"
+                placeholder="Minimal 8 karakter"
+                hint="Minimal 8 karakter, huruf dan angka."
                 required
             />
 
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <x-auth.select name="gender" label="Jenis kelamin" required>
-                    <option value="">Pilih jenis kelamin</option>
-                    <option value="L" @selected(old('gender') === 'L')>Laki-laki</option>
-                    <option value="P" @selected(old('gender') === 'P')>Perempuan</option>
-                </x-auth.select>
+            <x-auth.input
+                name="password_confirmation"
+                label="Konfirmasi password"
+                type="password"
+                tone="navy"
+                autocomplete="new-password"
+                placeholder="Ulangi password"
+                required
+            />
+        </div>
 
-                <x-auth.input
-                    name="birth_date"
-                    label="Tanggal lahir"
-                    type="date"
-                    max="{{ now()->subDay()->format('Y-m-d') }}"
-                    required
-                />
-            </div>
+        <div class="pt-1">
+            <x-turnstile theme="dark" tone="navy" />
+        </div>
 
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <x-auth.input
-                    name="password"
-                    label="Password"
-                    type="password"
-                    autocomplete="new-password"
-                    placeholder="Minimal 8 karakter"
-                    hint="Minimal 8 karakter, kombinasi huruf dan angka."
-                    required
-                />
+        <div class="pt-1">
+            <x-auth.button variant="yellow" loading-text="Mendaftarkan akun...">
+                Daftar Sekarang
+            </x-auth.button>
+        </div>
+    </form>
 
-                <x-auth.input
-                    name="password_confirmation"
-                    label="Konfirmasi password"
-                    type="password"
-                    autocomplete="new-password"
-                    placeholder="Ulangi password"
-                    required
-                />
-            </div>
+    <div class="my-5 flex items-center gap-3" aria-hidden="true">
+        <span class="h-px flex-1 bg-white/20 dark:bg-line"></span>
+        <span class="text-xs font-medium text-white/75">atau</span>
+        <span class="h-px flex-1 bg-white/20 dark:bg-line"></span>
+    </div>
 
-            <div class="pt-1">
-                <x-turnstile />
-            </div>
+    <x-auth.google-button>
+        Masuk dengan Google
+    </x-auth.google-button>
 
-            <div class="pt-2">
-                <x-auth.button loading-text="Mendaftarkan akun...">
-                    Daftar Sekarang
-                </x-auth.button>
-            </div>
-        </form>
-
-        <p class="mt-6 text-center text-sm text-slate-body">
-            Sudah punya akun?
-            <a href="/login" class="font-semibold text-heading underline decoration-line underline-offset-4 hover:decoration-current">
-                Masuk di sini
-            </a>
-        </p>
-    </x-auth.card>
-</x-auth.layout>
+    <p class="mt-6 text-center text-sm text-white/80">
+        Sudah punya akun?
+        <a href="{{ route('login') }}" class="font-semibold text-yellow underline decoration-yellow/50 underline-offset-4 hover:decoration-yellow">
+            Masuk di sini
+        </a>
+    </p>
+</x-auth.split-layout>

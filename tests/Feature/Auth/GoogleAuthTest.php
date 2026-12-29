@@ -263,4 +263,13 @@ class GoogleAuthTest extends TestCase
 
         $this->assertTrue(Hash::check('PasswordBaru1', $user->fresh()->password));
     }
+
+    public function test_google_login_button_only_appears_for_peserta_not_admin_or_operator(): void
+    {
+        $this->get(route('login'))->assertOk()->assertSee('Masuk dengan Google');
+        $this->get(route('register'))->assertOk()->assertSee('Masuk dengan Google');
+
+        $this->get(route('admin.login'))->assertOk()->assertDontSee('Masuk dengan Google');
+        $this->get(route('operator.login'))->assertOk()->assertDontSee('Masuk dengan Google');
+    }
 }

@@ -31,7 +31,10 @@ class LoginAndPasswordResetTest extends TestCase
         $response = $this->get(route('login'));
 
         $response->assertOk();
-        $response->assertSee('Masuk ke Progressio');
+        $response->assertSee('Selamat Datang Kembali');
+        $response->assertSee('Progress Today, Success Tomorrow');
+        $response->assertSee('Masuk dengan Google');
+        $response->assertSee('data-password-toggle', false);
         $response->assertDontSee('name="remember"', false);
     }
 

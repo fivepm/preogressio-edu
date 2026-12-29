@@ -8,7 +8,9 @@
 
 @php
     $variantClasses = match ($variant) {
+        'yellow' => 'bg-yellow font-bold text-navy hover:bg-gold-deep',
         'secondary' => 'border border-line bg-transparent text-heading hover:bg-mist',
+        'secondary-navy' => 'border border-white/30 bg-transparent text-white hover:bg-white/10',
         'danger' => 'border border-status-error-border bg-status-error-bg text-status-error-fg hover:opacity-90',
         default => 'bg-navy text-white hover:bg-navy-dark dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep',
     };
