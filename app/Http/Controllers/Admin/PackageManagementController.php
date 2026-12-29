@@ -59,6 +59,8 @@ class PackageManagementController extends Controller
             'name' => $validated['name'],
             'slug' => $slug,
             'description' => $validated['description'],
+            'instructions' => $validated['instructions'],
+            'group_url' => $validated['group_url'],
             'type' => $validated['type'],
             'passing_twk' => $validated['passing_twk'] ?? $defaults['passing_twk'],
             'passing_tiu' => $validated['passing_tiu'] ?? $defaults['passing_tiu'],
@@ -131,6 +133,8 @@ class PackageManagementController extends Controller
             'name' => $validated['name'],
             'slug' => $slug,
             'description' => $validated['description'],
+            'instructions' => $validated['instructions'],
+            'group_url' => $validated['group_url'],
             'type' => $validated['type'],
             'passing_twk' => $validated['passing_twk'] ?? $package->passing_twk ?? $defaults['passing_twk'],
             'passing_tiu' => $validated['passing_tiu'] ?? $package->passing_tiu ?? $defaults['passing_tiu'],
@@ -205,6 +209,8 @@ class PackageManagementController extends Controller
             'name' => trim((string) $request->input('name')),
             'slug' => trim((string) $request->input('slug')),
             'description' => trim((string) $request->input('description')) ?: null,
+            'instructions' => trim((string) $request->input('instructions')) ?: null,
+            'group_url' => trim((string) $request->input('group_url')) ?: null,
             'access_days' => $normalizeIntOrNull($rawAccessDays),
             'passing_twk' => $normalizeIntOrNull($request->input('passing_twk')),
             'passing_tiu' => $normalizeIntOrNull($request->input('passing_tiu')),
@@ -221,6 +227,8 @@ class PackageManagementController extends Controller
                 Rule::unique('tryout_packages', 'slug')->ignore($package?->id),
             ],
             'description' => ['nullable', 'string', 'max:2000'],
+            'instructions' => ['nullable', 'string', 'max:5000'],
+            'group_url' => ['nullable', 'url:http,https', 'max:500'],
             'type' => ['required', Rule::in([TryoutPackage::TYPE_CPNS, TryoutPackage::TYPE_KEDINASAN])],
             'passing_twk' => ['nullable', 'integer', 'min:0', 'max:150'],
             'passing_tiu' => ['nullable', 'integer', 'min:0', 'max:175'],
@@ -244,6 +252,7 @@ class PackageManagementController extends Controller
             'access_days.min' => 'Masa aktif minimal 1 hari atau kosongkan untuk selamanya.',
             'status.required' => 'Status paket wajib dipilih.',
             'status.in' => 'Status paket harus draft atau published.',
+            'group_url.url' => 'Tautan grup harus diawali http:// atau https://.',
         ]);
     }
 

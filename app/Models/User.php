@@ -63,6 +63,14 @@ class User extends Authenticatable
         return $this->hasMany(Entitlement::class);
     }
 
+    /**
+     * @return HasMany<Attempt, $this>
+     */
+    public function attempts(): HasMany
+    {
+        return $this->hasMany(Attempt::class);
+    }
+
     public function hasActiveEntitlement(TryoutPackage|int $package): bool
     {
         $packageId = $package instanceof TryoutPackage ? $package->id : $package;

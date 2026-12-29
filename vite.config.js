@@ -11,6 +11,8 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/css/question-editor.css',
                 'resources/js/question-editor.js',
+                'resources/css/exam.css',
+                'resources/js/exam.js',
             ],
             refresh: true,
             fonts: [

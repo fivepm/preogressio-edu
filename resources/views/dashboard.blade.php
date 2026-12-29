@@ -67,7 +67,10 @@
                 </h2>
                 <div class="space-y-2.5">
                     @foreach ($activeEntitlements as $entitlement)
-                        <div class="flex flex-col gap-1 rounded-xl border border-line bg-mist px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+                        <a
+                            href="{{ route('packages.show', $entitlement->package) }}"
+                            class="flex flex-col gap-1 rounded-xl border border-line bg-mist px-4 py-3 text-sm transition-colors hover:border-navy dark:hover:border-yellow sm:flex-row sm:items-center sm:justify-between"
+                        >
                             <span class="font-semibold text-navy-ink">
                                 {{ $entitlement->package->name }}
                             </span>
@@ -78,7 +81,7 @@
                                     Akses selamanya
                                 @endif
                             </span>
-                        </div>
+                        </a>
                     @endforeach
                 </div>
             </div>
