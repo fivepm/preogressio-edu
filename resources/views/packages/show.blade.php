@@ -487,7 +487,7 @@
                                 <span class="text-sm text-slate-muted line-through tabular-nums">
                                     {{ $package->formattedOriginalPrice() }}
                                 </span>
-                                <span class="rounded-md bg-status-error-bg px-2 py-0.5 text-xs font-bold text-status-error-fg tabular-nums">
+                                <span class="rounded-md bg-status-error-bg px-2.5 py-1 text-sm font-extrabold text-status-error-fg tabular-nums">
                                     -{{ $package->discountPercentage() }}%
                                 </span>
                             @endif

@@ -78,24 +78,20 @@
                                 @endif
 
                                 {{-- Masa Berlaku (Mobile) --}}
-                                <p class="truncate pt-0.5 text-[11px] font-medium text-slate-muted md:hidden">
-                                    @if ($entitlement->ends_at)
+                                @if ($entitlement->ends_at)
+                                    <p class="truncate pt-0.5 text-[11px] font-medium text-slate-muted md:hidden">
                                         s/d {{ $entitlement->ends_at->copy()->timezone(config('progressio.display_timezone', 'Asia/Jakarta'))->translatedFormat('d M Y, H:i') }} WIB
-                                    @else
-                                        Akses selamanya
-                                    @endif
-                                </p>
+                                    </p>
+                                @endif
                             </div>
 
                             {{-- Footer Masa Berlaku & Tombol (Desktop) --}}
                             <div class="mt-5 hidden space-y-4 border-t border-line pt-4 md:block">
-                                <p class="text-xs font-medium text-slate-muted">
-                                    @if ($entitlement->ends_at)
+                                @if ($entitlement->ends_at)
+                                    <p class="text-xs font-medium text-slate-muted">
                                         Berlaku hingga {{ $entitlement->ends_at->copy()->timezone(config('progressio.display_timezone', 'Asia/Jakarta'))->translatedFormat('d M Y, H:i') }} WIB
-                                    @else
-                                        Akses selamanya
-                                    @endif
-                                </p>
+                                    </p>
+                                @endif
 
                                 <a
                                     href="{{ route('packages.show', $package) }}"

@@ -68,13 +68,11 @@
                                 <p class="truncate font-semibold text-navy-ink group-hover:text-heading">
                                     {{ $entitlement->package->name }}
                                 </p>
-                                <p class="mt-0.5 text-xs text-slate-muted">
-                                    @if ($entitlement->ends_at)
+                                @if ($entitlement->ends_at)
+                                    <p class="mt-0.5 text-xs text-slate-muted">
                                         Aktif hingga {{ $entitlement->ends_at->copy()->timezone(config('progressio.display_timezone', 'Asia/Jakarta'))->translatedFormat('d M Y, H:i') }} WIB
-                                    @else
-                                        Akses selamanya
-                                    @endif
-                                </p>
+                                    </p>
+                                @endif
                             </div>
                         </a>
                     @endforeach

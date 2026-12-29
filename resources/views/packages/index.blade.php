@@ -102,10 +102,10 @@
                                 @if ($package->hasDiscount())
                                     <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 pt-0.5 md:hidden">
                                         <div class="flex items-center gap-1.5">
-                                            <span class="text-[11px] text-slate-muted line-through tabular-nums">
+                                            <span class="text-xs text-slate-muted line-through tabular-nums">
                                                 {{ $package->formattedOriginalPrice() }}
                                             </span>
-                                            <span class="rounded bg-status-error-bg px-1.5 py-0.5 text-[10px] font-bold text-status-error-fg tabular-nums">
+                                            <span class="rounded-md bg-status-error-bg px-2 py-0.5 text-xs font-extrabold text-status-error-fg tabular-nums">
                                                 -{{ $package->discountPercentage() }}%
                                             </span>
                                         </div>
@@ -118,9 +118,11 @@
                                         <span class="font-display text-sm font-bold text-heading tabular-nums">
                                             {{ $package->formattedPrice() }}
                                         </span>
-                                        <span class="text-[11px] text-slate-muted">
-                                            · {{ $package->accessLabel() }}
-                                        </span>
+                                        @if ($package->access_days !== null)
+                                            <span class="text-[11px] text-slate-muted">
+                                                · {{ $package->accessLabel() }}
+                                            </span>
+                                        @endif
                                     </div>
                                 @endif
                             </div>
@@ -130,11 +132,11 @@
                                 @if ($package->hasDiscount())
                                     <div class="space-y-1">
                                         <div class="flex items-center justify-between gap-2">
-                                            <div class="flex items-center gap-1.5">
+                                            <div class="flex items-center gap-2">
                                                 <span class="text-xs text-slate-muted line-through tabular-nums">
                                                     {{ $package->formattedOriginalPrice() }}
                                                 </span>
-                                                <span class="rounded-md bg-status-error-bg px-1.5 py-0.5 text-[11px] font-bold text-status-error-fg tabular-nums">
+                                                <span class="rounded-md bg-status-error-bg px-2.5 py-1 text-sm font-extrabold text-status-error-fg tabular-nums">
                                                     -{{ $package->discountPercentage() }}%
                                                 </span>
                                             </div>
@@ -142,18 +144,22 @@
                                                 {{ $package->formattedPrice() }}
                                             </span>
                                         </div>
-                                        <p class="text-right text-xs font-medium text-slate-muted">
-                                            {{ $package->accessLabel() }}
-                                        </p>
+                                        @if ($package->access_days !== null)
+                                            <p class="text-right text-xs font-medium text-slate-muted">
+                                                {{ $package->accessLabel() }}
+                                            </p>
+                                        @endif
                                     </div>
                                 @else
                                     <div class="flex items-baseline justify-between gap-2">
                                         <span class="font-display text-xl font-bold text-heading tabular-nums">
                                             {{ $package->formattedPrice() }}
                                         </span>
-                                        <span class="text-xs font-medium text-slate-muted">
-                                            {{ $package->accessLabel() }}
-                                        </span>
+                                        @if ($package->access_days !== null)
+                                            <span class="text-xs font-medium text-slate-muted">
+                                                {{ $package->accessLabel() }}
+                                            </span>
+                                        @endif
                                     </div>
                                 @endif
 
