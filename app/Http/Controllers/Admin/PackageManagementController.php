@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\Order;
 use App\Models\TryoutPackage;
 use App\Services\PackageCompositionService;
 use Illuminate\Http\RedirectResponse;
@@ -22,7 +23,11 @@ class PackageManagementController extends Controller
     public function index(): View
     {
         $packages = TryoutPackage::query()
-            ->withCount(['orders', 'entitlements'])
+            ->withCount([
+                'orders',
+                'orders as paid_orders_count' => fn ($q) => $q->where('status', Order::STATUS_PAID),
+                'entitlements',
+            ])
             ->orderByDesc('created_at')
             ->get();
 

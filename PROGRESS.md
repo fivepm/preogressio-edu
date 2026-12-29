@@ -8,7 +8,7 @@ Aplikasi web **Progressio Edu Solutions** untuk bimbingan belajar SKD (TWK, TIU,
 ## 2. Status Saat Ini
 - **Fokus aktif**: Perbaikan UI tampilan web pada branch khusus `ui/web-improvements` (perbaikan panel Admin dan panel Operator selesai).
 - **Branch aktif**: `ui/web-improvements` (dibuat dari `main`).
-- **Deploy & Uji**: Uji otomatis seluruhnya lulus (**134 test, 979 assertions**). Aset Vite berhasil di-build.
+- **Deploy & Uji**: Uji otomatis seluruhnya lulus (**135 test, 984 assertions**). Aset Vite berhasil di-build.
 
 ## 3. Pekerjaan Selesai
 - **Perbaikan UI Panel Operator** (`ui/web-improvements`):
@@ -35,7 +35,7 @@ Aplikasi web **Progressio Edu Solutions** untuk bimbingan belajar SKD (TWK, TIU,
 - **Fase 4 Tugas 6 — Pembahasan & Retensi Riwayat** (`90eee20`, `fec97d9`): halaman pembahasan (`exam/review.blade.php`) dua kolom seperti halaman ujian (1 soal aktif di kiri, dropdown materi TWK 1–30 / TIU 31–65 / TKP 66–110 + grid 5 kolom di kanan & laci HP), filter semua/salah/ragu-ragu/kosong (untuk TKP "salah" = poin < 5), poin tiap opsi TKP, kunci TWK/TIU, card Pembahasan penuh lebar (atas-bawah) dengan KEY MASTER di dalamnya, waktu pengerjaan per soal, akses ketat hanya untuk pemilik pengerjaan selesai, dan retensi otomatis (simpan pengerjaan #1 dan 2 selesai terakhir, hapus sisanya beserta file media yatim, sementara nomor pengerjaan tetap naik).
 
 ## 4. Hasil Test & Uji Manual
-- **Test otomatis** (`php artisan test`): **134 lulus, 0 gagal (979 assertions)** via SQLite `:memory:` (mencakup Fase 1–4 serta perbaikan UI & fitur panel Admin dan Operator).
+- **Test otomatis** (`php artisan test`): **135 lulus, 0 gagal (984 assertions)** via SQLite `:memory:` (mencakup Fase 1–4 serta perbaikan UI & fitur panel Admin dan Operator).
 - **Asset build** (`npm.cmd run build`): berhasil (termasuk bundle baru `exam.css`, `exam.js`, `alpinejs`, dan KaTeX self-hosted).
 - **Migration lokal**: 5 migration Fase 4 (`2027_01_01_000001`..`2027_01_01_000005`) berhasil dijalankan di MySQL lokal.
 - **Uji manual**:

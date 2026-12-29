@@ -99,7 +99,7 @@
                                 @endif
                             </td>
                             <td class="whitespace-nowrap text-xs text-slate-body tabular-nums">
-                                {{ $package->orders_count }} order / {{ $package->entitlements_count }} akses
+                                {{ $package->paid_orders_count }} order / {{ $package->entitlements_count }} akses
                             </td>
                             <td class="whitespace-nowrap">
                                 @if ($package->isPublished())

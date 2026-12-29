@@ -2,10 +2,12 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Models\Order;
 use App\Models\Question;
 use App\Models\QuestionOption;
 use App\Models\SubMaterial;
 use App\Models\TryoutPackage;
+use App\Models\User;
 use Database\Seeders\SubMaterialSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -202,6 +204,47 @@ class AdminUiAndFeaturesTest extends TestCase
             ->assertSessionHas('error');
 
         $this->assertSame(4, $targetPackage->questions()->count());
+    }
+
+    public function test_admin_packages_table_only_counts_paid_orders(): void
+    {
+        $user = User::factory()->create();
+        $package = TryoutPackage::query()->create([
+            'name' => 'Paket Hitung Paid',
+            'slug' => 'paket-hitung-paid',
+            'type' => TryoutPackage::TYPE_CPNS,
+            'price' => 50000,
+            'status' => TryoutPackage::STATUS_DRAFT,
+        ]);
+
+        Order::query()->create([
+            'user_id' => $user->id,
+            'package_id' => $package->id,
+            'ref_client' => 'PRG-PAID-1',
+            'amount' => 50000,
+            'admin_fee' => 1000,
+            'grand_total' => 51000,
+            'status' => Order::STATUS_PAID,
+            'paid_at' => now(),
+        ]);
+
+        foreach ([Order::STATUS_PENDING, Order::STATUS_EXPIRED, Order::STATUS_CANCELLED, Order::STATUS_FAILED] as $idx => $status) {
+            Order::query()->create([
+                'user_id' => $user->id,
+                'package_id' => $package->id,
+                'ref_client' => "PRG-NONPAID-{$idx}",
+                'amount' => 50000,
+                'admin_fee' => 1000,
+                'grand_total' => 51000,
+                'status' => $status,
+            ]);
+        }
+
+        $this->withSession(['admin_authenticated' => true])
+            ->get(route('admin.packages.index'))
+            ->assertOk()
+            ->assertSee('Paket Hitung Paid')
+            ->assertSee('1 order / 0 akses');
     }
 
     private function createReadyQuestion(SubMaterial $subMaterial, string $text): Question
