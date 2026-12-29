@@ -4,6 +4,8 @@
     $actionUrl = $isEdit ? route('operator.questions.update', $question) : route('operator.questions.store');
     $existingOptions = $isEdit ? $question->options->keyBy('label') : collect();
     $selectedSubMaterialId = (int) old('sub_material_id', $question?->sub_material_id ?? $subMaterials->first()?->id);
+    $selectedSubMaterial = $subMaterials->firstWhere('id', $selectedSubMaterialId);
+    $isTkpInitial = $selectedSubMaterial?->subtest === \App\Models\SubMaterial::SUBTEST_TKP;
     $selectedStatus = (string) old('status', $question?->status ?? \App\Models\Question::STATUS_DRAFT);
     $selectedCorrect = (string) old('correct_option', $isEdit ? ($question->options->firstWhere('is_correct', true)?->label ?? '') : '');
 @endphp
@@ -215,27 +217,35 @@
                                 </div>
 
                                 {{-- Mode TWK/TIU: radio kunci --}}
-                                <label data-mode-twk-tiu class="inline-flex items-center gap-2 rounded-lg border border-line bg-mist px-3 py-1.5 text-xs font-semibold text-navy-ink">
+                                <label
+                                    data-mode-twk-tiu
+                                    @if ($isTkpInitial) hidden @endif
+                                    class="{{ $isTkpInitial ? 'hidden' : 'inline-flex' }} items-center gap-2 rounded-lg border border-line bg-mist px-3 py-1.5 text-xs font-semibold text-navy-ink"
+                                >
                                     <input
                                         type="radio"
                                         name="correct_option"
                                         value="{{ $label }}"
-                                        @checked($selectedCorrect === $label)
-                                        @disabled($isLockedByPublishedPackage)
+                                        @checked(! $isTkpInitial && $selectedCorrect === $label)
+                                        @disabled($isLockedByPublishedPackage || $isTkpInitial)
                                         class="h-4 w-4"
                                     >
                                     Kunci Jawaban Benar
                                 </label>
 
                                 {{-- Mode TKP: poin 1-5 --}}
-                                <div data-mode-tkp class="hidden flex items-center gap-2">
+                                <div
+                                    data-mode-tkp
+                                    @if (! $isTkpInitial) hidden @endif
+                                    class="{{ $isTkpInitial ? 'flex' : 'hidden' }} items-center gap-2"
+                                >
                                     <label for="tkp-point-{{ $label }}" class="text-xs font-semibold text-navy-ink">
                                         Poin TKP
                                     </label>
                                     <select
                                         id="tkp-point-{{ $label }}"
                                         name="options[{{ $label }}][tkp_point]"
-                                        @disabled($isLockedByPublishedPackage)
+                                        @disabled($isLockedByPublishedPackage || ! $isTkpInitial)
                                         class="rounded-lg border border-line bg-mist px-3 py-1.5 text-xs font-semibold text-navy-ink"
                                     >
                                         <option value="">Pilih</option>

@@ -209,8 +209,26 @@ function initQuestionForm() {
         const subtest = getActiveSubtest();
         const isTkp = subtest === 'tkp';
 
-        twkTiuBlocks.forEach((el) => el.classList.toggle('hidden', isTkp));
-        tkpBlocks.forEach((el) => el.classList.toggle('hidden', !isTkp));
+        twkTiuBlocks.forEach((el) => {
+            el.hidden = isTkp;
+            el.classList.toggle('hidden', isTkp);
+            el.classList.toggle('inline-flex', !isTkp);
+            const radio = el.querySelector('input[type="radio"]');
+            if (radio) {
+                radio.disabled = isLocked || isTkp;
+                if (isTkp) radio.checked = false;
+            }
+        });
+
+        tkpBlocks.forEach((el) => {
+            el.hidden = !isTkp;
+            el.classList.toggle('hidden', !isTkp);
+            el.classList.toggle('flex', isTkp);
+            const select = el.querySelector('select');
+            if (select) {
+                select.disabled = isLocked || !isTkp;
+            }
+        });
 
         if (subtestBadge) {
             subtestBadge.textContent = subtest.toUpperCase();
