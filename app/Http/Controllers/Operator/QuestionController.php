@@ -81,10 +81,21 @@ class QuestionController extends Controller
             ->orderBy('name')
             ->get();
 
+        $statusCounts = Question::query()
+            ->when($lockedSubtest !== null, fn ($q) => $q->whereHas('subMaterial', fn ($sm) => $sm->where('subtest', $lockedSubtest)))
+            ->whereIn('status', [Question::STATUS_DRAFT, Question::STATUS_ARCHIVED])
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
         return view('operator.questions.index', [
             'questions' => $questions,
             'subMaterials' => $subMaterials,
             'lockedSubtest' => $lockedSubtest,
+            'bulkCounts' => [
+                'draft' => (int) ($statusCounts[Question::STATUS_DRAFT] ?? 0),
+                'archived' => (int) ($statusCounts[Question::STATUS_ARCHIVED] ?? 0),
+            ],
             'filters' => [
                 'q' => $search,
                 'subtest' => $subtest,
@@ -194,6 +205,74 @@ class QuestionController extends Controller
         return redirect()
             ->back(fallback: $fallbackUrl)
             ->with('status', "Soal #{$question->id} berhasil diubah menjadi Siap Dipakai.");
+    }
+
+    public function bulkMarkReady(Request $request): RedirectResponse
+    {
+        /** @var Operator $operator */
+        $operator = Auth::guard('operator')->user();
+
+        $validated = $request->validate([
+            'mode' => ['required', 'in:selected,by_status'],
+            'question_ids' => ['required_if:mode,selected', 'array', 'min:1'],
+            'question_ids.*' => ['integer'],
+            'target_status' => ['required_if:mode,by_status', 'nullable', 'in:draft,archived,both'],
+            'subtest' => ['nullable', 'in:twk,tiu,tkp'],
+        ], [
+            'question_ids.required_if' => 'Pilih minimal satu soal terlebih dahulu.',
+            'question_ids.min' => 'Pilih minimal satu soal terlebih dahulu.',
+            'target_status.required_if' => 'Pilih status soal yang ingin diubah.',
+        ]);
+
+        $subtest = (string) ($validated['subtest'] ?? '');
+        $fallbackUrl = $subtest !== ''
+            ? route('operator.questions.subtest', $subtest)
+            : route('operator.questions.index');
+
+        $query = Question::query()
+            ->with(['subMaterial', 'options'])
+            ->whereIn('status', [Question::STATUS_DRAFT, Question::STATUS_ARCHIVED]);
+
+        if ($validated['mode'] === 'selected') {
+            $ids = array_values(array_unique(array_map('intval', $validated['question_ids'] ?? [])));
+            $query->whereIn('id', $ids);
+        } else {
+            $targetStatus = (string) $validated['target_status'];
+            if ($targetStatus === Question::STATUS_DRAFT) {
+                $query->where('status', Question::STATUS_DRAFT);
+            } elseif ($targetStatus === Question::STATUS_ARCHIVED) {
+                $query->where('status', Question::STATUS_ARCHIVED);
+            }
+
+            if ($subtest !== '') {
+                $query->whereHas('subMaterial', fn ($sm) => $sm->where('subtest', $subtest));
+            }
+        }
+
+        $questions = $query->get();
+
+        if ($questions->isEmpty()) {
+            return redirect()
+                ->back(fallback: $fallbackUrl)
+                ->with('error', 'Tidak ada soal berstatus Draft atau Diarsipkan yang sesuai pilihan.');
+        }
+
+        $result = $this->questionService->bulkMarkReady($questions, $operator);
+
+        if ($result['updated'] === 0) {
+            return redirect()
+                ->back(fallback: $fallbackUrl)
+                ->with('error', "Tidak ada soal yang berhasil diubah menjadi Siap Dipakai ({$result['skipped']} soal belum lengkap atau terkunci paket terbit).");
+        }
+
+        $message = "{$result['updated']} soal berhasil diubah menjadi Siap Dipakai.";
+        if ($result['skipped'] > 0) {
+            $message .= " {$result['skipped']} soal dilewati karena isian belum lengkap atau terkunci paket terbit.";
+        }
+
+        return redirect()
+            ->back(fallback: $fallbackUrl)
+            ->with('status', $message);
     }
 
     public function archive(Question $question): RedirectResponse

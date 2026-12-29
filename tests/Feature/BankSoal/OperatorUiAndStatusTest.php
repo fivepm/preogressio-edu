@@ -129,6 +129,74 @@ class OperatorUiAndStatusTest extends TestCase
         $this->assertSame(Question::STATUS_DRAFT, $incompleteDraft->fresh()->status);
     }
 
+    public function test_operator_can_bulk_mark_ready_selected_questions_and_by_status(): void
+    {
+        $operator = Operator::factory()->create();
+        $twk = SubMaterial::query()->where('subtest', SubMaterial::SUBTEST_TWK)->firstOrFail();
+        $tiu = SubMaterial::query()->where('subtest', SubMaterial::SUBTEST_TIU)->firstOrFail();
+
+        $twkDraft1 = $this->createCompleteQuestion($twk, Question::STATUS_DRAFT, $operator);
+        $twkDraft2 = $this->createCompleteQuestion($twk, Question::STATUS_DRAFT, $operator);
+        $twkArchived = $this->createCompleteQuestion($twk, Question::STATUS_ARCHIVED, $operator);
+        $twkIncomplete = Question::query()->create([
+            'sub_material_id' => $twk->id,
+            'body' => '<p>Belum lengkap</p>',
+            'status' => Question::STATUS_DRAFT,
+            'created_by' => $operator->id,
+        ]);
+        $tiuDraft = $this->createCompleteQuestion($tiu, Question::STATUS_DRAFT, $operator);
+
+        // Mode selected: pilih twkDraft1 + twkIncomplete -> 1 berhasil, 1 dilewati; sisanya tetap
+        $this->actingAs($operator, 'operator')
+            ->patch(route('operator.questions.bulk-mark-ready'), [
+                'mode' => 'selected',
+                'subtest' => 'twk',
+                'question_ids' => [$twkDraft1->id, $twkIncomplete->id],
+            ])
+            ->assertSessionHas('status');
+
+        $this->assertSame(Question::STATUS_READY, $twkDraft1->fresh()->status);
+        $this->assertSame(Question::STATUS_DRAFT, $twkIncomplete->fresh()->status);
+        $this->assertSame(Question::STATUS_DRAFT, $twkDraft2->fresh()->status);
+        $this->assertSame(Question::STATUS_ARCHIVED, $twkArchived->fresh()->status);
+
+        // Mode by_status (draft, subtest=twk): ubah twkDraft2 saja, tiuDraft & twkArchived tidak berubah
+        $this->actingAs($operator, 'operator')
+            ->patch(route('operator.questions.bulk-mark-ready'), [
+                'mode' => 'by_status',
+                'target_status' => 'draft',
+                'subtest' => 'twk',
+            ])
+            ->assertSessionHas('status');
+
+        $this->assertSame(Question::STATUS_READY, $twkDraft2->fresh()->status);
+        $this->assertSame(Question::STATUS_ARCHIVED, $twkArchived->fresh()->status);
+        $this->assertSame(Question::STATUS_DRAFT, $tiuDraft->fresh()->status);
+
+        // Mode by_status (archived, subtest=twk): ubah twkArchived
+        $this->actingAs($operator, 'operator')
+            ->patch(route('operator.questions.bulk-mark-ready'), [
+                'mode' => 'by_status',
+                'target_status' => 'archived',
+                'subtest' => 'twk',
+            ])
+            ->assertSessionHas('status');
+
+        $this->assertSame(Question::STATUS_READY, $twkArchived->fresh()->status);
+        $this->assertSame(Question::STATUS_DRAFT, $tiuDraft->fresh()->status);
+
+        // Mode by_status (both, semua materi): ubah tiuDraft, twkIncomplete tetap draft
+        $this->actingAs($operator, 'operator')
+            ->patch(route('operator.questions.bulk-mark-ready'), [
+                'mode' => 'by_status',
+                'target_status' => 'both',
+            ])
+            ->assertSessionHas('status');
+
+        $this->assertSame(Question::STATUS_READY, $tiuDraft->fresh()->status);
+        $this->assertSame(Question::STATUS_DRAFT, $twkIncomplete->fresh()->status);
+    }
+
     private function createCompleteQuestion(SubMaterial $subMaterial, string $status, Operator $operator): Question
     {
         $question = Question::query()->create([

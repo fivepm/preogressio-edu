@@ -264,6 +264,40 @@ class QuestionService
         return $question;
     }
 
+    /**
+     * Ubah banyak soal (Draft / Diarsipkan) menjadi Siap Dipakai.
+     * Soal yang belum memenuhi syarat kelengkapan atau terkunci paket terbit akan dilewati.
+     *
+     * @param  iterable<Question>  $questions
+     * @return array{updated: int, skipped: int, skipped_ids: list<int>}
+     */
+    public function bulkMarkReady(iterable $questions, Operator $operator): array
+    {
+        $updated = 0;
+        $skipped = 0;
+        $skippedIds = [];
+
+        foreach ($questions as $question) {
+            if ($question->status === Question::STATUS_READY) {
+                continue;
+            }
+
+            try {
+                $this->markReady($question, $operator);
+                $updated++;
+            } catch (ValidationException) {
+                $skipped++;
+                $skippedIds[] = $question->id;
+            }
+        }
+
+        return [
+            'updated' => $updated,
+            'skipped' => $skipped,
+            'skipped_ids' => $skippedIds,
+        ];
+    }
+
     public function archive(Question $question, Operator $operator): Question
     {
         if (! $question->canBeArchived()) {

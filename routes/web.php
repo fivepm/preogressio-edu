@@ -167,6 +167,7 @@ Route::prefix($operatorPath)->name('operator.')->group(function () {
             ->name('questions.subtest');
         Route::get('/soal/tambah', [QuestionController::class, 'create'])->name('questions.create');
         Route::post('/soal', [QuestionController::class, 'store'])->name('questions.store');
+        Route::patch('/soal/siap-dipakai-massal', [QuestionController::class, 'bulkMarkReady'])->name('questions.bulk-mark-ready');
         Route::get('/soal/import', [QuestionImportController::class, 'show'])->name('questions.import.show');
         Route::get('/soal/import/template', [QuestionImportController::class, 'downloadTemplate'])->name('questions.import.template');
         Route::post('/soal/import/preview', [QuestionImportController::class, 'preview'])->name('questions.import.preview');

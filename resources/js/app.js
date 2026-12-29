@@ -1018,6 +1018,35 @@ function initAdminUi() {
         inputs.forEach((input) => input.addEventListener('input', updateTotal));
         updateTotal();
     });
+
+    // Operator bulk select checkboxes for mark-ready
+    const bulkBar = document.querySelector('[data-bulk-select-bar]');
+    if (bulkBar) {
+        const selectAll = bulkBar.querySelector('[data-bulk-select-all]');
+        const countEl = bulkBar.querySelector('[data-bulk-count]');
+        const submitBtn = bulkBar.querySelector('[data-bulk-submit]');
+        const checkboxes = Array.from(document.querySelectorAll('[data-bulk-question-checkbox]'));
+
+        const syncBulkState = () => {
+            const checkedCount = checkboxes.filter((cb) => cb.checked).length;
+            if (countEl) countEl.textContent = String(checkedCount);
+            if (submitBtn) submitBtn.disabled = checkedCount === 0;
+            if (selectAll) {
+                selectAll.checked = checkboxes.length > 0 && checkedCount === checkboxes.length;
+                selectAll.indeterminate = checkedCount > 0 && checkedCount < checkboxes.length;
+            }
+        };
+
+        selectAll?.addEventListener('change', () => {
+            checkboxes.forEach((cb) => {
+                cb.checked = Boolean(selectAll.checked);
+            });
+            syncBulkState();
+        });
+
+        checkboxes.forEach((cb) => cb.addEventListener('change', syncBulkState));
+        syncBulkState();
+    }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
