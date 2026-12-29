@@ -29,12 +29,13 @@
                 </div>
             </x-auth.card>
         @else
-            <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div class="grid grid-cols-1 gap-3.5 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
                 @foreach ($entitlements as $entitlement)
                     @php($package = $entitlement->package)
                     @php($thumbnailUrl = $package->thumbnailUrl())
-                    <article class="group flex flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-                        <div class="relative aspect-video w-full overflow-hidden border-b border-line bg-navy">
+                    <article class="group flex flex-row items-center gap-3 overflow-hidden rounded-2xl border border-line bg-card p-3 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md md:flex-col md:items-stretch md:gap-0 md:p-0">
+                        {{-- Thumbnail Foto Paket --}}
+                        <div class="relative aspect-video w-24 shrink-0 overflow-hidden rounded-xl border border-line bg-navy sm:w-28 md:w-full md:rounded-none md:border-x-0 md:border-t-0 md:border-b">
                             @if ($thumbnailUrl)
                                 <img
                                     src="{{ $thumbnailUrl }}"
@@ -43,45 +44,63 @@
                                     loading="lazy"
                                 >
                             @else
-                                <div class="flex h-full w-full flex-col justify-between bg-gradient-to-br from-[#0D5EA6] via-navy to-navy-dark p-4 text-white">
-                                    <div class="flex items-center justify-between">
+                                <div class="flex h-full w-full flex-col justify-between bg-gradient-to-br from-[#0D5EA6] via-navy to-navy-dark p-2 text-white md:p-4">
+                                    <div class="hidden items-center justify-between md:flex">
                                         <span class="rounded-md bg-white/15 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-white">
                                             Progressio CAT
                                         </span>
                                         <span class="h-2 w-10 rounded-full bg-yellow"></span>
                                     </div>
-                                    <div>
-                                        <p class="line-clamp-2 font-display text-base font-bold leading-snug text-white">
+                                    <div class="my-auto md:my-0">
+                                        <p class="line-clamp-2 font-display text-[10px] font-bold leading-tight text-white md:text-base md:leading-snug">
                                             {{ $package->name }}
                                         </p>
-                                        <p class="mt-1 text-[11px] text-white/80 tabular-nums">
+                                        <p class="mt-0.5 hidden text-[11px] text-white/80 tabular-nums md:block">
                                             110 Soal SKD · 100 Menit
                                         </p>
                                     </div>
                                 </div>
                             @endif
 
-                            <div class="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
+                            {{-- Overlay Badge Jenis (Desktop) --}}
+                            <div class="absolute top-3 left-3 hidden flex-wrap items-center gap-1.5 md:flex">
                                 <span class="inline-flex items-center rounded-md bg-navy/90 px-2.5 py-0.5 text-[11px] font-bold text-white shadow-xs backdrop-blur-xs">
                                     {{ $package->typeLabel() }}
                                 </span>
                             </div>
                         </div>
 
-                        <div class="flex flex-1 flex-col justify-between p-5">
-                            <div class="space-y-2.5">
-                                <h2 class="font-display text-lg font-bold text-heading">
+                        {{-- Konten Detail Paket --}}
+                        <div class="flex min-w-0 flex-1 flex-col justify-between md:p-5">
+                            <div class="space-y-1 md:space-y-2.5">
+                                <div class="flex flex-wrap items-center gap-1.5 md:hidden">
+                                    <span class="inline-flex items-center rounded bg-mist px-1.5 py-0.5 text-[10px] font-bold text-heading">
+                                        {{ $package->typeLabel() }}
+                                    </span>
+                                </div>
+
+                                <h2 class="line-clamp-2 font-display text-sm font-bold leading-snug text-heading md:line-clamp-none md:text-lg">
                                     {{ $package->name }}
                                 </h2>
 
                                 @if ($package->description)
-                                    <p class="line-clamp-3 text-sm leading-relaxed text-slate-body">
+                                    <p class="hidden line-clamp-3 text-sm leading-relaxed text-slate-body md:block">
                                         {{ $package->description }}
                                     </p>
                                 @endif
+
+                                {{-- Masa Berlaku (Mobile) --}}
+                                <p class="truncate pt-0.5 text-[11px] font-medium text-slate-muted md:hidden">
+                                    @if ($entitlement->ends_at)
+                                        s/d {{ $entitlement->ends_at->copy()->timezone(config('progressio.display_timezone', 'Asia/Jakarta'))->translatedFormat('d M Y, H:i') }} WIB
+                                    @else
+                                        Akses selamanya
+                                    @endif
+                                </p>
                             </div>
 
-                            <div class="mt-5 space-y-4 border-t border-line pt-4">
+                            {{-- Footer Masa Berlaku & Tombol (Desktop) --}}
+                            <div class="mt-5 hidden space-y-4 border-t border-line pt-4 md:block">
                                 <p class="text-xs font-medium text-slate-muted">
                                     @if ($entitlement->ends_at)
                                         Berlaku hingga {{ $entitlement->ends_at->copy()->timezone(config('progressio.display_timezone', 'Asia/Jakarta'))->translatedFormat('d M Y, H:i') }} WIB
@@ -98,6 +117,17 @@
                                 </a>
                             </div>
                         </div>
+
+                        {{-- Tombol Ikon Kanan (Mobile) --}}
+                        <a
+                            href="{{ route('packages.show', $package) }}"
+                            aria-label="Buka Paket: {{ $package->name }}"
+                            class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy text-white transition-colors hover:bg-navy-dark dark:bg-yellow dark:text-navy dark:hover:bg-gold-deep md:hidden"
+                        >
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6"/>
+                            </svg>
+                        </a>
                     </article>
                 @endforeach
             </div>
