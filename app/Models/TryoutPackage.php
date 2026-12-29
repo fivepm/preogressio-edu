@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
@@ -12,6 +13,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'slug',
     'description',
     'type',
+    'passing_twk',
+    'passing_tiu',
+    'passing_tkp',
     'price',
     'access_days',
     'status',
@@ -26,12 +30,53 @@ class TryoutPackage extends Model
 
     public const STATUS_PUBLISHED = 'published';
 
+    public const DEFAULT_PASSING_GRADES = [
+        self::TYPE_CPNS => [
+            'passing_twk' => 65,
+            'passing_tiu' => 80,
+            'passing_tkp' => 166,
+        ],
+        self::TYPE_KEDINASAN => [
+            'passing_twk' => 65,
+            'passing_tiu' => 80,
+            'passing_tkp' => 156,
+        ],
+    ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (self $package): void {
+            $defaults = self::defaultPassingGrades((string) ($package->type ?: self::TYPE_CPNS));
+
+            if ($package->passing_twk === null) {
+                $package->passing_twk = $defaults['passing_twk'];
+            }
+            if ($package->passing_tiu === null) {
+                $package->passing_tiu = $defaults['passing_tiu'];
+            }
+            if ($package->passing_tkp === null) {
+                $package->passing_tkp = $defaults['passing_tkp'];
+            }
+        });
+    }
+
+    /**
+     * @return array{passing_twk: int, passing_tiu: int, passing_tkp: int}
+     */
+    public static function defaultPassingGrades(string $type): array
+    {
+        return self::DEFAULT_PASSING_GRADES[$type] ?? self::DEFAULT_PASSING_GRADES[self::TYPE_CPNS];
+    }
+
     /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
         return [
+            'passing_twk' => 'integer',
+            'passing_tiu' => 'integer',
+            'passing_tkp' => 'integer',
             'price' => 'integer',
             'access_days' => 'integer',
         ];
@@ -44,6 +89,17 @@ class TryoutPackage extends Model
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_PUBLISHED);
+    }
+
+    /**
+     * @return BelongsToMany<Question, $this>
+     */
+    public function questions(): BelongsToMany
+    {
+        return $this->belongsToMany(Question::class, 'package_question', 'package_id', 'question_id')
+            ->withPivot('position')
+            ->withTimestamps()
+            ->orderBy('package_question.position');
     }
 
     /**
