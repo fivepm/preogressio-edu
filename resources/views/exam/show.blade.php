@@ -1,10 +1,4 @@
 @php
-    $brand = config('landing.brand');
-    $meta = [
-        'title' => 'Ujian: '.$packageName.' | '.$brand['name'],
-        'description' => 'Halaman ujian CAT Progressio Edu Solutions.',
-        'og_image' => $brand['logo_path'],
-    ];
     $initialPayload = [
         'attemptId' => $attempt->id,
         'packageName' => $packageName,
@@ -23,47 +17,50 @@
     ];
 @endphp
 
-@extends('layouts.app', [
-    'meta' => $meta,
-    'brand' => $brand,
-])
+<x-user.layout
+    title="Ujian: {{ $packageName }}"
+    description="Halaman ujian CAT Progressio Edu Solutions."
+    active="my-packages"
+    max-width="max-w-7xl"
+>
+    @push('head')
+        @vite(['resources/css/exam.css', 'resources/js/exam.js'])
+    @endpush
 
-@push('head')
-    @vite(['resources/css/exam.css', 'resources/js/exam.js'])
-@endpush
-
-@section('content')
     <script type="application/json" id="exam-initial-state">@json($initialPayload)</script>
 
     <div
         x-data="examEngine"
-        class="flex min-h-svh flex-col bg-mist text-navy-ink"
+        class="space-y-5"
     >
-        {{-- Header Ujian Sticky --}}
-        <header class="sticky top-0 z-30 border-b border-line bg-navy text-white shadow-sm dark:bg-[#071525]">
-            <div class="mx-auto flex w-full items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-10">
+        {{-- Bar Info Ujian & Timer (di dalam halaman, sticky saat scroll) --}}
+        <section
+            aria-label="Informasi ujian dan sisa waktu"
+            class="sticky top-[68px] z-20 rounded-2xl border border-line bg-card p-4 shadow-xs sm:px-6"
+        >
+            <div class="flex flex-wrap items-center justify-between gap-3">
                 <div class="min-w-0 flex-1">
-                    <p class="truncate font-display text-sm font-bold text-white sm:text-base">
+                    <h1 class="truncate font-display text-base font-bold text-heading sm:text-lg">
                         {{ $packageName }}
-                    </p>
-                    <div class="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/80">
-                        <span class="tabular-nums">Pengerjaan #{{ $attempt->number }}</span>
+                    </h1>
+                    <div class="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-muted">
+                        <span class="font-semibold tabular-nums">Pengerjaan #{{ $attempt->number }}</span>
                         <span
                             role="status"
                             aria-live="polite"
                             class="inline-flex items-center gap-1.5 font-semibold"
                             :class="{
-                                'text-yellow': saveState === 'saving' || saveState === 'offline',
-                                'text-emerald-300': saveState === 'saved',
-                                'text-red-300': saveState === 'error',
+                                'text-amber-700 dark:text-yellow': saveState === 'saving' || saveState === 'offline',
+                                'text-status-success-fg': saveState === 'saved',
+                                'text-status-error-fg': saveState === 'error',
                             }"
                         >
                             <span
                                 class="inline-block h-2 w-2 rounded-full"
                                 :class="{
-                                    'bg-yellow animate-pulse': saveState === 'saving' || saveState === 'offline',
-                                    'bg-emerald-400': saveState === 'saved',
-                                    'bg-red-400': saveState === 'error',
+                                    'bg-amber-500 dark:bg-yellow animate-pulse': saveState === 'saving' || saveState === 'offline',
+                                    'bg-emerald-600 dark:bg-emerald-400': saveState === 'saved',
+                                    'bg-red-600 dark:bg-red-400': saveState === 'error',
                                 }"
                             ></span>
                             <span x-text="saveMessage">Tersimpan</span>
@@ -76,11 +73,19 @@
                     <div
                         class="flex items-center gap-2 rounded-xl border px-3 py-1.5 sm:px-4 sm:py-2"
                         :class="isTimeLow
-                            ? 'border-red-400 bg-red-950/70 text-red-100'
-                            : 'border-white/20 bg-navy-dark text-white'"
+                            ? 'border-status-error-border bg-status-error-bg text-status-error-fg'
+                            : 'border-navy/20 bg-navy text-white dark:border-yellow/40 dark:bg-navy-dark'"
                         aria-label="Sisa waktu ujian"
                     >
-                        <svg class="h-4 w-4 shrink-0 text-yellow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <svg
+                            class="h-4 w-4 shrink-0"
+                            :class="isTimeLow ? 'text-status-error-fg' : 'text-yellow'"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            aria-hidden="true"
+                        >
                             <circle cx="12" cy="12" r="9"/>
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/>
                         </svg>
@@ -97,7 +102,7 @@
                         type="button"
                         @click="openDrawer()"
                         aria-label="Buka daftar soal"
-                        class="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 text-xs font-semibold text-white transition-colors hover:bg-white/20 lg:hidden"
+                        class="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-mist px-3 text-xs font-semibold text-heading transition-colors hover:bg-ice lg:hidden"
                     >
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <rect x="3" y="3" width="7" height="7" rx="1"/>
@@ -107,35 +112,18 @@
                         </svg>
                         <span class="tabular-nums" x-text="`${stats.answeredAll}/${stats.total}`">0/110</span>
                     </button>
-
-                    {{-- Toggle Tema Terang / Gelap --}}
-                    <button
-                        type="button"
-                        data-theme-toggle
-                        aria-pressed="false"
-                        aria-label="Aktifkan tema gelap"
-                        class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/25 text-white transition-colors hover:bg-white/10"
-                    >
-                        <svg data-theme-icon="moon" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
-                        </svg>
-                        <svg data-theme-icon="sun" class="hidden h-4 w-4 text-yellow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <circle cx="12" cy="12" r="4"/>
-                            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
-                        </svg>
-                    </button>
                 </div>
             </div>
-        </header>
+        </section>
 
         {{-- Banner Peringatan Sesi Berpindah Perangkat --}}
         <div
             x-show="sessionExpired"
             x-cloak
             role="alert"
-            class="border-b border-status-error-border bg-status-error-bg px-4 py-3 text-sm text-status-error-fg"
+            class="rounded-2xl border border-status-error-border bg-status-error-bg px-4 py-3 text-sm text-status-error-fg"
         >
-            <div class="mx-auto flex max-w-7xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <p class="font-semibold" x-text="sessionMessage || 'Akunmu dipakai di perangkat lain. Jawaban dari perangkat ini tidak dapat disimpan.'"></p>
                 <a
                     :href="loginUrl"
@@ -151,9 +139,9 @@
             x-show="!sessionExpired && (saveState === 'offline' || saveState === 'error')"
             x-cloak
             role="status"
-            class="border-b border-gold bg-cream px-4 py-2.5 text-xs text-navy-ink sm:text-sm"
+            class="rounded-2xl border border-gold bg-cream px-4 py-2.5 text-xs text-navy-ink sm:text-sm"
         >
-            <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
                 <p>
                     <strong x-text="saveState === 'offline' ? 'Koneksi terputus.' : 'Simpan tertunda.'"></strong>
                     Jawaban disimpan sementara di perangkat dan akan dikirim ulang berurutan saat koneksi pulih.
@@ -169,7 +157,7 @@
         </div>
 
         {{-- Area Utama Ujian: Kiri Soal, Kanan Navigasi 1-110 --}}
-        <main id="konten-utama" class="mx-auto w-full max-w-7xl flex-1 px-4 py-5 sm:px-6 lg:px-10 lg:py-7">
+        <div>
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
                 {{-- Kolom Kiri: Soal dan 5 Opsi --}}
                 <section
@@ -283,10 +271,10 @@
                                     @click="toggleDoubt()"
                                     :aria-pressed="String(Boolean(currentAnswer.is_doubt))"
                                     :disabled="sessionExpired || isEnded"
-                                    class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border-2 px-4 py-2.5 text-sm font-bold transition-colors"
-                                    :style="currentAnswer.is_doubt
-                                        ? 'background-color: var(--cat-num-doubt-bg); border-color: var(--cat-num-doubt-border); border-style: dashed; color: var(--cat-num-doubt-fg);'
-                                        : 'background-color: var(--surface-surface, var(--surface-page)); border-color: var(--border-line); color: var(--fg-heading);'"
+                                    class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border-2 px-4 py-2.5 text-sm font-bold text-navy transition-colors disabled:opacity-45"
+                                    :class="currentAnswer.is_doubt
+                                        ? 'border-dashed border-navy bg-gold-deep shadow-xs'
+                                        : 'border-gold-deep bg-yellow hover:bg-gold-deep'"
                                 >
                                     <span aria-hidden="true">?</span>
                                     <span x-text="currentAnswer.is_doubt ? 'Batal Ragu-ragu' : 'Ragu-ragu'">Ragu-ragu</span>
@@ -296,9 +284,12 @@
                                     type="button"
                                     @click="nextQuestion()"
                                     :disabled="currentIndex >= questions.length - 1 || sessionExpired || isEnded"
-                                    class="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-navy px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-dark disabled:opacity-45 dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep"
+                                    class="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors disabled:opacity-45"
+                                    :class="currentAnswer.option
+                                        ? 'bg-emerald-700 text-white hover:bg-emerald-800 dark:bg-emerald-600 dark:text-white dark:hover:bg-emerald-500'
+                                        : 'bg-navy text-white hover:bg-navy-dark dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep'"
                                 >
-                                    Soal Selanjutnya
+                                    <span x-text="currentAnswer.option ? 'Simpan & Lanjutkan' : 'Soal Selanjutnya'">Soal Selanjutnya</span>
                                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6"/>
                                     </svg>
@@ -311,7 +302,7 @@
                 {{-- Kolom Kanan Desktop: Daftar Soal 1-110 Grid 5 Kolom + Akhiri Ujian --}}
                 <aside
                     aria-label="Navigasi daftar soal"
-                    class="hidden rounded-2xl border border-line bg-card p-5 shadow-xs lg:sticky lg:top-24 lg:col-span-4 lg:flex lg:max-h-[calc(100svh-7.5rem)] lg:flex-col"
+                    class="hidden rounded-2xl border border-line bg-card p-5 shadow-xs lg:sticky lg:top-40 lg:col-span-4 lg:flex lg:max-h-[calc(100svh-11rem)] lg:flex-col"
                 >
                     <div class="flex items-center justify-between gap-2 border-b border-line pb-3">
                         <h2 class="font-display text-base font-bold text-heading">Daftar Soal</h2>
@@ -325,7 +316,7 @@
                             <span>Belum (<span class="tabular-nums" x-text="stats.empty"></span>)</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="inline-flex h-5 w-5 items-center justify-center rounded border text-[10px] font-bold" style="background-color: var(--cat-num-answered-bg); border-color: var(--cat-num-answered-border); color: var(--cat-num-answered-fg);">✓</span>
+                            <span class="inline-flex h-5 w-5 items-center justify-center rounded border text-[10px] font-bold" style="background-color: var(--cat-num-answered-bg); border-color: var(--cat-num-answered-border); color: var(--cat-num-answered-fg);">A</span>
                             <span>Dijawab (<span class="tabular-nums" x-text="stats.answered"></span>)</span>
                         </div>
                         <div class="flex items-center gap-2">
@@ -355,12 +346,13 @@
                                     <span
                                         class="cat-num-marker"
                                         aria-hidden="true"
-                                        x-show="questionState(item.question_id) === 'answered'"
-                                    >✓</span>
+                                        x-show="Boolean(answers[item.question_id]?.option)"
+                                        x-text="answers[item.question_id]?.option || ''"
+                                    ></span>
                                     <span
                                         class="cat-num-marker"
                                         aria-hidden="true"
-                                        x-show="questionState(item.question_id) === 'doubt'"
+                                        x-show="!answers[item.question_id]?.option && questionState(item.question_id) === 'doubt'"
                                     >?</span>
                                 </button>
                             </template>
@@ -379,7 +371,7 @@
                     </div>
                 </aside>
             </div>
-        </main>
+        </div>
 
         {{-- Laci Daftar Soal untuk HP (<dialog> native) --}}
         <dialog
@@ -414,7 +406,7 @@
                     <span>Belum (<span class="tabular-nums" x-text="stats.empty"></span>)</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="inline-flex h-5 w-5 items-center justify-center rounded border text-[10px] font-bold" style="background-color: var(--cat-num-answered-bg); border-color: var(--cat-num-answered-border); color: var(--cat-num-answered-fg);">✓</span>
+                    <span class="inline-flex h-5 w-5 items-center justify-center rounded border text-[10px] font-bold" style="background-color: var(--cat-num-answered-bg); border-color: var(--cat-num-answered-border); color: var(--cat-num-answered-fg);">A</span>
                     <span>Dijawab (<span class="tabular-nums" x-text="stats.answered"></span>)</span>
                 </div>
                 <div class="flex items-center gap-2">
@@ -443,12 +435,13 @@
                             <span
                                 class="cat-num-marker"
                                 aria-hidden="true"
-                                x-show="questionState(item.question_id) === 'answered'"
-                            >✓</span>
+                                x-show="Boolean(answers[item.question_id]?.option)"
+                                x-text="answers[item.question_id]?.option || ''"
+                            ></span>
                             <span
                                 class="cat-num-marker"
                                 aria-hidden="true"
-                                x-show="questionState(item.question_id) === 'doubt'"
+                                x-show="!answers[item.question_id]?.option && questionState(item.question_id) === 'doubt'"
                             >?</span>
                         </button>
                     </template>
@@ -522,4 +515,4 @@
             </div>
         </dialog>
     </div>
-@endsection
+</x-user.layout>

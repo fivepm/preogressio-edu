@@ -1,81 +1,65 @@
 @php
-    $brand = config('landing.brand');
     $packageName = (string) ($pkgSnapshot['name'] ?? $attempt->package?->name ?? 'Try Out SKD');
-    $meta = [
-        'title' => 'Pembahasan Pengerjaan #'.$attempt->number.' | '.$brand['name'],
-        'description' => 'Pembahasan lengkap TWK, TIU, TKP dan KEY MASTER.',
-        'og_image' => $brand['logo_path'],
-    ];
     $reviewPayload = [
         'items' => $reviewItems,
         'tabCounts' => $tabCounts,
     ];
 @endphp
 
-@extends('layouts.app', [
-    'meta' => $meta,
-    'brand' => $brand,
-])
+<x-user.layout
+    title="Pembahasan Pengerjaan #{{ $attempt->number }}"
+    description="Pembahasan lengkap TWK, TIU, TKP dan KEY MASTER."
+    active="my-packages"
+    max-width="max-w-7xl"
+>
+    @push('head')
+        @vite(['resources/css/exam.css', 'resources/js/exam.js'])
+    @endpush
 
-@push('head')
-    @vite(['resources/css/exam.css', 'resources/js/exam.js'])
-@endpush
-
-@section('content')
     <script type="application/json" id="exam-review-state">@json($reviewPayload)</script>
 
     <div
         x-data="examReview"
-        class="flex min-h-svh flex-col bg-mist text-navy-ink"
+        class="space-y-5"
     >
-        {{-- Header Pembahasan Sticky --}}
-        <header class="sticky top-0 z-30 border-b border-line bg-navy text-white shadow-sm dark:bg-[#071525]">
-            <div class="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-10">
+        {{-- Kartu Ringkasan Pembahasan & Navigasi Cepat (di dalam halaman) --}}
+        <section
+            aria-label="Ringkasan pembahasan dan navigasi cepat"
+            class="rounded-2xl border border-line bg-card p-4 shadow-xs sm:p-6"
+        >
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 <div class="min-w-0 flex-1">
-                    <p class="truncate font-display text-sm font-bold text-white sm:text-base">
+                    <a
+                        href="{{ $attempt->package ? route('packages.show', $attempt->package) : route('packages.mine') }}"
+                        class="inline-flex items-center gap-1.5 text-sm font-semibold text-heading transition-colors hover:opacity-80"
+                    >
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/>
+                        </svg>
+                        Kembali
+                    </a>
+
+                    <h1 class="mt-2 truncate font-display text-lg font-bold text-heading sm:text-xl">
                         Pembahasan: {{ $packageName }}
-                    </p>
-                    <div class="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-white/85 tabular-nums">
-                        <span>Pengerjaan #{{ $attempt->number }}</span>
-                        <span>|</span>
-                        <span>Total <strong class="text-white">{{ $attempt->score_total }}</strong></span>
-                        <span class="hidden sm:inline">(TWK {{ $attempt->score_twk }}, TIU {{ $attempt->score_tiu }}, TKP {{ $attempt->score_tkp }})</span>
-                        <span class="inline-flex items-center rounded px-2 py-0.5 text-[11px] font-bold {{ $attempt->passed ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/50' : 'bg-red-500/20 text-red-200 border border-red-400/50' }}">
+                    </h1>
+                    <div class="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-slate-body tabular-nums">
+                        <span class="font-semibold text-navy-ink">Pengerjaan #{{ $attempt->number }}</span>
+                        <span class="text-slate-muted">|</span>
+                        <span>Total <strong class="text-heading">{{ $attempt->score_total }}</strong></span>
+                        <span class="text-slate-muted">(TWK {{ $attempt->score_twk }}, TIU {{ $attempt->score_tiu }}, TKP {{ $attempt->score_tkp }})</span>
+                        <span class="inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-bold {{ $attempt->passed ? 'border-status-success-border bg-status-success-bg text-status-success-fg' : 'border-status-error-border bg-status-error-bg text-status-error-fg' }}">
                             {{ $attempt->passed ? 'LULUS' : 'TIDAK LULUS' }}
                         </span>
                     </div>
                 </div>
 
-                <div class="flex shrink-0 items-center gap-2">
-                    @if ($attempt->number === 1)
-                        <a
-                            href="{{ route('exam.report', $attempt) }}"
-                            class="hidden min-h-10 items-center rounded-lg bg-yellow px-3 text-xs font-bold text-navy transition-colors hover:bg-gold-deep sm:inline-flex"
-                        >
-                            Report
-                        </a>
-                    @endif
-                    <a
-                        href="{{ route('exam.result', $attempt) }}"
-                        class="hidden min-h-10 items-center rounded-lg border border-white/25 bg-white/10 px-3 text-xs font-semibold text-white transition-colors hover:bg-white/20 sm:inline-flex"
-                    >
-                        Hasil Skor
-                    </a>
-                    @if ($attempt->package)
-                        <a
-                            href="{{ route('packages.show', $attempt->package) }}"
-                            class="hidden min-h-10 items-center rounded-lg border border-white/25 px-3 text-xs font-semibold text-white transition-colors hover:bg-white/10 md:inline-flex"
-                        >
-                            Detail Paket
-                        </a>
-                    @endif
-
-                    {{-- Tombol Laci Daftar Soal di HP --}}
+                {{-- Tombol Laci Daftar Soal di HP --}}
+                <div class="flex shrink-0 items-center lg:hidden">
                     <button
                         type="button"
                         @click="openDrawer()"
                         aria-label="Buka daftar soal"
-                        class="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 text-xs font-semibold text-white transition-colors hover:bg-white/20 lg:hidden"
+                        class="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-line bg-mist px-3.5 text-xs font-semibold text-heading transition-colors hover:bg-ice"
                     >
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <rect x="3" y="3" width="7" height="7" rx="1"/>
@@ -85,59 +69,27 @@
                         </svg>
                         <span>Daftar Soal</span>
                     </button>
-
-                    {{-- Toggle Tema Terang / Gelap --}}
-                    <button
-                        type="button"
-                        data-theme-toggle
-                        aria-pressed="false"
-                        aria-label="Aktifkan tema gelap"
-                        class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/25 text-white transition-colors hover:bg-white/10"
-                    >
-                        <svg data-theme-icon="moon" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
-                        </svg>
-                        <svg data-theme-icon="sun" class="hidden h-4 w-4 text-yellow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <circle cx="12" cy="12" r="4"/>
-                            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
-                        </svg>
-                    </button>
                 </div>
             </div>
-        </header>
 
-        {{-- Bar Riwayat Pengerjaan & Tautan Cepat Mobile --}}
-        @if ($savedHistory->count() > 1)
-            <div class="border-b border-line bg-surface">
-                <div class="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs sm:px-6 lg:px-10">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="font-semibold text-slate-muted">Riwayat tersimpan:</span>
-                        @foreach ($savedHistory as $hist)
-                            <a
-                                href="{{ route('exam.review', $hist) }}"
-                                class="inline-flex min-h-8 items-center rounded-lg border px-2.5 font-semibold tabular-nums transition-colors {{ $hist->id === $attempt->id ? 'border-navy bg-navy text-white dark:border-yellow dark:bg-yellow dark:text-navy' : 'border-line bg-mist text-heading hover:bg-ice' }}"
-                            >
-                                #{{ $hist->number }} ({{ $hist->score_total }})
-                            </a>
-                        @endforeach
-                    </div>
-
-                    <div class="flex items-center gap-3 sm:hidden">
-                        <a href="{{ route('exam.result', $attempt) }}" class="font-semibold text-heading underline underline-offset-2">
-                            Hasil Skor
+            {{-- Bar Riwayat Pengerjaan Tersimpan --}}
+            @if ($savedHistory->count() > 1)
+                <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3.5 text-xs">
+                    <span class="font-semibold text-slate-muted">Riwayat tersimpan:</span>
+                    @foreach ($savedHistory as $hist)
+                        <a
+                            href="{{ route('exam.review', $hist) }}"
+                            class="inline-flex min-h-8 items-center rounded-lg border px-2.5 font-semibold tabular-nums transition-colors {{ $hist->id === $attempt->id ? 'border-navy bg-navy text-white dark:border-yellow dark:bg-yellow dark:text-navy' : 'border-line bg-mist text-heading hover:bg-ice' }}"
+                        >
+                            #{{ $hist->number }} ({{ $hist->score_total }})
                         </a>
-                        @if ($attempt->package)
-                            <a href="{{ route('packages.show', $attempt->package) }}" class="font-semibold text-heading underline underline-offset-2">
-                                Detail Paket
-                            </a>
-                        @endif
-                    </div>
+                    @endforeach
                 </div>
-            </div>
-        @endif
+            @endif
+        </section>
 
         {{-- Area Utama Pembahasan: Kiri 1 Soal + Pembahasan + KEY MASTER, Kanan Dropdown Materi & Grid Nomor --}}
-        <main id="konten-utama" class="mx-auto w-full max-w-7xl flex-1 px-4 py-5 sm:px-6 lg:px-10 lg:py-7">
+        <div>
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
                 {{-- Kolom Kiri: Hanya 1 Soal Aktif Beserta Card Pembahasan & KEY MASTER --}}
                 <section
@@ -503,7 +455,7 @@
                     </div>
                 </aside>
             </div>
-        </main>
+        </div>
 
         {{-- Laci Daftar Soal untuk HP (<dialog> native) --}}
         <dialog
@@ -629,4 +581,4 @@
             </div>
         </dialog>
     </div>
-@endsection
+</x-user.layout>

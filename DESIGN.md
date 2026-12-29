@@ -65,7 +65,7 @@ Keempat status nomor soal dibedakan tidak hanya lewat warna, tetapi juga pola te
 | Status Nomor | Token | Tema Terang | Tema Gelap | Penanda Non-Warna |
 |---|---|---|---|---|
 | Belum dijawab | `--cat-num-empty-*` | Latar `#FFFFFF`, border `#C2D1E3`, teks `#334155` | Latar `#0D2137`, border `#274667`, teks `#CBD5E1` | Border solid tipis polos |
-| Dijawab | `--cat-num-answered-*` | Latar `#ECFDF5`, border `#15803D`, teks `#14532D` | Latar `#063B27`, border `#22C55E`, teks `#BBF7D0` | Border solid tegas + tanda centang di sudut kanan atas |
+| Dijawab | `--cat-num-answered-*` | Latar `#15803D`, border `#166534`, teks `#FFFFFF` | Latar `#15803D`, border `#22C55E`, teks `#FFFFFF` | Blok hijau solid + huruf pilihan (A–E) di sudut kanan atas |
 | Ragu-ragu | `--cat-num-doubt-*` | Latar `#FEF3C7`, border `#B45309`, teks `#78350F` | Latar `#3D2907`, border `#F4A93C`, teks `#FDE68A` | Border putus-putus (`dashed` 2px) + tanda `?` di sudut kanan atas |
 | Sedang dibuka | `--cat-num-current-*` | Latar `#003461`, border `#003461`, teks `#FFFFFF`, ring `#F4A93C` | Latar `#FBBC30`, border `#FBBC30`, teks `#003461`, ring `#FFFFFF` | Ring luar tegas + bilah indikator bawah + `aria-current="step"` |
 

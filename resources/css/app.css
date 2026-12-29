@@ -52,9 +52,9 @@
     --cat-num-empty-bg: #FFFFFF;
     --cat-num-empty-border: #C2D1E3;
     --cat-num-empty-fg: #334155;
-    --cat-num-answered-bg: #ECFDF5;
-    --cat-num-answered-border: #15803D;
-    --cat-num-answered-fg: #14532D;
+    --cat-num-answered-bg: #15803D;
+    --cat-num-answered-border: #166534;
+    --cat-num-answered-fg: #FFFFFF;
     --cat-num-doubt-bg: #FEF3C7;
     --cat-num-doubt-border: #B45309;
     --cat-num-doubt-fg: #78350F;
@@ -86,9 +86,9 @@ html.dark {
     --cat-num-empty-bg: #0D2137;
     --cat-num-empty-border: #274667;
     --cat-num-empty-fg: #CBD5E1;
-    --cat-num-answered-bg: #063B27;
+    --cat-num-answered-bg: #15803D;
     --cat-num-answered-border: #22C55E;
-    --cat-num-answered-fg: #BBF7D0;
+    --cat-num-answered-fg: #FFFFFF;
     --cat-num-doubt-bg: #3D2907;
     --cat-num-doubt-border: #F4A93C;
     --cat-num-doubt-fg: #FDE68A;
@@ -339,15 +339,15 @@ dialog.progressio-drawer::backdrop {
     background-color: color-mix(in srgb, var(--surface-mist) 55%, transparent);
 }
 
-/* Portal Peserta: Header Biru Terang (Light) & Midnight Navy (Dark) */
+/* Portal Peserta: Header Navy Brand (Light) & Midnight Navy (Dark) */
 .user-portal-header {
-    background: linear-gradient(95deg, #0D5EA6 0%, #1673C2 52%, #0B569A 100%);
-    border-bottom: 2px solid rgb(244 169 60 / 0.55);
-    box-shadow: 0 4px 18px -6px rgb(0 52 97 / 0.28);
+    background-color: #003461;
+    border-bottom: 1px solid rgb(255 255 255 / 0.14);
+    box-shadow: 0 2px 12px -4px rgb(0 35 66 / 0.25);
 }
 
 html.dark .user-portal-header {
-    background: linear-gradient(95deg, #091E35 0%, #0E2947 52%, #081A2E 100%);
+    background-color: #071525;
     border-bottom: 1px solid #1E3A57;
     box-shadow: 0 4px 20px -6px rgb(0 0 0 / 0.5);
 }
