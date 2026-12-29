@@ -78,6 +78,8 @@ Route::middleware(['auth', 'single.device'])->group(function () {
         Route::post('/paket/{package:slug}/mulai', [ExamController::class, 'start'])->name('exam.start');
 
         Route::get('/ujian/{attempt}', [ExamController::class, 'show'])->name('exam.show');
+        Route::post('/ujian/{attempt}/jawaban', [ExamController::class, 'saveAnswer'])->name('exam.answer');
+        Route::post('/ujian/{attempt}/aktivitas', [ExamController::class, 'recordActivity'])->name('exam.activity');
         Route::get('/ujian/{attempt}/hasil', [ExamController::class, 'result'])->name('exam.result');
         Route::get('/ujian/{attempt}/pembahasan', [ExamController::class, 'review'])->name('exam.review');
         Route::get('/ujian/{attempt}/media/{position}/{slot}', [ExamMediaController::class, 'show'])
