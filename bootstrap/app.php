@@ -16,6 +16,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->validateCsrfTokens(except: [
+            'webhooks/paycraft/*',
+        ]);
+
         $middleware->alias([
             'single.device' => EnsureSingleDevice::class,
             'profile.complete' => EnsureProfileComplete::class,

@@ -47,6 +47,32 @@ class User extends Authenticatable
         return $this->hasMany(EmailOtp::class);
     }
 
+    /**
+     * @return HasMany<Order, $this>
+     */
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    /**
+     * @return HasMany<Entitlement, $this>
+     */
+    public function entitlements(): HasMany
+    {
+        return $this->hasMany(Entitlement::class);
+    }
+
+    public function hasActiveEntitlement(TryoutPackage|int $package): bool
+    {
+        $packageId = $package instanceof TryoutPackage ? $package->id : $package;
+
+        return $this->entitlements()
+            ->where('package_id', $packageId)
+            ->active()
+            ->exists();
+    }
+
     public function hasCompletedProfile(): bool
     {
         return is_string($this->phone)

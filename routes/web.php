@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\OperatorManagementController;
+use App\Http\Controllers\Admin\PackageManagementController;
+use App\Http\Controllers\Admin\TransactionManagementController;
 use App\Http\Controllers\Auth\CompleteProfileController;
 use App\Http\Controllers\Auth\EmailOtpVerificationController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
@@ -11,6 +13,9 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Operator\OperatorAuthController;
 use App\Http\Controllers\Operator\OperatorDashboardController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PackageCatalogController;
+use App\Http\Controllers\PaycraftWebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -61,12 +66,24 @@ Route::middleware(['auth', 'single.device'])->group(function () {
 
     Route::middleware('profile.complete')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/paket', [PackageCatalogController::class, 'index'])->name('packages.index');
+        Route::get('/paket/{package:slug}', [PackageCatalogController::class, 'show'])->name('packages.show');
+        Route::post('/paket/{package:slug}/checkout', [PackageCatalogController::class, 'checkout'])->name('packages.checkout');
+        Route::get('/transaksi', [OrderController::class, 'index'])->name('orders.index');
+        Route::get('/transaksi/{order}', [OrderController::class, 'show'])->name('orders.show');
+        Route::get('/transaksi/{order}/status', [OrderController::class, 'status'])->name('orders.status');
+        Route::post('/transaksi/{order}/batal', [OrderController::class, 'cancel'])->name('orders.cancel');
     });
 });
 
 Route::post('/logout', [LoginController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
+
+Route::prefix('webhooks/paycraft')->name('webhooks.paycraft.')->group(function () {
+    Route::post('/va', [PaycraftWebhookController::class, 'handleVa'])->name('va');
+    Route::post('/qris', [PaycraftWebhookController::class, 'handleQris'])->name('qris');
+});
 
 $adminPath = (string) config('progressio.admin.path', 'admin');
 Route::prefix($adminPath)->name('admin.')->group(function () {
@@ -80,6 +97,18 @@ Route::prefix($adminPath)->name('admin.')->group(function () {
         Route::post('/operators', [OperatorManagementController::class, 'store'])->name('operators.store');
         Route::patch('/operators/{operator}/toggle-active', [OperatorManagementController::class, 'toggleActive'])->name('operators.toggle');
         Route::patch('/operators/{operator}/reset-password', [OperatorManagementController::class, 'resetPassword'])->name('operators.reset-password');
+
+        Route::get('/packages', [PackageManagementController::class, 'index'])->name('packages.index');
+        Route::post('/packages', [PackageManagementController::class, 'store'])->name('packages.store');
+        Route::get('/packages/{package}/edit', [PackageManagementController::class, 'edit'])->name('packages.edit');
+        Route::put('/packages/{package}', [PackageManagementController::class, 'update'])->name('packages.update');
+        Route::delete('/packages/{package}', [PackageManagementController::class, 'destroy'])->name('packages.destroy');
+
+        Route::get('/transactions', [TransactionManagementController::class, 'index'])->name('transactions.index');
+        Route::get('/transactions/{order}', [TransactionManagementController::class, 'show'])->name('transactions.show');
+        Route::post('/transactions/{order}/approve-review', [TransactionManagementController::class, 'approveReview'])->name('transactions.approve-review');
+        Route::post('/entitlements/grant', [TransactionManagementController::class, 'grantEntitlement'])->name('entitlements.grant');
+        Route::patch('/entitlements/{entitlement}/revoke', [TransactionManagementController::class, 'revokeEntitlement'])->name('entitlements.revoke');
     });
 });
 

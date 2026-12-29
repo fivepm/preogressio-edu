@@ -13,6 +13,8 @@
     </x-slot:headerActions>
 
     <div class="space-y-6">
+        <x-admin.nav active="operators" />
+
         @if (session('status'))
             <x-auth.alert type="success">
                 {{ session('status') }}

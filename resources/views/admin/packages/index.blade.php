@@ -1,0 +1,179 @@
+<x-auth.layout
+    title="Kelola Paket Try Out"
+    description="Panel admin untuk membuat, mengubah, dan menerbitkan paket try out SKD."
+    max-width="max-w-5xl"
+>
+    <x-slot:headerActions>
+        <form method="POST" action="{{ route('admin.logout') }}" data-loading-form>
+            @csrf
+            <x-auth.button variant="secondary" :full-width="false" loading-text="Keluar...">
+                Keluar Admin
+            </x-auth.button>
+        </form>
+    </x-slot:headerActions>
+
+    <div class="space-y-6">
+        <x-admin.nav active="packages" />
+
+        @if (session('status'))
+            <x-auth.alert type="success">
+                {{ session('status') }}
+            </x-auth.alert>
+        @endif
+
+        @if (session('error'))
+            <x-auth.alert type="error">
+                {{ session('error') }}
+            </x-auth.alert>
+        @endif
+
+        <x-auth.card
+            title="Tambah Paket Try Out"
+            subtitle="Atur nama, jenis, harga rupiah (0 untuk gratis), masa aktif, dan status terbit paket."
+        >
+            <form method="POST" action="{{ route('admin.packages.store') }}" data-loading-form class="space-y-4">
+                @csrf
+
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <x-auth.input
+                        name="name"
+                        label="Nama paket"
+                        placeholder="Contoh: Try Out SKD CPNS Batch 1"
+                        required
+                    />
+
+                    <x-auth.input
+                        name="slug"
+                        label="Slug URL (opsional)"
+                        placeholder="Kosongkan untuk dibuat otomatis"
+                        hint="Huruf kecil, angka, dan tanda hubung."
+                    />
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <x-auth.select name="type" label="Jenis ujian" required>
+                        <option value="cpns" @selected(old('type', 'cpns') === 'cpns')>CPNS</option>
+                        <option value="kedinasan" @selected(old('type') === 'kedinasan')>Sekolah Kedinasan</option>
+                    </x-auth.select>
+
+                    <x-auth.input
+                        name="price"
+                        label="Harga (Rupiah)"
+                        type="number"
+                        min="0"
+                        step="1"
+                        value="0"
+                        hint="Isi 0 untuk paket gratis."
+                        required
+                    />
+
+                    <x-auth.input
+                        name="access_days"
+                        label="Masa aktif (hari)"
+                        type="number"
+                        min="1"
+                        step="1"
+                        placeholder="Selamanya"
+                        hint="Kosongkan agar akses berlaku selamanya."
+                    />
+
+                    <x-auth.select name="status" label="Status" required>
+                        <option value="draft" @selected(old('status', 'draft') === 'draft')>Draft</option>
+                        <option value="published" @selected(old('status') === 'published')>Terbit</option>
+                    </x-auth.select>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label for="description" class="block text-sm font-semibold text-navy-ink">
+                        Deskripsi singkat
+                    </label>
+                    <textarea
+                        id="description"
+                        name="description"
+                        rows="3"
+                        placeholder="Jelaskan isi paket, jumlah try out, atau sasaran peserta."
+                        class="w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-sm text-navy-ink placeholder:text-slate-muted focus:border-navy focus:outline-none dark:focus:border-yellow"
+                    >{{ old('description') }}</textarea>
+                    @error('description')
+                        <p class="text-xs font-medium text-status-error-fg">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="pt-1 sm:w-fit">
+                    <x-auth.button :full-width="false" loading-text="Menyimpan paket...">
+                        Simpan Paket
+                    </x-auth.button>
+                </div>
+            </form>
+        </x-auth.card>
+
+        <x-auth.card
+            title="Daftar Paket Try Out"
+            subtitle="Kelola harga, masa aktif, dan status terbit paket yang tampil di katalog peserta."
+        >
+            @if ($packages->isEmpty())
+                <p class="rounded-xl border border-line bg-mist px-4 py-6 text-center text-sm text-slate-body">
+                    Belum ada paket try out yang dibuat.
+                </p>
+            @else
+                <div class="space-y-4">
+                    @foreach ($packages as $package)
+                        <div class="rounded-xl border border-line bg-surface p-4 sm:p-5">
+                            <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                                <div class="space-y-1.5">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <h2 class="font-display text-base font-bold text-heading">
+                                            {{ $package->name }}
+                                        </h2>
+                                        <span class="inline-flex items-center rounded-md border border-line bg-mist px-2.5 py-0.5 text-xs font-semibold text-navy-ink">
+                                            {{ $package->typeLabel() }}
+                                        </span>
+                                        @if ($package->isPublished())
+                                            <span class="inline-flex items-center rounded-md border border-status-success-border bg-status-success-bg px-2.5 py-0.5 text-xs font-semibold text-status-success-fg">
+                                                Terbit
+                                            </span>
+                                        @else
+                                            <span class="inline-flex items-center rounded-md border border-line bg-mist px-2.5 py-0.5 text-xs font-semibold text-slate-muted">
+                                                Draft
+                                            </span>
+                                        @endif
+                                    </div>
+
+                                    @if ($package->description)
+                                        <p class="text-sm text-slate-body">{{ $package->description }}</p>
+                                    @endif
+
+                                    <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-muted">
+                                        <span>Harga: <strong class="font-semibold text-navy-ink tabular-nums">{{ $package->formattedPrice() }}</strong></span>
+                                        <span>Masa aktif: <strong class="font-semibold text-navy-ink">{{ $package->accessLabel() }}</strong></span>
+                                        <span>Slug: <code class="text-navy-ink">{{ $package->slug }}</code></span>
+                                        <span class="tabular-nums">Order: {{ $package->orders_count }} | Akses: {{ $package->entitlements_count }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <a
+                                        href="{{ route('admin.packages.edit', $package) }}"
+                                        class="inline-flex min-h-10 items-center justify-center rounded-lg border border-line px-4 py-2 text-sm font-semibold text-heading transition-colors hover:bg-mist"
+                                    >
+                                        Ubah
+                                    </a>
+
+                                    @if ($package->orders_count === 0 && $package->entitlements_count === 0)
+                                        <form method="POST" action="{{ route('admin.packages.destroy', $package) }}" data-loading-form>
+                                            @csrf
+                                            @method('DELETE')
+                                            <x-auth.button variant="danger" :full-width="false" loading-text="Menghapus...">
+                                                Hapus
+                                            </x-auth.button>
+                                        </form>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+        </x-auth.card>
+    </div>
+</x-auth.layout>
