@@ -69,11 +69,11 @@ Selesai jika: test dengan `Http::fake()` untuk hasil sukses dan gagal lulus.
 Selesai jika: test lulus untuk OTP benar, salah, kedaluwarsa, lewat batas, dan kirim ulang terlalu cepat.
 
 ## Tugas 5 — Login, logout, lupa password
-- [ ] `/login`: email, password, Turnstile. Batasi 5 percobaan gagal per menit per email + IP.
-- [ ] Password benar tetapi email belum terverifikasi: kirim OTP, arahkan ke verifikasi.
-- [ ] Regenerate session setelah login; invalidate saat logout.
-- [ ] Lupa password: email → OTP `reset` → password baru. Pesan respons sama walau email tidak terdaftar.
-- [ ] Jangan pakai "ingat saya" di versi 1.
+- [x] `/login`: email, password, Turnstile. Batasi 5 percobaan gagal per menit per email + IP.
+- [x] Password benar tetapi email belum terverifikasi: kirim OTP, arahkan ke verifikasi.
+- [x] Regenerate session setelah login; invalidate saat logout.
+- [x] Lupa password: email → OTP `reset` → password baru. Pesan respons sama walau email tidak terdaftar.
+- [x] Jangan pakai "ingat saya" di versi 1.
 
 ## Tugas 6 — Satu akun satu device
 - [ ] Saat login: buat `Str::random(60)`, simpan di `users.active_session_token` dan di session.
