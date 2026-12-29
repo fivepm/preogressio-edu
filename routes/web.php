@@ -12,6 +12,8 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Operator\OperatorAuthController;
 use App\Http\Controllers\Operator\OperatorDashboardController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PackageCatalogController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -62,6 +64,12 @@ Route::middleware(['auth', 'single.device'])->group(function () {
 
     Route::middleware('profile.complete')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/paket', [PackageCatalogController::class, 'index'])->name('packages.index');
+        Route::get('/paket/{package:slug}', [PackageCatalogController::class, 'show'])->name('packages.show');
+        Route::post('/paket/{package:slug}/checkout', [PackageCatalogController::class, 'checkout'])->name('packages.checkout');
+        Route::get('/transaksi', [OrderController::class, 'index'])->name('orders.index');
+        Route::get('/transaksi/{order}', [OrderController::class, 'show'])->name('orders.show');
+        Route::get('/transaksi/{order}/status', [OrderController::class, 'status'])->name('orders.status');
     });
 });
 

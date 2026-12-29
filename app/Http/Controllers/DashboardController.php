@@ -9,8 +9,16 @@ class DashboardController extends Controller
 {
     public function index(Request $request): View
     {
+        $user = $request->user();
+        $activeEntitlements = $user->entitlements()
+            ->with('package')
+            ->active()
+            ->latest('starts_at')
+            ->get();
+
         return view('dashboard', [
-            'user' => $request->user(),
+            'user' => $user,
+            'activeEntitlements' => $activeEntitlements,
         ]);
     }
 }

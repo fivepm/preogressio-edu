@@ -4,6 +4,18 @@
     max-width="max-w-2xl"
 >
     <x-slot:headerActions>
+        <a
+            href="{{ route('packages.index') }}"
+            class="inline-flex min-h-11 items-center rounded-lg border border-line px-3.5 text-sm font-semibold text-heading transition-colors hover:bg-mist"
+        >
+            Katalog Paket
+        </a>
+        <a
+            href="{{ route('orders.index') }}"
+            class="inline-flex min-h-11 items-center rounded-lg border border-line px-3.5 text-sm font-semibold text-heading transition-colors hover:bg-mist"
+        >
+            Transaksi
+        </a>
         <form method="POST" action="{{ route('logout') }}" data-loading-form>
             @csrf
             <x-auth.button variant="secondary" :full-width="false" loading-text="Keluar...">
@@ -33,9 +45,44 @@
             </div>
         </div>
 
-        <p class="mt-5 text-sm leading-relaxed text-slate-body">
-            Akun kamu sudah aktif dan terverifikasi. Modul kelas, latihan soal, dan tryout CAT akan tersedia di halaman ini pada fase berikutnya.
-        </p>
+        <div class="mt-5 flex flex-wrap gap-3">
+            <a
+                href="{{ route('packages.index') }}"
+                class="inline-flex min-h-11 items-center justify-center rounded-lg bg-navy px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-dark dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep"
+            >
+                Lihat Katalog Paket
+            </a>
+            <a
+                href="{{ route('orders.index') }}"
+                class="inline-flex min-h-11 items-center justify-center rounded-lg border border-line px-5 py-2.5 text-sm font-semibold text-heading transition-colors hover:bg-mist"
+            >
+                Riwayat Transaksi
+            </a>
+        </div>
+
+        @if (isset($activeEntitlements) && $activeEntitlements->isNotEmpty())
+            <div class="mt-6 space-y-3 border-t border-line pt-5">
+                <h2 class="font-display text-base font-bold text-heading">
+                    Paket Aktif Kamu
+                </h2>
+                <div class="space-y-2.5">
+                    @foreach ($activeEntitlements as $entitlement)
+                        <div class="flex flex-col gap-1 rounded-xl border border-line bg-mist px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+                            <span class="font-semibold text-navy-ink">
+                                {{ $entitlement->package->name }}
+                            </span>
+                            <span class="text-xs text-slate-muted">
+                                @if ($entitlement->ends_at)
+                                    Aktif hingga {{ $entitlement->ends_at->translatedFormat('d M Y') }}
+                                @else
+                                    Akses selamanya
+                                @endif
+                            </span>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
 
         <form method="POST" action="{{ route('logout') }}" data-loading-form class="mt-6 sm:w-fit">
             @csrf
