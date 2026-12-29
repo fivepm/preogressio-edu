@@ -188,6 +188,7 @@ class PaycraftClient
             'amount' => $this->firstNullableInt($data, ['amount']),
             'admin_fee' => $this->firstNullableInt($data, ['admin_fee', 'fee']),
             'grand_total' => $this->firstNullableInt($data, ['grand_total', 'total_amount']),
+            'total_received' => $this->firstNullableInt($data, ['total_received']),
             'va_number' => $this->firstNonEmptyString($data, ['va_number', 'virtual_account']),
             'expired_at' => $this->firstNonEmptyString($data, ['expired_at', 'expires_at']),
             'qris_data' => $this->firstNonEmptyString($data, ['qris_data', 'qr_string', 'qr_data']),

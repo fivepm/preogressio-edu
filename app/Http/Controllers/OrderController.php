@@ -30,11 +30,20 @@ class OrderController extends Controller
         ]);
     }
 
-    public function show(Request $request, Order $order): View
-    {
+    public function show(
+        Request $request,
+        Order $order,
+        PaycraftClient $paycraft,
+        PaycraftWebhookProcessor $processor,
+    ): View {
         abort_if($order->user_id !== $request->user()->id, 403);
 
         $order->load(['package', 'payment', 'entitlement']);
+
+        if ($order->isPending() && $order->expires_at !== null && $order->expires_at->isPast()) {
+            $this->expireIfOverdue($order, $paycraft, $processor);
+            $order->refresh()->load(['package', 'payment', 'entitlement']);
+        }
 
         return view('orders.show', [
             'order' => $order,
@@ -51,29 +60,65 @@ class OrderController extends Controller
 
         $order->load(['payment', 'entitlement']);
 
-        if ($order->isPending() && $order->payment !== null && is_string($order->payment->ref) && $order->payment->ref !== '') {
-            $isManualSync = $request->boolean('sync');
-            $cacheKey = $isManualSync
-                ? "order.sync.manual.{$order->id}"
-                : "order.sync.auto.{$order->id}";
-            $cooldownSeconds = $isManualSync ? 3 : 10;
-
-            if (Cache::add($cacheKey, true, $cooldownSeconds)) {
-                $this->syncStatusWithPaycraft($order, $paycraft, $processor);
+        if ($order->isPending()) {
+            if ($order->expires_at !== null && $order->expires_at->isPast()) {
+                $this->expireIfOverdue($order, $paycraft, $processor);
                 $order->refresh()->load('entitlement');
+            } elseif ($order->payment !== null && is_string($order->payment->ref) && $order->payment->ref !== '') {
+                $isManualSync = $request->boolean('sync');
+                $cacheKey = $isManualSync
+                    ? "order.sync.manual.{$order->id}"
+                    : "order.sync.auto.{$order->id}";
+                $cooldownSeconds = $isManualSync ? 3 : 10;
+
+                if (Cache::add($cacheKey, true, $cooldownSeconds)) {
+                    $this->syncStatusWithPaycraft($order, $paycraft, $processor);
+                    $order->refresh()->load('entitlement');
+                }
             }
         }
+
+        $displayTz = (string) config('progressio.display_timezone', 'Asia/Jakarta');
 
         return response()->json([
             'status' => $order->status,
             'status_label' => $order->statusLabel(),
             'is_pending' => $order->isPending(),
             'is_paid' => $order->isPaid(),
-            'paid_at' => $order->paid_at?->toIso8601String(),
-            'expires_at' => $order->expires_at?->toIso8601String(),
+            'paid_at' => $order->paid_at?->copy()->timezone($displayTz)->toIso8601String(),
+            'expires_at' => $order->expires_at?->copy()->timezone($displayTz)->toIso8601String(),
             'has_entitlement' => $order->entitlement !== null && $order->entitlement->isActive(),
-            'checked_at' => now()->format('H:i:s'),
+            'checked_at' => now()->timezone($displayTz)->format('H:i:s').' WIB',
         ]);
+    }
+
+    private function expireIfOverdue(
+        Order $order,
+        PaycraftClient $paycraft,
+        PaycraftWebhookProcessor $processor,
+    ): void {
+        if ($order->payment !== null && is_string($order->payment->ref) && $order->payment->ref !== '') {
+            $this->syncStatusWithPaycraft($order, $paycraft, $processor);
+            $order->refresh();
+        }
+
+        if (! $order->isPending()) {
+            return;
+        }
+
+        DB::transaction(function () use ($order): void {
+            /** @var Order $lockedOrder */
+            $lockedOrder = Order::query()->whereKey($order->id)->lockForUpdate()->firstOrFail();
+            if (! $lockedOrder->isPending()) {
+                return;
+            }
+
+            if ($lockedOrder->expires_at !== null && $lockedOrder->expires_at->isPast()) {
+                $lockedOrder->update([
+                    'status' => Order::STATUS_EXPIRED,
+                ]);
+            }
+        });
     }
 
     private function syncStatusWithPaycraft(
@@ -116,7 +161,7 @@ class OrderController extends Controller
             }
 
             $lockedOrder->update([
-                'status' => Order::STATUS_CANCELLED,
+                'status' => Order::STATUS_EXPIRED,
             ]);
 
             AuditLog::record(
@@ -141,6 +186,6 @@ class OrderController extends Controller
 
         return redirect()
             ->route('orders.show', $order)
-            ->with('status', 'Pembelian berhasil dibatalkan. Kamu dapat memilih metode pembayaran lain dari halaman paket.');
+            ->with('status', 'Pembelian dibatalkan dan status pesanan menjadi kedaluwarsa. Kamu dapat membuat pesanan baru dari halaman paket.');
     }
 }

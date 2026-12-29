@@ -141,6 +141,15 @@ class PaycraftWebhookProcessor
 
         $providerStatus = strtolower((string) ($verified['status'] ?? ''));
         $paidStatuses = config('paycraft.paid_statuses', ['paid', 'completed']);
+        $totalReceived = $verified['total_received'] ?? null;
+
+        if (in_array($providerStatus, $paidStatuses, true) && $totalReceived !== null && $totalReceived <= 0) {
+            return $this->markNeedsReview(
+                $order,
+                $log,
+                'Status Paycraft menunjukkan lunas tetapi total_received bernilai 0; akses tidak dibuka otomatis.',
+            );
+        }
 
         $resultStatus = DB::transaction(function () use ($order, $verified, $providerStatus, $paidStatuses): string {
             /** @var Order $lockedOrder */
@@ -172,7 +181,7 @@ class PaycraftWebhookProcessor
                 return 'already_paid';
             }
 
-            if ($providerStatus === 'expired' && $lockedOrder->isPending()) {
+            if (in_array($providerStatus, ['expired', 'cancelled', 'canceled'], true) && $lockedOrder->isPending()) {
                 $lockedOrder->update(['status' => Order::STATUS_EXPIRED]);
 
                 return 'expired';

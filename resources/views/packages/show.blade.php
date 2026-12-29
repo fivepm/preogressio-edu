@@ -85,8 +85,8 @@
                                 <path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/>
                             </svg>
                             @if ($activeEntitlement !== null)
-                                {{ $activeEntitlement->starts_at->translatedFormat('d M Y H:i') }} -
-                                {{ $activeEntitlement->ends_at ? $activeEntitlement->ends_at->translatedFormat('d M Y H:i') : 'Akses selamanya' }}
+                                {{ $activeEntitlement->starts_at->copy()->timezone(config('progressio.display_timezone', 'Asia/Jakarta'))->translatedFormat('d M Y, H:i') }} WIB -
+                                {{ $activeEntitlement->ends_at ? $activeEntitlement->ends_at->copy()->timezone(config('progressio.display_timezone', 'Asia/Jakarta'))->translatedFormat('d M Y, H:i').' WIB' : 'Akses selamanya' }}
                             @else
                                 {{ $package->accessLabel() }}
                             @endif

@@ -19,6 +19,7 @@
     </x-slot:headerActions>
 
     @php
+        $displayTz = config('progressio.display_timezone', 'Asia/Jakarta');
         $payment = $order->payment;
         $statusBadgeClass = match ($order->status) {
             \App\Models\Order::STATUS_PAID => 'border-status-success-border bg-status-success-bg text-status-success-fg',
@@ -79,14 +80,14 @@
                     <div class="text-left sm:text-right">
                         <p class="text-xs text-slate-muted">Batas Pembayaran</p>
                         <p class="text-sm font-semibold text-navy-ink tabular-nums">
-                            {{ $order->expires_at->translatedFormat('d M Y, H:i') }} WIB
+                            {{ $order->expires_at->copy()->timezone($displayTz)->translatedFormat('d M Y, H:i') }} WIB
                         </p>
                     </div>
                 @elseif ($order->paid_at && $order->isPaid())
                     <div class="text-left sm:text-right">
                         <p class="text-xs text-slate-muted">Dibayar Pada</p>
                         <p class="text-sm font-semibold text-navy-ink tabular-nums">
-                            {{ $order->paid_at->translatedFormat('d M Y, H:i') }} WIB
+                            {{ $order->paid_at->copy()->timezone($displayTz)->translatedFormat('d M Y, H:i') }} WIB
                         </p>
                     </div>
                 @endif
@@ -101,9 +102,19 @@
                     Pembayaran kamu sedang ditinjau oleh admin. Akses akan dibuka setelah verifikasi selesai.
                 </x-auth.alert>
             @elseif ($order->isExpired())
-                <x-auth.alert type="error" class="mb-5">
-                    Batas waktu pembayaran telah berakhir. Kamu dapat membuat pesanan baru dari halaman katalog paket.
-                </x-auth.alert>
+                <div class="mb-5 space-y-3 rounded-xl border border-status-error-border bg-status-error-bg p-4 text-sm text-status-error-fg">
+                    <p class="font-medium">
+                        Pesanan ini sudah kedaluwarsa (batas waktu berakhir atau dibatalkan). Kamu dapat membuat pesanan baru dari halaman paket.
+                    </p>
+                    <div>
+                        <a
+                            href="{{ route('packages.show', $order->package) }}"
+                            class="inline-flex min-h-10 items-center justify-center rounded-lg bg-navy px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-navy-dark dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep"
+                        >
+                            Kembali ke Halaman Paket
+                        </a>
+                    </div>
+                </div>
             @elseif ($order->isCancelled())
                 <div class="mb-5 space-y-3 rounded-xl border border-status-error-border bg-status-error-bg p-4 text-sm text-status-error-fg">
                     <p class="font-medium">
@@ -190,7 +201,7 @@
                                     data-qris-package="{{ $order->package->name }}"
                                     data-qris-total="Rp {{ number_format($order->grand_total, 0, ',', '.') }}"
                                     data-qris-ref="{{ $order->ref_client }}"
-                                    data-qris-expires="{{ $order->expires_at ? $order->expires_at->translatedFormat('d M Y, H:i').' WIB' : '-' }}"
+                                    data-qris-expires="{{ $order->expires_at ? $order->expires_at->copy()->timezone($displayTz)->translatedFormat('d M Y, H:i').' WIB' : '-' }}"
                                     data-qris-filename="qris-{{ strtolower($order->ref_client) }}.png"
                                     class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-navy px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-dark dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep"
                                 >

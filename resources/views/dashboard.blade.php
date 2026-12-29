@@ -76,7 +76,7 @@
                             </span>
                             <span class="text-xs text-slate-muted">
                                 @if ($entitlement->ends_at)
-                                    Aktif hingga {{ $entitlement->ends_at->translatedFormat('d M Y') }}
+                                    Aktif hingga {{ $entitlement->ends_at->copy()->timezone(config('progressio.display_timezone', 'Asia/Jakarta'))->translatedFormat('d M Y, H:i') }} WIB
                                 @else
                                     Akses selamanya
                                 @endif

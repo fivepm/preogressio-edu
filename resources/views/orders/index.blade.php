@@ -67,7 +67,7 @@
                                         <span>Metode: <strong class="text-navy-ink">{{ $order->payment->methodLabel() }}</strong></span>
                                     @endif
                                     <span>Total: <strong class="text-navy-ink tabular-nums">Rp {{ number_format($order->grand_total, 0, ',', '.') }}</strong></span>
-                                    <span>{{ $order->created_at->translatedFormat('d M Y H:i') }}</span>
+                                    <span>{{ $order->created_at->copy()->timezone(config('progressio.display_timezone', 'Asia/Jakarta'))->translatedFormat('d M Y, H:i') }} WIB</span>
                                 </div>
                             </div>
 

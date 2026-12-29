@@ -73,8 +73,8 @@
                             Hak Akses Terkait: {{ $order->entitlement->isActive() ? 'Aktif' : ($order->entitlement->revoked_at ? 'Dicabut' : 'Berakhir') }}
                         </p>
                         <p class="text-xs text-slate-muted">
-                            Mulai {{ $order->entitlement->starts_at->translatedFormat('d M Y H:i') }}
-                            | Berakhir {{ $order->entitlement->ends_at ? $order->entitlement->ends_at->translatedFormat('d M Y H:i') : 'Selamanya' }}
+                            Mulai {{ $order->entitlement->starts_at->copy()->timezone(config('progressio.display_timezone', 'Asia/Jakarta'))->translatedFormat('d M Y, H:i') }} WIB
+                            | Berakhir {{ $order->entitlement->ends_at ? $order->entitlement->ends_at->copy()->timezone(config('progressio.display_timezone', 'Asia/Jakarta'))->translatedFormat('d M Y, H:i').' WIB' : 'Selamanya' }}
                         </p>
                     </div>
 
@@ -103,7 +103,7 @@
                                     Channel: {{ strtoupper($wh->channel) }} | Status: {{ $wh->status }} | Signature: {{ $wh->signature_valid ? 'Valid' : 'Tidak Valid' }}
                                 </span>
                                 <span class="text-slate-muted">
-                                    {{ $wh->created_at->translatedFormat('d M Y H:i:s') }}
+                                    {{ $wh->created_at->copy()->timezone(config('progressio.display_timezone', 'Asia/Jakarta'))->translatedFormat('d M Y, H:i:s') }} WIB
                                 </span>
                             </div>
                             @if ($wh->note)
@@ -128,7 +128,7 @@
                                     {{ $log->action }} ({{ $log->actor_type }}: {{ $log->actor_identifier ?? '-' }})
                                 </span>
                                 <span class="text-slate-muted">
-                                    {{ $log->created_at->translatedFormat('d M Y H:i:s') }}
+                                    {{ $log->created_at->copy()->timezone(config('progressio.display_timezone', 'Asia/Jakarta'))->translatedFormat('d M Y, H:i:s') }} WIB
                                 </span>
                             </div>
                             @if (! empty($log->metadata))

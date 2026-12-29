@@ -103,7 +103,7 @@
                                     {{ $order->user->name }} ({{ $order->user->email }}) | {{ $order->package->name }}
                                 </p>
                                 <p class="text-xs text-slate-muted tabular-nums">
-                                    Total: Rp {{ number_format($order->grand_total, 0, ',', '.') }} | {{ $order->created_at->translatedFormat('d M Y H:i') }}
+                                    Total: Rp {{ number_format($order->grand_total, 0, ',', '.') }} | {{ $order->created_at->copy()->timezone(config('progressio.display_timezone', 'Asia/Jakarta'))->translatedFormat('d M Y, H:i') }} WIB
                                 </p>
                             </div>
 
@@ -196,8 +196,8 @@
                                     @endif
                                 </div>
                                 <p class="text-xs text-slate-muted">
-                                    Mulai: {{ $entitlement->starts_at->translatedFormat('d M Y H:i') }}
-                                    | Berakhir: {{ $entitlement->ends_at ? $entitlement->ends_at->translatedFormat('d M Y H:i') : 'Selamanya' }}
+                                    Mulai: {{ $entitlement->starts_at->copy()->timezone(config('progressio.display_timezone', 'Asia/Jakarta'))->translatedFormat('d M Y, H:i') }} WIB
+                                    | Berakhir: {{ $entitlement->ends_at ? $entitlement->ends_at->copy()->timezone(config('progressio.display_timezone', 'Asia/Jakarta'))->translatedFormat('d M Y, H:i').' WIB' : 'Selamanya' }}
                                 </p>
                             </div>
 
