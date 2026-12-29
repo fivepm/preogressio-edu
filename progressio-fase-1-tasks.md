@@ -108,9 +108,9 @@ Buat hash admin: `php artisan tinker --execute="echo Hash::make('password-kamu')
 Selesai jika: peserta, admin, dan operator tidak bisa membuka halaman peran lain.
 
 ## Tugas 8 — Landing page dan dashboard
-- [ ] Ganti popup "portal sedang disiapkan": tombol **Masuk** ke `/login`,
+- [x] Ganti popup "portal sedang disiapkan": tombol **Masuk** ke `/login`,
       tombol **Daftar** di header ke `/register`. Periksa versi desktop dan menu HP.
-- [ ] Dashboard peserta sederhana (nama dan tombol keluar).
+- [x] Dashboard peserta sederhana (nama dan tombol keluar).
 
 ## Sebelum deploy ke aaPanel
 - [ ] `APP_ENV=production`, `APP_DEBUG=false`, HTTPS aktif, document root ke `public/`.
