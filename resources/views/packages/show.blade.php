@@ -1,18 +1,20 @@
+@php
+    $hasAccessOrHistory = $activeEntitlement !== null || $activeAttempt !== null || $finishedAttempts->isNotEmpty();
+    $hasFinished = $finishedAttempts->isNotEmpty() && $firstFinishedAttempt !== null;
+    $hasSeparateLatest = $hasFinished && $latestFinishedAttempt !== null && $latestFinishedAttempt->id !== $firstFinishedAttempt->id;
+    $middleHistory = $hasFinished
+        ? $finishedAttempts->reject(fn ($item) => $item->id === $firstFinishedAttempt->id || $item->id === $latestFinishedAttempt?->id)
+        : collect();
+    $activeNavKey = $hasAccessOrHistory ? 'my-packages' : 'packages';
+    $backUrl = $hasAccessOrHistory ? route('packages.mine') : route('packages.index');
+@endphp
+
 <x-user.layout
     title="{{ $package->name }}"
     description="Detail paket try out SKD, petunjuk persiapan, dan perolehan nilai."
-    active="packages"
+    :active="$activeNavKey"
     max-width="max-w-6xl"
 >
-    @php
-        $hasAccessOrHistory = $activeEntitlement !== null || $activeAttempt !== null || $finishedAttempts->isNotEmpty();
-        $hasFinished = $finishedAttempts->isNotEmpty() && $firstFinishedAttempt !== null;
-        $hasSeparateLatest = $hasFinished && $latestFinishedAttempt !== null && $latestFinishedAttempt->id !== $firstFinishedAttempt->id;
-        $middleHistory = $hasFinished
-            ? $finishedAttempts->reject(fn ($item) => $item->id === $firstFinishedAttempt->id || $item->id === $latestFinishedAttempt?->id)
-            : collect();
-    @endphp
-
     <div class="space-y-6">
         @if (session('status'))
             <x-auth.alert type="success">
@@ -35,7 +37,7 @@
         {{-- Hero Header Paket --}}
         <section class="rounded-2xl border border-line bg-card p-5 shadow-xs sm:p-7">
             <a
-                href="{{ route('packages.index') }}"
+                href="{{ $backUrl }}"
                 class="inline-flex items-center gap-1.5 text-sm font-semibold text-heading transition-colors hover:opacity-80"
             >
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
