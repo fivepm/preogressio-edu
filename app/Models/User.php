@@ -13,6 +13,7 @@ use Illuminate\Notifications\Notifiable;
 #[Fillable([
     'name',
     'email',
+    'profile_photo',
     'google_id',
     'phone',
     'gender',
@@ -88,5 +89,30 @@ class User extends Authenticatable
             && is_string($this->gender)
             && $this->gender !== ''
             && $this->birth_date !== null;
+    }
+
+    public function profilePhotoUrl(): ?string
+    {
+        if (! filled($this->profile_photo)) {
+            return null;
+        }
+
+        return route('profile.photo.show', [
+            'v' => $this->updated_at?->timestamp ?? 1,
+        ]);
+    }
+
+    public function hasPassword(): bool
+    {
+        return is_string($this->password) && $this->password !== '';
+    }
+
+    public function genderLabel(): string
+    {
+        return match ($this->gender) {
+            'L' => 'Laki-laki',
+            'P' => 'Perempuan',
+            default => '-',
+        };
     }
 }

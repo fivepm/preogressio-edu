@@ -14,6 +14,7 @@
     ];
 
     $user = \Illuminate\Support\Facades\Auth::user();
+    $photoUrl = $user?->profilePhotoUrl();
 
     $navItems = [
         [
@@ -30,11 +31,6 @@
             'key' => 'my-packages',
             'label' => 'Paket Try Out Saya',
             'href' => route('packages.mine'),
-        ],
-        [
-            'key' => 'orders',
-            'label' => 'Transaksi',
-            'href' => route('orders.index'),
         ],
     ];
 @endphp
@@ -77,13 +73,7 @@
                     </nav>
                 </div>
 
-                <div class="flex items-center gap-2">
-                    @if ($user)
-                        <span class="hidden max-w-44 truncate rounded-lg bg-white/12 px-3 py-1.5 text-xs font-semibold text-white/95 lg:inline-flex">
-                            {{ $user->name }}
-                        </span>
-                    @endif
-
+                <div class="flex items-center gap-2.5">
                     <button
                         type="button"
                         data-theme-toggle
@@ -100,22 +90,90 @@
                         </svg>
                     </button>
 
-                    <form method="POST" action="{{ route('logout') }}" data-loading-form class="hidden md:block">
-                        @csrf
+                    {{-- Menu Profil Lingkaran (Foto / Ikon Orang) --}}
+                    <div class="relative" data-profile-menu-root>
                         <button
-                            type="submit"
-                            data-submit-button
-                            data-loading-text="Keluar..."
-                            class="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/20"
+                            type="button"
+                            data-profile-menu-toggle
+                            aria-haspopup="menu"
+                            aria-expanded="false"
+                            aria-controls="user-profile-dropdown"
+                            aria-label="Menu akun peserta"
+                            class="inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border-2 border-white/75 bg-white/15 text-white shadow-xs transition-transform hover:scale-105 hover:border-yellow"
                         >
-                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-                                <polyline points="16 17 21 12 16 7"/>
-                                <line x1="21" y1="12" x2="9" y2="12"/>
-                            </svg>
-                            <span data-button-label>Keluar</span>
+                            @if ($photoUrl)
+                                <img
+                                    src="{{ $photoUrl }}"
+                                    alt="{{ $user->name }}"
+                                    class="h-full w-full object-cover"
+                                >
+                            @else
+                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="12" cy="7" r="4"/>
+                                </svg>
+                            @endif
                         </button>
-                    </form>
+
+                        <div
+                            id="user-profile-dropdown"
+                            role="menu"
+                            class="hidden absolute right-0 mt-2.5 w-60 origin-top-right overflow-hidden rounded-xl border border-line bg-card text-navy-ink shadow-xl"
+                        >
+                            @if ($user)
+                                <div class="border-b border-line bg-mist px-4 py-3">
+                                    <p class="truncate text-sm font-bold text-heading">{{ $user->name }}</p>
+                                    <p class="truncate text-xs text-slate-muted">{{ $user->email }}</p>
+                                </div>
+                            @endif
+
+                            <div class="p-1.5">
+                                <a
+                                    href="{{ route('profile.show') }}"
+                                    role="menuitem"
+                                    class="flex min-h-10 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors {{ $active === 'profile' ? 'bg-ice text-heading' : 'text-navy-ink hover:bg-mist' }}"
+                                >
+                                    <svg class="h-4 w-4 shrink-0 text-slate-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                        <circle cx="12" cy="7" r="4"/>
+                                    </svg>
+                                    <span>Profil</span>
+                                </a>
+
+                                <a
+                                    href="{{ route('orders.index') }}"
+                                    role="menuitem"
+                                    class="flex min-h-10 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors {{ $active === 'orders' ? 'bg-ice text-heading' : 'text-navy-ink hover:bg-mist' }}"
+                                >
+                                    <svg class="h-4 w-4 shrink-0 text-slate-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h8M8 11h8M8 15h5"/>
+                                    </svg>
+                                    <span>Transaksi</span>
+                                </a>
+                            </div>
+
+                            <div class="border-t border-line p-1.5">
+                                <form method="POST" action="{{ route('logout') }}" data-loading-form>
+                                    @csrf
+                                    <button
+                                        type="submit"
+                                        role="menuitem"
+                                        data-submit-button
+                                        data-loading-text="Keluar..."
+                                        class="flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-semibold text-status-error-fg transition-colors hover:bg-status-error-bg"
+                                    >
+                                        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                                            <polyline points="16 17 21 12 16 7"/>
+                                            <line x1="21" y1="12" x2="9" y2="12"/>
+                                        </svg>
+                                        <span data-button-label>Keluar</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
 
                     <button
                         type="button"
@@ -148,18 +206,6 @@
                             {{ $item['label'] }}
                         </a>
                     @endforeach
-
-                    <form method="POST" action="{{ route('logout') }}" data-loading-form class="mt-1 border-t border-white/15 pt-2">
-                        @csrf
-                        <button
-                            type="submit"
-                            data-submit-button
-                            data-loading-text="Keluar..."
-                            class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/10 px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/20"
-                        >
-                            <span data-button-label>Keluar dari Akun</span>
-                        </button>
-                    </form>
                 </nav>
             </div>
         </header>

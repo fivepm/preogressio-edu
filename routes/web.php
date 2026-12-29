@@ -24,6 +24,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PackageCatalogController;
 use App\Http\Controllers\PackageThumbnailController;
 use App\Http\Controllers\PaycraftWebhookController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionMediaController;
 use Illuminate\Support\Facades\Route;
 
@@ -75,6 +76,12 @@ Route::middleware(['auth', 'single.device'])->group(function () {
 
     Route::middleware('profile.complete')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/profil', [ProfileController::class, 'show'])->name('profile.show');
+        Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
+        Route::get('/profil/foto', [ProfileController::class, 'showPhoto'])->name('profile.photo.show');
+        Route::post('/profil/foto', [ProfileController::class, 'updatePhoto'])->name('profile.photo.update');
+        Route::delete('/profil/foto', [ProfileController::class, 'destroyPhoto'])->name('profile.photo.destroy');
+        Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
         Route::get('/paket', [PackageCatalogController::class, 'index'])->name('packages.index');
         Route::get('/paket-saya', [PackageCatalogController::class, 'myPackages'])->name('packages.mine');
         Route::get('/paket/{package:slug}', [PackageCatalogController::class, 'show'])->name('packages.show');

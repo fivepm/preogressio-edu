@@ -1062,6 +1062,36 @@ function initAdminUi() {
             closeIcon?.classList.toggle('hidden', !nextOpen);
         });
     }
+
+    // User profile avatar dropdown menu
+    const profileRoot = document.querySelector('[data-profile-menu-root]');
+    const profileToggle = profileRoot?.querySelector('[data-profile-menu-toggle]');
+    const profileMenu = document.getElementById('user-profile-dropdown');
+    if (profileRoot && profileToggle && profileMenu) {
+        const setProfileOpen = (isOpen) => {
+            profileMenu.classList.toggle('hidden', !isOpen);
+            profileToggle.setAttribute('aria-expanded', String(isOpen));
+        };
+
+        profileToggle.addEventListener('click', (event) => {
+            event.stopPropagation();
+            const isCurrentlyOpen = !profileMenu.classList.contains('hidden');
+            setProfileOpen(!isCurrentlyOpen);
+        });
+
+        document.addEventListener('click', (event) => {
+            if (!profileRoot.contains(event.target) && !profileMenu.classList.contains('hidden')) {
+                setProfileOpen(false);
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !profileMenu.classList.contains('hidden')) {
+                setProfileOpen(false);
+                profileToggle.focus();
+            }
+        });
+    }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
