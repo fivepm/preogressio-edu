@@ -22,7 +22,7 @@
         $payment = $order->payment;
         $statusBadgeClass = match ($order->status) {
             \App\Models\Order::STATUS_PAID => 'border-status-success-border bg-status-success-bg text-status-success-fg',
-            \App\Models\Order::STATUS_EXPIRED, \App\Models\Order::STATUS_FAILED => 'border-status-error-border bg-status-error-bg text-status-error-fg',
+            \App\Models\Order::STATUS_EXPIRED, \App\Models\Order::STATUS_FAILED, \App\Models\Order::STATUS_CANCELLED => 'border-status-error-border bg-status-error-bg text-status-error-fg',
             default => 'border-line bg-mist text-navy-ink',
         };
         $qrisData = $payment?->qris_data;
@@ -52,6 +52,18 @@
             title="Pembayaran {{ $order->package->name }}"
             subtitle="Kode order: {{ $order->ref_client }}"
         >
+            @if (session('status'))
+                <x-auth.alert type="success" class="mb-5">
+                    {{ session('status') }}
+                </x-auth.alert>
+            @endif
+
+            @if (session('error'))
+                <x-auth.alert type="error" class="mb-5">
+                    {{ session('error') }}
+                </x-auth.alert>
+            @endif
+
             <div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-mist p-4">
                 <div class="space-y-0.5">
                     <p class="text-xs text-slate-muted">Status Transaksi</p>
@@ -92,6 +104,20 @@
                 <x-auth.alert type="error" class="mb-5">
                     Batas waktu pembayaran telah berakhir. Kamu dapat membuat pesanan baru dari halaman katalog paket.
                 </x-auth.alert>
+            @elseif ($order->isCancelled())
+                <div class="mb-5 space-y-3 rounded-xl border border-status-error-border bg-status-error-bg p-4 text-sm text-status-error-fg">
+                    <p class="font-medium">
+                        Pembelian ini telah dibatalkan. Kamu dapat memilih metode pembayaran lain untuk membeli paket ini kembali.
+                    </p>
+                    <div>
+                        <a
+                            href="{{ route('packages.show', $order->package) }}"
+                            class="inline-flex min-h-10 items-center justify-center rounded-lg bg-navy px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-navy-dark dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep"
+                        >
+                            Kembali ke Halaman Paket
+                        </a>
+                    </div>
+                </div>
             @endif
 
             @if ($payment && $order->isPending())
@@ -205,13 +231,27 @@
                     <p data-payment-poll-note class="text-xs text-slate-muted">
                         Status pembayaran diperbarui otomatis setiap beberapa detik.
                     </p>
-                    <button
-                        type="button"
-                        data-payment-poll-refresh
-                        class="inline-flex min-h-10 items-center justify-center rounded-lg border border-line px-4 py-2 text-sm font-semibold text-heading transition-colors hover:bg-mist"
-                    >
-                        Periksa Status Sekarang
-                    </button>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button
+                            type="button"
+                            data-payment-poll-refresh
+                            class="inline-flex min-h-10 items-center justify-center rounded-lg border border-line px-4 py-2 text-sm font-semibold text-heading transition-colors hover:bg-mist"
+                        >
+                            Periksa Status Sekarang
+                        </button>
+
+                        <form
+                            method="POST"
+                            action="{{ route('orders.cancel', $order) }}"
+                            onsubmit="return window.confirm('Batalkan pembelian ini? Kamu bisa membuat pesanan baru dengan metode pembayaran lain.');"
+                            data-loading-form
+                        >
+                            @csrf
+                            <x-auth.button variant="danger" :full-width="false" loading-text="Membatalkan...">
+                                Batalkan Pembelian
+                            </x-auth.button>
+                        </form>
+                    </div>
                 </div>
             @endif
         </x-auth.card>

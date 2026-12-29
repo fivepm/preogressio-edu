@@ -28,6 +28,8 @@ class Order extends Model
 
     public const STATUS_FAILED = 'failed';
 
+    public const STATUS_CANCELLED = 'cancelled';
+
     public const STATUS_NEEDS_REVIEW = 'needs_review';
 
     /**
@@ -91,6 +93,11 @@ class Order extends Model
         return $this->status === self::STATUS_EXPIRED;
     }
 
+    public function isCancelled(): bool
+    {
+        return $this->status === self::STATUS_CANCELLED;
+    }
+
     public function isNeedsReview(): bool
     {
         return $this->status === self::STATUS_NEEDS_REVIEW;
@@ -111,6 +118,7 @@ class Order extends Model
             self::STATUS_PAID => 'Lunas',
             self::STATUS_EXPIRED => 'Kedaluwarsa',
             self::STATUS_FAILED => 'Gagal',
+            self::STATUS_CANCELLED => 'Dibatalkan',
             self::STATUS_NEEDS_REVIEW => 'Perlu Tinjauan',
             default => 'Menunggu Pembayaran',
         };

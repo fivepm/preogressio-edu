@@ -165,4 +165,71 @@ class PaymentPageAndHistoryTest extends TestCase
             ->assertOk()
             ->assertDontSee('PRG-OWNER-1');
     }
+
+    public function test_owner_can_cancel_pending_order_but_cannot_cancel_paid_or_others_order(): void
+    {
+        $owner = $this->createParticipant('tok-cancel-owner');
+        $other = $this->createParticipant('tok-cancel-other');
+
+        $package = TryoutPackage::query()->create([
+            'name' => 'Paket Batal',
+            'slug' => 'paket-batal',
+            'type' => 'cpns',
+            'price' => 50000,
+            'status' => 'published',
+        ]);
+
+        $pendingOrder = Order::query()->create([
+            'user_id' => $owner->id,
+            'package_id' => $package->id,
+            'ref_client' => 'PRG-CANCEL-1',
+            'amount' => 50000,
+            'admin_fee' => 1000,
+            'grand_total' => 51000,
+            'status' => Order::STATUS_PENDING,
+        ]);
+
+        $paidOrder = Order::query()->create([
+            'user_id' => $owner->id,
+            'package_id' => $package->id,
+            'ref_client' => 'PRG-PAID-1',
+            'amount' => 50000,
+            'admin_fee' => 1000,
+            'grand_total' => 51000,
+            'status' => Order::STATUS_PAID,
+            'paid_at' => now(),
+        ]);
+
+        // Peserta lain ditolak 403
+        $this->actingAs($other)
+            ->withSession(['device_token' => 'tok-cancel-other'])
+            ->post(route('orders.cancel', $pendingOrder))
+            ->assertForbidden();
+
+        // Pemilik bisa membatalkan order pending
+        $this->actingAs($owner)
+            ->withSession(['device_token' => 'tok-cancel-owner'])
+            ->post(route('orders.cancel', $pendingOrder))
+            ->assertRedirect(route('orders.show', $pendingOrder))
+            ->assertSessionHas('status');
+
+        $pendingOrder->refresh();
+        $this->assertSame(Order::STATUS_CANCELLED, $pendingOrder->status);
+        $this->assertDatabaseHas('audit_logs', [
+            'actor_type' => 'user',
+            'action' => 'order.cancelled',
+            'target_type' => 'order',
+            'target_id' => $pendingOrder->id,
+        ]);
+
+        // Order lunas tidak dapat dibatalkan
+        $this->actingAs($owner)
+            ->withSession(['device_token' => 'tok-cancel-owner'])
+            ->post(route('orders.cancel', $paidOrder))
+            ->assertRedirect(route('orders.show', $paidOrder))
+            ->assertSessionHas('error');
+
+        $paidOrder->refresh();
+        $this->assertSame(Order::STATUS_PAID, $paidOrder->status);
+    }
 }

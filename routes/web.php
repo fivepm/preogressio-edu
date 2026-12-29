@@ -72,6 +72,7 @@ Route::middleware(['auth', 'single.device'])->group(function () {
         Route::get('/transaksi', [OrderController::class, 'index'])->name('orders.index');
         Route::get('/transaksi/{order}', [OrderController::class, 'show'])->name('orders.show');
         Route::get('/transaksi/{order}/status', [OrderController::class, 'status'])->name('orders.status');
+        Route::post('/transaksi/{order}/batal', [OrderController::class, 'cancel'])->name('orders.cancel');
     });
 });
 
