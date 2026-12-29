@@ -110,6 +110,10 @@ class ExamScoringService
             $this->mediaService->deleteIfUnreferenced($path);
         }
 
+        if ($finished->number === 1) {
+            ReportService::forgetPeerAverageCache((int) $finished->package_id);
+        }
+
         return $finished;
     }
 
