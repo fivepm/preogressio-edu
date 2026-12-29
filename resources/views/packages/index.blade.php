@@ -67,32 +67,26 @@
                                 </div>
                             @endif
 
-                            {{-- Overlay Badge Status & Jenis (Desktop) --}}
-                            <div class="absolute top-3 left-3 hidden flex-wrap items-center gap-1.5 md:flex">
-                                <span class="inline-flex items-center rounded-md bg-navy/90 px-2.5 py-0.5 text-[11px] font-bold text-white shadow-xs backdrop-blur-xs">
-                                    {{ $package->typeLabel() }}
-                                </span>
-                                @if ($package->isFree())
+                            {{-- Overlay Badge Gratis (Desktop) --}}
+                            @if ($package->isFree())
+                                <div class="absolute top-3 left-3 hidden md:flex">
                                     <span class="inline-flex items-center rounded-md bg-yellow px-2.5 py-0.5 text-[11px] font-bold text-navy shadow-xs">
                                         Gratis
                                     </span>
-                                @endif
-                            </div>
+                                </div>
+                            @endif
                         </div>
 
                         {{-- Konten Detail Paket --}}
                         <div class="flex min-w-0 flex-1 flex-col justify-between md:p-5">
                             <div class="space-y-1 md:space-y-2.5">
-                                <div class="flex flex-wrap items-center gap-1.5 md:hidden">
-                                    <span class="inline-flex items-center rounded bg-mist px-1.5 py-0.5 text-[10px] font-bold text-heading">
-                                        {{ $package->typeLabel() }}
-                                    </span>
-                                    @if ($package->isFree())
+                                @if ($package->isFree())
+                                    <div class="flex flex-wrap items-center gap-1.5 md:hidden">
                                         <span class="inline-flex items-center rounded bg-yellow px-1.5 py-0.5 text-[10px] font-bold text-navy">
                                             Gratis
                                         </span>
-                                    @endif
-                                </div>
+                                    </div>
+                                @endif
 
                                 <h2 class="line-clamp-2 font-display text-sm font-bold leading-snug text-heading md:line-clamp-none md:text-lg">
                                     {{ $package->name }}
