@@ -826,10 +826,8 @@ Alpine.data('examReview', () => ({
     },
 
     itemMarker(item) {
-        if (!item || item.is_empty) return '';
-        if (item.is_correct) return '✓';
-        if (item.is_tkp) return String(item.earned_point);
-        return '✕';
+        if (!item || item.is_empty || !item.selected_option) return '';
+        return String(item.selected_option);
     },
 
     itemAriaLabel(item) {

@@ -391,11 +391,11 @@
                     {{-- Legenda Status Non-Warna --}}
                     <div class="mt-3 grid grid-cols-2 gap-x-2 gap-y-1.5 border-y border-line py-2.5 text-[11px] text-slate-body">
                         <div class="flex items-center gap-1.5">
-                            <span class="inline-flex h-4 w-4 items-center justify-center rounded border text-[9px] font-bold" style="background-color: var(--cat-num-answered-bg); border-color: var(--cat-num-answered-border); color: var(--cat-num-answered-fg);">✓</span>
+                            <span class="inline-flex h-4 w-4 items-center justify-center rounded border text-[9px] font-bold" style="background-color: var(--cat-num-answered-bg); border-color: var(--cat-num-answered-border); color: var(--cat-num-answered-fg);">A</span>
                             <span x-text="activeSubtest === 'tkp' ? 'Poin 5' : 'Benar'">Benar</span>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <span class="inline-flex h-4 w-4 items-center justify-center rounded border text-[9px] font-bold" style="background-color: var(--status-error-bg); border-color: var(--status-error-border); color: var(--status-error-fg);" x-text="activeSubtest === 'tkp' ? '4' : '✕'">✕</span>
+                            <span class="inline-flex h-4 w-4 items-center justify-center rounded border text-[9px] font-bold" style="background-color: var(--status-error-bg); border-color: var(--status-error-border); color: var(--status-error-fg);">B</span>
                             <span x-text="activeSubtest === 'tkp' ? 'Poin 1-4' : 'Salah'">Salah</span>
                         </div>
                         <div class="flex items-center gap-1.5">
@@ -423,11 +423,6 @@
                                         :aria-label="itemAriaLabel(item)"
                                         @click="goTo(item.index)"
                                     >
-                                        <span
-                                            class="cat-num-doubt-marker"
-                                            aria-hidden="true"
-                                            x-show="item.is_doubt"
-                                        >?</span>
                                         <span x-text="item.position"></span>
                                         <span
                                             class="cat-num-marker"
@@ -435,6 +430,11 @@
                                             x-show="!item.is_empty"
                                             x-text="itemMarker(item)"
                                         ></span>
+                                        <span
+                                            class="cat-num-marker"
+                                            aria-hidden="true"
+                                            x-show="item.is_empty && item.is_doubt"
+                                        >?</span>
                                     </button>
                                 </template>
                             </div>
@@ -549,11 +549,6 @@
                                 :aria-label="itemAriaLabel(item)"
                                 @click="goTo(item.index)"
                             >
-                                <span
-                                    class="cat-num-doubt-marker"
-                                    aria-hidden="true"
-                                    x-show="item.is_doubt"
-                                >?</span>
                                 <span x-text="item.position"></span>
                                 <span
                                     class="cat-num-marker"
@@ -561,6 +556,11 @@
                                     x-show="!item.is_empty"
                                     x-text="itemMarker(item)"
                                 ></span>
+                                <span
+                                    class="cat-num-marker"
+                                    aria-hidden="true"
+                                    x-show="item.is_empty && item.is_doubt"
+                                >?</span>
                             </button>
                         </template>
                     </div>
