@@ -50,14 +50,26 @@ class PackageCatalogController extends Controller
             ->latest('id')
             ->first();
 
+        $enabledMethods = config('paycraft.enabled_methods', [Payment::METHOD_QRIS]);
+        $vaEnabled = in_array(Payment::METHOD_VA, $enabledMethods, true);
+        $qrisEnabled = in_array(Payment::METHOD_QRIS, $enabledMethods, true);
+
         $paymentMethods = ['va' => [], 'qris' => null];
         $paymentMethodsError = null;
 
         if ($activeEntitlement === null && ! $package->isFree()) {
             try {
-                $paymentMethods = $this->checkoutService->getPaymentMethods();
+                $fetched = $this->checkoutService->getPaymentMethods();
+                $paymentMethods = [
+                    'va' => $vaEnabled ? $fetched['va'] : [],
+                    'qris' => $qrisEnabled ? ($fetched['qris'] ?? ['name' => 'QRIS', 'admin_fee' => null]) : null,
+                ];
             } catch (PaycraftException) {
-                $paymentMethodsError = 'Daftar metode pembayaran sedang tidak dapat dimuat. Coba beberapa saat lagi.';
+                if ($qrisEnabled && ! $vaEnabled) {
+                    $paymentMethods['qris'] = ['name' => 'QRIS', 'admin_fee' => null];
+                } else {
+                    $paymentMethodsError = 'Daftar metode pembayaran sedang tidak dapat dimuat. Coba beberapa saat lagi.';
+                }
             }
         }
 
@@ -89,8 +101,13 @@ class PackageCatalogController extends Controller
                 ->with('status', "Akses gratis untuk paket {$package->name} berhasil diaktifkan.");
         }
 
+        $enabledMethods = config('paycraft.enabled_methods', [Payment::METHOD_QRIS]);
+        if (count($enabledMethods) === 1 && ! $request->filled('method')) {
+            $request->merge(['method' => $enabledMethods[0]]);
+        }
+
         $validated = $request->validate([
-            'method' => ['required', Rule::in([Payment::METHOD_VA, Payment::METHOD_QRIS])],
+            'method' => ['required', Rule::in($enabledMethods)],
             'bank_code' => [
                 Rule::requiredIf(fn () => $request->input('method') === Payment::METHOD_VA),
                 'nullable',
@@ -99,7 +116,7 @@ class PackageCatalogController extends Controller
             ],
         ], [
             'method.required' => 'Pilih metode pembayaran terlebih dahulu.',
-            'method.in' => 'Metode pembayaran harus Virtual Account atau QRIS.',
+            'method.in' => 'Metode pembayaran yang dipilih saat ini tidak tersedia.',
             'bank_code.required' => 'Pilih bank Virtual Account terlebih dahulu.',
         ]);
 

@@ -21,7 +21,7 @@ Aplikasi web **Progressio Edu Solutions** untuk bimbingan belajar SKD (TWK, TIU,
 - **Fase 2 Tugas 6 — Kedaluwarsa & admin transaksi** (`f205fb3`): command terjadwal `orders:expire-pending` (tiap 5 menit di `routes/console.php`, cek ulang status ke Paycraft sebelum menandai kedaluwarsa), `TransactionManagementController` (daftar & filter transaksi, detail webhook & audit log, setujui `needs_review`, beri & cabut akses manual tercatat di `audit_logs`).
 
 ## 4. Hasil Test & Uji Manual
-- **Test otomatis** (`php artisan test`): **78 lulus, 0 gagal (518 assertions)** via SQLite `:memory:` (mencakup seluruh Fase 1, login Google, dan Fase 2 Tugas 1–6).
+- **Test otomatis** (`php artisan test`): **79 lulus, 0 gagal (525 assertions)** via SQLite `:memory:` (mencakup seluruh Fase 1, login Google, dan Fase 2 Tugas 1–6).
 - **Asset build** (`npm.cmd run build`): berhasil.
 - **Migration lokal** (`php artisan migrate`): 6 tabel baru Fase 2 berhasil dijalankan di MySQL lokal.
 - **Uji manual**:
@@ -45,7 +45,7 @@ Aplikasi web **Progressio Edu Solutions** untuk bimbingan belajar SKD (TWK, TIU,
 - Aplikasi & DB: `APP_ENV`, `APP_DEBUG`, `APP_URL`, `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `SESSION_DRIVER`, `QUEUE_CONNECTION`.
 - Auth & Keamanan: `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `ADMIN_PATH`, `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`, `OPERATOR_PATH`.
 - Email: `MAIL_MAILER`, `MAIL_SCHEME`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME`.
-- Paycraft: `PAYCRAFT_BASE_URL`, `PAYCRAFT_API_KEY`, `PAYCRAFT_WEBHOOK_SECRET`, `PAYCRAFT_WEBHOOK_SIGNATURE_HEADER`, `PAYCRAFT_PAID_STATUSES`.
+- Paycraft: `PAYCRAFT_BASE_URL`, `PAYCRAFT_API_KEY`, `PAYCRAFT_WEBHOOK_SECRET`, `PAYCRAFT_WEBHOOK_SIGNATURE_HEADER`, `PAYCRAFT_PAID_STATUSES`, `PAYCRAFT_ENABLED_METHODS` (default `qris`).
 
 ## 8. Bug, Utang Teknis & Belum Dikerjakan
 - Konfirmasi nama HTTP header signature webhook Paycraft & uji end-to-end di sandbox (termasuk contoh payload webhook VA nyata dan respons `GET /api/v1/payments/qris/:ref`).

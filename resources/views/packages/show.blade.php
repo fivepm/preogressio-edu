@@ -79,8 +79,12 @@
                 </form>
             @else
                 <div class="mt-6 space-y-4">
+                    @php
+                        $onlyQris = empty($paymentMethods['va']) && $paymentMethods['qris'] !== null;
+                    @endphp
+
                     <h2 class="font-display text-base font-bold text-heading">
-                        Pilih Metode Pembayaran
+                        {{ $onlyQris ? 'Metode Pembayaran' : 'Pilih Metode Pembayaran' }}
                     </h2>
 
                     @if ($paymentMethodsError)
@@ -125,7 +129,9 @@
 
                             @if ($paymentMethods['qris'] !== null)
                                 <div class="space-y-2.5">
-                                    <p class="text-xs font-semibold text-slate-muted">QRIS</p>
+                                    @if (! $onlyQris)
+                                        <p class="text-xs font-semibold text-slate-muted">QRIS</p>
+                                    @endif
                                     <label class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-line bg-surface p-3.5 transition-colors hover:bg-mist">
                                         <span class="flex items-center gap-3">
                                             <input
@@ -136,7 +142,7 @@
                                                 data-method="qris"
                                                 data-bank-code=""
                                                 class="h-4 w-4 accent-navy"
-                                                @checked(old('method') === 'qris')
+                                                @checked($onlyQris || old('method') === 'qris')
                                             >
                                             <span class="text-sm font-semibold text-navy-ink">
                                                 {{ $paymentMethods['qris']['name'] }}
@@ -146,12 +152,16 @@
                                             <span class="text-xs font-medium text-slate-muted tabular-nums">
                                                 +Rp {{ number_format($paymentMethods['qris']['admin_fee'], 0, ',', '.') }}
                                             </span>
+                                        @else
+                                            <span class="text-xs font-medium text-slate-muted">
+                                                Semua e-wallet & m-banking
+                                            </span>
                                         @endif
                                     </label>
                                 </div>
                             @endif
 
-                            <input type="hidden" name="method" id="checkout-method" value="{{ old('method', '') }}">
+                            <input type="hidden" name="method" id="checkout-method" value="{{ old('method', $onlyQris ? 'qris' : '') }}">
                             <input type="hidden" name="bank_code" id="checkout-bank-code" value="{{ old('bank_code', '') }}">
 
                             @if (empty($paymentMethods['va']) && $paymentMethods['qris'] === null)
@@ -160,7 +170,7 @@
                                 </x-auth.alert>
                             @else
                                 <x-auth.button loading-text="Membuat tagihan...">
-                                    Lanjut ke Pembayaran
+                                    {{ $onlyQris ? 'Bayar dengan QRIS' : 'Lanjut ke Pembayaran' }}
                                 </x-auth.button>
                             @endif
                         </form>

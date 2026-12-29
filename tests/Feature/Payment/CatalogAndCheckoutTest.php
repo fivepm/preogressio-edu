@@ -75,7 +75,7 @@ class CatalogAndCheckoutTest extends TestCase
             ->assertNotFound();
     }
 
-    public function test_payment_methods_are_cached_for_10_minutes(): void
+    public function test_payment_methods_are_cached_for_10_minutes_and_only_qris_shown_by_default(): void
     {
         $user = $this->createVerifiedParticipant();
 
@@ -96,10 +96,42 @@ class CatalogAndCheckoutTest extends TestCase
             ], 200),
         ]);
 
-        $this->actingAs($user)->get(route('packages.show', $package))->assertOk()->assertSee('BRI Virtual Account');
-        $this->actingAs($user)->get(route('packages.show', $package))->assertOk()->assertSee('QRIS');
+        $this->actingAs($user)
+            ->get(route('packages.show', $package))
+            ->assertOk()
+            ->assertSee('QRIS')
+            ->assertSee('Bayar dengan QRIS')
+            ->assertDontSee('BRI Virtual Account');
+
+        $this->actingAs($user)
+            ->get(route('packages.show', $package))
+            ->assertOk()
+            ->assertSee('QRIS');
 
         Http::assertSentCount(1);
+    }
+
+    public function test_qris_checkout_page_still_renders_when_payment_methods_api_fails(): void
+    {
+        $user = $this->createVerifiedParticipant();
+
+        $package = TryoutPackage::query()->create([
+            'name' => 'Paket QRIS Fallback',
+            'slug' => 'paket-qris-fallback',
+            'type' => 'cpns',
+            'price' => 50000,
+            'status' => 'published',
+        ]);
+
+        Http::fake([
+            'https://paysandbox.craftivelabs.com/api/v1/payment-methods' => Http::response(['message' => 'Error'], 500),
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('packages.show', $package))
+            ->assertOk()
+            ->assertSee('Bayar dengan QRIS')
+            ->assertDontSee('Daftar metode pembayaran sedang tidak dapat dimuat');
     }
 
     public function test_checkout_uses_database_price_and_reuses_valid_pending_order(): void
@@ -116,22 +148,21 @@ class CatalogAndCheckoutTest extends TestCase
         ]);
 
         Http::fake([
-            'https://paysandbox.craftivelabs.com/api/v1/payments/va' => Http::response([
+            'https://paysandbox.craftivelabs.com/api/v1/payments/qris' => Http::response([
                 'data' => [
-                    'ref' => 'VA-SYS-001',
-                    'va_number' => '888812345678',
-                    'admin_fee' => 4000,
-                    'grand_total' => 79000,
+                    'ref' => 'QRS-SYS-001',
+                    'qris_data' => '000201010212...',
+                    'admin_fee' => 1000,
+                    'grand_total' => 76000,
                     'status' => 'pending',
-                    'expired_at' => now()->addHours(12)->toIso8601String(),
+                    'expired_at' => now()->addMinutes(30)->toIso8601String(),
                 ],
             ], 200),
         ]);
 
         // Kirim price palsu di request — harus diabaikan dan tetap memakai 75000 dari DB
         $response1 = $this->actingAs($user)->post(route('packages.checkout', $package), [
-            'method' => 'va',
-            'bank_code' => 'BRI',
+            'method' => 'qris',
             'price' => 1000,
             'amount' => 1000,
         ]);
@@ -139,24 +170,31 @@ class CatalogAndCheckoutTest extends TestCase
         $order = Order::query()->first();
         $this->assertNotNull($order);
         $this->assertSame(75000, $order->amount);
-        $this->assertSame(4000, $order->admin_fee);
-        $this->assertSame(79000, $order->grand_total);
+        $this->assertSame(1000, $order->admin_fee);
+        $this->assertSame(76000, $order->grand_total);
         $response1->assertRedirect(route('orders.show', $order));
 
         Http::assertSent(function (Request $request) {
-            return $request->url() === 'https://paysandbox.craftivelabs.com/api/v1/payments/va'
+            return $request->url() === 'https://paysandbox.craftivelabs.com/api/v1/payments/qris'
                 && $request['amount'] === 75000;
         });
 
         // Checkout kedua untuk paket dan metode sama harus memakai ulang order pending yang ada
         $response2 = $this->actingAs($user)->post(route('packages.checkout', $package), [
-            'method' => 'va',
-            'bank_code' => 'BRI',
+            'method' => 'qris',
         ]);
 
         $response2->assertRedirect(route('orders.show', $order));
         $this->assertSame(1, Order::query()->count());
         Http::assertSentCount(1);
+
+        // Metode VA ditolak saat hanya QRIS yang diaktifkan
+        $this->actingAs($user)
+            ->post(route('packages.checkout', $package), [
+                'method' => 'va',
+                'bank_code' => 'BRI',
+            ])
+            ->assertSessionHasErrors('method');
     }
 
     public function test_checkout_rejects_package_with_active_entitlement(): void

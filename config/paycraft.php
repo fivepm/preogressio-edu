@@ -17,6 +17,11 @@ return [
         explode(',', (string) env('PAYCRAFT_PAID_STATUSES', 'paid,completed')),
     ))),
 
+    'enabled_methods' => array_values(array_filter(array_map(
+        static fn (string $method): string => strtolower(trim($method)),
+        explode(',', (string) env('PAYCRAFT_ENABLED_METHODS', 'qris')),
+    ))),
+
     'timeout' => (int) env('PAYCRAFT_TIMEOUT', 15),
     'connect_timeout' => (int) env('PAYCRAFT_CONNECT_TIMEOUT', 5),
     'payment_methods_cache_ttl' => (int) env('PAYCRAFT_METHODS_CACHE_TTL', 600),
