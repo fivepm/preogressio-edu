@@ -80,6 +80,10 @@ class ExamReviewAndRetentionTest extends TestCase
             ->get(route('exam.review', $attempt));
 
         $response->assertOk();
+        $response->assertSee('exam-review-state');
+        $response->assertSee('TWK - No. 1-30');
+        $response->assertSee('TIU - No. 31-65');
+        $response->assertSee('TKP - No. 66-110');
         $response->assertSee('KEY MASTER');
         $response->assertSee('KEY MASTER rahasia soal 1.');
         $response->assertSee('Pembahasan rahasia soal 1 (twk).');

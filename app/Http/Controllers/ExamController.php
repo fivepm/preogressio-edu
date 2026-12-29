@@ -361,6 +361,7 @@ class ExamController extends Controller
                     'image_url' => ! empty($opt['image']) ? route('exam.media.show', [$attempt, $position, 'option-'.$label]) : null,
                     'is_correct' => $isCorrectOpt,
                     'tkp_point' => $tkpPoint,
+                    'point_label' => $tkpPoint !== null ? "Poin {$tkpPoint}" : null,
                     'is_selected' => $selected === $label,
                 ];
             }

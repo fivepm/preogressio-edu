@@ -661,35 +661,203 @@ Alpine.data('examEngine', () => ({
 }));
 
 Alpine.data('examReview', () => ({
+    items: [],
+    tabCounts: {
+        twk: { all: 0, wrong: 0, doubt: 0, empty: 0 },
+        tiu: { all: 0, wrong: 0, doubt: 0, empty: 0 },
+        tkp: { all: 0, wrong: 0, doubt: 0, empty: 0 },
+    },
     activeSubtest: 'twk',
     activeFilter: 'all',
+    currentIndex: 0,
+
+    get currentItem() {
+        return this.items[this.currentIndex] || null;
+    },
+
+    get subtestItems() {
+        return this.items.filter((item) => item.subtest === this.activeSubtest);
+    },
+
+    get filteredSubtestItems() {
+        return this.subtestItems.filter((item) => this.matchesFilter(item));
+    },
+
+    get navigableItems() {
+        if (this.activeFilter === 'all') {
+            return this.items;
+        }
+        return this.filteredSubtestItems;
+    },
+
+    get currentNavPosition() {
+        const current = this.currentItem;
+        if (!current) return -1;
+        return this.navigableItems.findIndex((item) => item.index === current.index);
+    },
+
+    get hasPrev() {
+        return this.currentNavPosition > 0;
+    },
+
+    get hasNext() {
+        return this.currentNavPosition >= 0 && this.currentNavPosition < this.navigableItems.length - 1;
+    },
 
     init() {
+        const el = document.getElementById('exam-review-state');
+        if (!el) return;
+
+        let payload = {};
+        try {
+            payload = JSON.parse(el.textContent || '{}');
+        } catch {
+            return;
+        }
+
+        const rawItems = Array.isArray(payload.items) ? payload.items : [];
+        this.items = rawItems.map((item, index) => ({
+            ...item,
+            index,
+        }));
+
+        if (payload.tabCounts && typeof payload.tabCounts === 'object') {
+            this.tabCounts = {
+                twk: { all: 0, wrong: 0, doubt: 0, empty: 0, ...(payload.tabCounts.twk || {}) },
+                tiu: { all: 0, wrong: 0, doubt: 0, empty: 0, ...(payload.tabCounts.tiu || {}) },
+                tkp: { all: 0, wrong: 0, doubt: 0, empty: 0, ...(payload.tabCounts.tkp || {}) },
+            };
+        }
+
+        this.activeSubtest = this.items[0]?.subtest || 'twk';
+        this.currentIndex = 0;
+
         this.$nextTick(() => {
-            renderMathIn(this.$el);
+            this.renderCurrentMath();
+            attachBackdropLightDismiss(this.$refs.drawerDialog);
         });
     },
 
-    setSubtest(subtest) {
+    matchesFilter(item) {
+        if (!item) return false;
+        if (this.activeFilter === 'wrong') return Boolean(item.is_wrong);
+        if (this.activeFilter === 'doubt') return Boolean(item.is_doubt);
+        if (this.activeFilter === 'empty') return Boolean(item.is_empty);
+        return true;
+    },
+
+    filterCount(filterKey) {
+        return Number(this.tabCounts[this.activeSubtest]?.[filterKey] ?? 0);
+    },
+
+    onSubtestChange(subtest) {
+        if (!subtest) return;
         this.activeSubtest = subtest;
+        const target = this.filteredSubtestItems[0] || this.subtestItems[0] || null;
+        if (target) {
+            this.currentIndex = target.index;
+        }
         this.$nextTick(() => {
-            renderMathIn(this.$el);
+            this.renderCurrentMath();
         });
     },
 
     setFilter(filter) {
         this.activeFilter = filter;
+        const current = this.currentItem;
+        const matchesCurrent = current && current.subtest === this.activeSubtest && this.matchesFilter(current);
+        if (!matchesCurrent && this.filteredSubtestItems.length > 0) {
+            this.currentIndex = this.filteredSubtestItems[0].index;
+        }
         this.$nextTick(() => {
-            renderMathIn(this.$el);
+            this.renderCurrentMath();
         });
     },
 
-    matchesItem(subtest, isWrong, isDoubt, isEmpty) {
-        if (subtest !== this.activeSubtest) return false;
-        if (this.activeFilter === 'wrong') return isWrong;
-        if (this.activeFilter === 'doubt') return isDoubt;
-        if (this.activeFilter === 'empty') return isEmpty;
-        return true;
+    goTo(index) {
+        if (this.items.length === 0) return;
+        const clamped = Math.max(0, Math.min(index, this.items.length - 1));
+        this.currentIndex = clamped;
+        const target = this.items[clamped];
+        if (target?.subtest) {
+            this.activeSubtest = target.subtest;
+        }
+        this.closeDrawer();
+        this.$nextTick(() => {
+            this.renderCurrentMath();
+            this.$refs.reviewStage?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    },
+
+    prevQuestion() {
+        if (!this.hasPrev) return;
+        const target = this.navigableItems[this.currentNavPosition - 1];
+        if (target) {
+            this.goTo(target.index);
+        }
+    },
+
+    nextQuestion() {
+        if (!this.hasNext) return;
+        const target = this.navigableItems[this.currentNavPosition + 1];
+        if (target) {
+            this.goTo(target.index);
+        }
+    },
+
+    itemState(item) {
+        if (!item || item.is_empty) return 'empty';
+        if (item.is_correct) return 'answered';
+        return 'wrong';
+    },
+
+    itemMarker(item) {
+        if (!item || item.is_empty) return '';
+        if (item.is_correct) return '✓';
+        if (item.is_tkp) return String(item.earned_point);
+        return '✕';
+    },
+
+    itemAriaLabel(item) {
+        if (!item) return '';
+        let statusLabel = 'kosong';
+        if (!item.is_empty) {
+            if (item.is_tkp) {
+                statusLabel = `poin ${item.earned_point} dari 5`;
+            } else {
+                statusLabel = item.is_correct ? 'benar' : 'salah';
+            }
+        }
+        const doubtLabel = item.is_doubt ? ', ditandai ragu-ragu' : '';
+        const currentLabel = this.currentIndex === item.index ? ', sedang dibuka' : '';
+        return `Soal ${item.position} (${item.subtest_label}), ${statusLabel}${doubtLabel}${currentLabel}`;
+    },
+
+    correctOptionSummary(item) {
+        if (!item) return '';
+        if (item.is_tkp) {
+            const best = (item.options || []).find((opt) => opt.tkp_point === 5);
+            return best ? `Opsi terbaik (Poin 5): ${best.label}` : '';
+        }
+        return item.correct_option ? `Kunci jawaban: ${item.correct_option}` : '';
+    },
+
+    renderCurrentMath() {
+        renderMathIn(this.$refs.reviewStage);
+    },
+
+    openDrawer() {
+        const dialog = this.$refs.drawerDialog;
+        if (dialog && !dialog.open) {
+            dialog.showModal();
+        }
+    },
+
+    closeDrawer() {
+        const dialog = this.$refs.drawerDialog;
+        if (dialog && dialog.open) {
+            dialog.close();
+        }
     },
 }));
 
