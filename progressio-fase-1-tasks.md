@@ -58,13 +58,13 @@ Selesai jika: `php artisan migrate:fresh` berhasil di lokal (jangan di server).
 Selesai jika: test dengan `Http::fake()` untuk hasil sukses dan gagal lulus.
 
 ## Tugas 4 — Register dan OTP
-- [ ] Form: nama, email, nomor WA, jenis kelamin, tanggal lahir, password, konfirmasi, Turnstile.
-- [ ] Validasi: password minimal 8 berisi huruf dan angka; nomor WA dinormalisasi
+- [x] Form: nama, email, nomor WA, jenis kelamin, tanggal lahir, password, konfirmasi, Turnstile.
+- [x] Validasi: password minimal 8 berisi huruf dan angka; nomor WA dinormalisasi
       (`08…` / `+62…` menjadi `62…`) sebelum cek unik.
-- [ ] `OtpService`: 6 digit dari `random_int`, simpan `Hash::make`, berlaku 5 menit,
+- [x] `OtpService`: 6 digit dari `random_int`, simpan `Hash::make`, berlaku 5 menit,
       maksimal 5 percobaan, kirim ulang setelah 60 detik. OTP terpakai langsung dihapus.
-- [ ] Kirim email lewat queue.
-- [ ] Halaman verifikasi OTP. User **belum** login sebelum OTP benar.
+- [x] Kirim email lewat queue.
+- [x] Halaman verifikasi OTP. User **belum** login sebelum OTP benar.
 
 Selesai jika: test lulus untuk OTP benar, salah, kedaluwarsa, lewat batas, dan kirim ulang terlalu cepat.
 

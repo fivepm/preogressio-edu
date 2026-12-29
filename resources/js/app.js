@@ -517,6 +517,27 @@ function initPortalModal() {
     });
 }
 
+function initFormLoadingStates() {
+    document.querySelectorAll('form[data-loading-form]').forEach((form) => {
+        form.addEventListener('submit', () => {
+            const button = form.querySelector('[data-submit-button]');
+            if (!button || button.disabled) return;
+
+            button.disabled = true;
+            button.setAttribute('aria-busy', 'true');
+
+            const spinner = button.querySelector('[data-button-spinner]');
+            const label = button.querySelector('[data-button-label]');
+            const loadingText = button.dataset.loadingText;
+
+            spinner?.classList.remove('hidden');
+            if (label && loadingText) {
+                label.textContent = loadingText;
+            }
+        });
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     initThemeToggle();
     initStickyHeader();
@@ -526,4 +547,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initHeroCarousel();
     initFaqAccordion();
     initScrollAnimations();
+    initFormLoadingStates();
 });

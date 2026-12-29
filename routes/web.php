@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Auth\EmailOtpVerificationController;
+use App\Http\Controllers\Auth\RegisterController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -23,3 +25,12 @@ Route::get('/', function () {
         'waUrl' => $waUrl,
     ]);
 })->name('landing');
+
+Route::middleware('guest')->group(function () {
+    Route::get('/register', [RegisterController::class, 'create'])->name('register');
+    Route::post('/register', [RegisterController::class, 'store']);
+
+    Route::get('/verifikasi-otp', [EmailOtpVerificationController::class, 'show'])->name('verification.otp.show');
+    Route::post('/verifikasi-otp', [EmailOtpVerificationController::class, 'verify'])->name('verification.otp.verify');
+    Route::post('/verifikasi-otp/kirim-ulang', [EmailOtpVerificationController::class, 'resend'])->name('verification.otp.resend');
+});
