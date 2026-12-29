@@ -590,10 +590,24 @@ function initPaymentStatusPolling() {
     if (!url) return;
 
     let timerId = null;
+    let isChecking = false;
 
-    const pollOnce = async () => {
+    const pollOnce = async (manual = false) => {
+        if (isChecking) return;
+        isChecking = true;
+
+        const originalBtnText = refreshBtn ? refreshBtn.textContent : '';
+        if (manual && refreshBtn) {
+            refreshBtn.disabled = true;
+            refreshBtn.textContent = 'Memeriksa...';
+        }
+
         try {
-            const response = await fetch(url, {
+            const targetUrl = manual
+                ? `${url}${url.includes('?') ? '&' : '?'}sync=1`
+                : url;
+
+            const response = await fetch(targetUrl, {
                 headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                 credentials: 'same-origin',
             });
@@ -606,18 +620,35 @@ function initPaymentStatusPolling() {
 
             if (!data.is_pending) {
                 if (timerId) window.clearInterval(timerId);
+                if (note) {
+                    note.textContent = data.is_paid
+                        ? 'Pembayaran terkonfirmasi! Memuat halaman...'
+                        : `Status diperbarui: ${data.status_label}. Memuat halaman...`;
+                }
                 window.location.reload();
-            } else if (note) {
-                note.textContent = 'Menunggu konfirmasi pembayaran. Status diperiksa otomatis.';
+                return;
+            }
+
+            if (note) {
+                const timeSuffix = data.checked_at ? ` (terakhir diperiksa ${data.checked_at})` : '';
+                note.textContent = `Status: ${data.status_label || 'Menunggu Pembayaran'}${timeSuffix}.`;
             }
         } catch {
-            // Biarkan polling mencoba kembali pada siklus berikutnya.
+            if (manual && note) {
+                note.textContent = 'Gagal memeriksa status saat ini. Silakan coba lagi.';
+            }
+        } finally {
+            isChecking = false;
+            if (manual && refreshBtn) {
+                refreshBtn.disabled = false;
+                refreshBtn.textContent = originalBtnText;
+            }
         }
     };
 
-    timerId = window.setInterval(pollOnce, Math.max(intervalMs, 3000));
+    timerId = window.setInterval(() => pollOnce(false), Math.max(intervalMs, 3000));
     refreshBtn?.addEventListener('click', () => {
-        pollOnce();
+        pollOnce(true);
     });
 }
 

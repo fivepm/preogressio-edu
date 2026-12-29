@@ -4,9 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\Order;
+use App\Models\Payment;
+use App\Services\Paycraft\PaycraftClient;
+use App\Services\Paycraft\PaycraftException;
+use App\Services\Paycraft\PaycraftWebhookProcessor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -36,11 +41,28 @@ class OrderController extends Controller
         ]);
     }
 
-    public function status(Request $request, Order $order): JsonResponse
-    {
+    public function status(
+        Request $request,
+        Order $order,
+        PaycraftClient $paycraft,
+        PaycraftWebhookProcessor $processor,
+    ): JsonResponse {
         abort_if($order->user_id !== $request->user()->id, 403);
 
-        $order->load('entitlement');
+        $order->load(['payment', 'entitlement']);
+
+        if ($order->isPending() && $order->payment !== null && is_string($order->payment->ref) && $order->payment->ref !== '') {
+            $isManualSync = $request->boolean('sync');
+            $cacheKey = $isManualSync
+                ? "order.sync.manual.{$order->id}"
+                : "order.sync.auto.{$order->id}";
+            $cooldownSeconds = $isManualSync ? 3 : 10;
+
+            if (Cache::add($cacheKey, true, $cooldownSeconds)) {
+                $this->syncStatusWithPaycraft($order, $paycraft, $processor);
+                $order->refresh()->load('entitlement');
+            }
+        }
 
         return response()->json([
             'status' => $order->status,
@@ -50,7 +72,33 @@ class OrderController extends Controller
             'paid_at' => $order->paid_at?->toIso8601String(),
             'expires_at' => $order->expires_at?->toIso8601String(),
             'has_entitlement' => $order->entitlement !== null && $order->entitlement->isActive(),
+            'checked_at' => now()->format('H:i:s'),
         ]);
+    }
+
+    private function syncStatusWithPaycraft(
+        Order $order,
+        PaycraftClient $paycraft,
+        PaycraftWebhookProcessor $processor,
+    ): void {
+        $payment = $order->payment;
+        if ($payment === null || ! is_string($payment->ref) || $payment->ref === '') {
+            return;
+        }
+
+        try {
+            if ($payment->method === Payment::METHOD_VA) {
+                $verified = $paycraft->getVaPayment($payment->ref);
+            } elseif ($payment->method === Payment::METHOD_QRIS && $paycraft->hasQrisStatusEndpoint()) {
+                $verified = $paycraft->getQrisPayment($payment->ref);
+            } else {
+                return;
+            }
+
+            $processor->applyVerifiedProviderState($order, $verified);
+        } catch (PaycraftException) {
+            // Biarkan polling tetap berjalan jika Paycraft sedang tidak dapat dihubungi.
+        }
     }
 
     public function cancel(Request $request, Order $order): RedirectResponse

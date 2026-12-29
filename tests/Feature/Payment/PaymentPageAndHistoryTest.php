@@ -7,6 +7,8 @@ use App\Models\Payment;
 use App\Models\TryoutPackage;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class PaymentPageAndHistoryTest extends TestCase
@@ -231,5 +233,73 @@ class PaymentPageAndHistoryTest extends TestCase
 
         $paidOrder->refresh();
         $this->assertSame(Order::STATUS_PAID, $paidOrder->status);
+    }
+
+    public function test_status_endpoint_syncs_paid_status_from_paycraft_and_grants_entitlement(): void
+    {
+        Cache::flush();
+
+        config([
+            'paycraft.base_url' => 'https://paysandbox.craftivelabs.com',
+            'paycraft.api_key' => 'sandbox-sync-key',
+            'paycraft.paid_statuses' => ['paid', 'completed'],
+            'paycraft.qris_status_endpoint' => '/api/v1/payments/qris/{ref}',
+        ]);
+
+        $user = $this->createParticipant('tok-sync');
+        $package = TryoutPackage::query()->create([
+            'name' => 'Paket Sync QRIS',
+            'slug' => 'paket-sync-qris',
+            'type' => 'cpns',
+            'price' => 1000,
+            'access_days' => 30,
+            'status' => 'published',
+        ]);
+
+        $order = Order::query()->create([
+            'user_id' => $user->id,
+            'package_id' => $package->id,
+            'ref_client' => 'PRG-SYNC-1',
+            'amount' => 1000,
+            'admin_fee' => 10,
+            'grand_total' => 1010,
+            'status' => Order::STATUS_PENDING,
+            'expires_at' => now()->addMinutes(30),
+        ]);
+
+        $order->payment()->create([
+            'method' => Payment::METHOD_QRIS,
+            'ref' => 'QRS-SYNC-1',
+            'provider_status' => 'pending',
+        ]);
+
+        Http::fake([
+            'https://paysandbox.craftivelabs.com/api/v1/payments/qris/QRS-SYNC-1' => Http::response([
+                'success' => true,
+                'data' => [
+                    'ref' => 'QRS-SYNC-1',
+                    'ref_client' => 'PRG-SYNC-1',
+                    'status' => 'paid',
+                    'amount' => 1000,
+                    'admin_fee' => 10,
+                    'grand_total' => 1010,
+                ],
+            ], 200),
+        ]);
+
+        $this->actingAs($user)
+            ->withSession(['device_token' => 'tok-sync'])
+            ->getJson(route('orders.status', $order).'?sync=1')
+            ->assertOk()
+            ->assertJson([
+                'status' => Order::STATUS_PAID,
+                'is_pending' => false,
+                'is_paid' => true,
+                'has_entitlement' => true,
+            ]);
+
+        $order->refresh();
+        $this->assertSame(Order::STATUS_PAID, $order->status);
+        $this->assertTrue($user->hasActiveEntitlement($package));
     }
 }

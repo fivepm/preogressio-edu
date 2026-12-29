@@ -22,7 +22,7 @@ Aplikasi web **Progressio Edu Solutions** untuk bimbingan belajar SKD (TWK, TIU,
 - **Fase 2 Tugas 6 — Kedaluwarsa & admin transaksi** (`f205fb3`): command terjadwal `orders:expire-pending` (tiap 5 menit di `routes/console.php`, cek ulang status ke Paycraft sebelum menandai kedaluwarsa), `TransactionManagementController` (daftar & filter transaksi, detail webhook & audit log, setujui `needs_review`, beri & cabut akses manual tercatat di `audit_logs`).
 
 ## 4. Hasil Test & Uji Manual
-- **Test otomatis** (`php artisan test`): **77 lulus, 0 gagal (514 assertions)** via SQLite `:memory:` (mencakup seluruh Fase 1, login Google, dan Fase 2 Tugas 1–6).
+- **Test otomatis** (`php artisan test`): **78 lulus, 0 gagal (518 assertions)** via SQLite `:memory:` (mencakup seluruh Fase 1, login Google, dan Fase 2 Tugas 1–6).
 - **Asset build** (`npm.cmd run build`): berhasil.
 - **Migration lokal** (`php artisan migrate`): 6 tabel baru Fase 2 berhasil dijalankan di MySQL lokal.
 - **Uji manual**:
