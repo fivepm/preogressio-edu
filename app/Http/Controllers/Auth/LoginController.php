@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class LoginController extends Controller
@@ -62,11 +63,24 @@ class LoginController extends Controller
         Auth::guard('web')->login($user, false);
         $request->session()->regenerate();
 
+        $deviceToken = Str::random(60);
+        $user->forceFill([
+            'active_session_token' => $deviceToken,
+        ])->save();
+        $request->session()->put('device_token', $deviceToken);
+
         return redirect()->intended('/dashboard');
     }
 
     public function destroy(Request $request): RedirectResponse
     {
+        $user = $request->user();
+        $sessionToken = $request->session()->get('device_token');
+
+        if ($user && is_string($sessionToken) && $user->active_session_token === $sessionToken) {
+            $user->forceFill(['active_session_token' => null])->save();
+        }
+
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

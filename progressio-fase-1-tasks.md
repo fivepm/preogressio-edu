@@ -76,8 +76,8 @@ Selesai jika: test lulus untuk OTP benar, salah, kedaluwarsa, lewat batas, dan k
 - [x] Jangan pakai "ingat saya" di versi 1.
 
 ## Tugas 6 — Satu akun satu device
-- [ ] Saat login: buat `Str::random(60)`, simpan di `users.active_session_token` dan di session.
-- [ ] Middleware `single.device` pada semua route peserta:
+- [x] Saat login: buat `Str::random(60)`, simpan di `users.active_session_token` dan di session.
+- [x] Middleware `single.device` pada semua route peserta:
 
 ```php
 if ($request->session()->get('device_token') !== $request->user()->active_session_token) {
@@ -88,8 +88,8 @@ if ($request->session()->get('device_token') !== $request->user()->active_sessio
 }
 ```
 
-- [ ] Untuk request AJAX, balas 401 dengan pesan yang sama.
-- [ ] Reset password juga mengganti token.
+- [x] Untuk request AJAX, balas 401 dengan pesan yang sama.
+- [x] Reset password juga mengganti token.
 
 Selesai jika: test dua sesi membuktikan sesi lama ditolak setelah login baru.
 

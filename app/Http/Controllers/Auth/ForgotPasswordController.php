@@ -10,6 +10,7 @@ use App\Services\OtpService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
@@ -114,6 +115,7 @@ class ForgotPasswordController extends Controller
 
         $user->forceFill([
             'password' => $validated['password'],
+            'active_session_token' => Str::random(60),
         ])->save();
 
         $request->session()->forget('otp_reset_email');
