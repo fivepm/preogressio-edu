@@ -17,6 +17,9 @@
         "@laravel/multiplex": "^0.4.1"
     },
     "dependencies": {
-        "gsap": "^3.15.1"
+        "gsap": "^3.15.1",
+        "katex": "^0.19.4",
+        "mathlive": "^0.112.1",
+        "quill": "^2.0.3"
     }
 }

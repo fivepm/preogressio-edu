@@ -5,14 +5,20 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\TryoutPackage;
+use App\Services\PackageCompositionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class PackageManagementController extends Controller
 {
+    public function __construct(
+        private readonly PackageCompositionService $compositionService,
+    ) {}
+
     public function index(): View
     {
         $packages = TryoutPackage::query()
@@ -20,14 +26,32 @@ class PackageManagementController extends Controller
             ->orderByDesc('created_at')
             ->get();
 
+        $summaries = [];
+        $incompletePublishedPackages = [];
+
+        foreach ($packages as $package) {
+            $summary = $this->compositionService->summary($package);
+            $summaries[$package->id] = $summary;
+
+            if ($package->isPublished() && ! $summary['can_publish']) {
+                $incompletePublishedPackages[] = [
+                    'package' => $package,
+                    'summary' => $summary,
+                ];
+            }
+        }
+
         return view('admin.packages.index', [
             'packages' => $packages,
+            'summaries' => $summaries,
+            'incompletePublishedPackages' => $incompletePublishedPackages,
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validatePackage($request);
+        $defaults = TryoutPackage::defaultPassingGrades($validated['type']);
 
         $slug = $this->generateUniqueSlug($validated['slug'] ?: $validated['name']);
 
@@ -36,6 +60,9 @@ class PackageManagementController extends Controller
             'slug' => $slug,
             'description' => $validated['description'],
             'type' => $validated['type'],
+            'passing_twk' => $validated['passing_twk'] ?? $defaults['passing_twk'],
+            'passing_tiu' => $validated['passing_tiu'] ?? $defaults['passing_tiu'],
+            'passing_tkp' => $validated['passing_tkp'] ?? $defaults['passing_tkp'],
             'price' => $validated['price'],
             'access_days' => $validated['access_days'],
             'status' => $validated['status'],
@@ -51,6 +78,11 @@ class PackageManagementController extends Controller
                 'name' => $package->name,
                 'price' => $package->price,
                 'access_days' => $package->access_days,
+                'passing_grades' => [
+                    'twk' => $package->passing_twk,
+                    'tiu' => $package->passing_tiu,
+                    'tkp' => $package->passing_tkp,
+                ],
                 'status' => $package->status,
             ],
         );
@@ -64,6 +96,7 @@ class PackageManagementController extends Controller
     {
         return view('admin.packages.edit', [
             'package' => $package,
+            'summary' => $this->compositionService->summary($package),
         ]);
     }
 
@@ -71,7 +104,27 @@ class PackageManagementController extends Controller
     {
         $validated = $this->validatePackage($request, $package);
 
-        $before = $package->only(['name', 'slug', 'type', 'price', 'access_days', 'status']);
+        if (! $package->isPublished() && $validated['status'] === TryoutPackage::STATUS_PUBLISHED) {
+            $summary = $this->compositionService->summary($package);
+            if (! $summary['can_publish']) {
+                throw ValidationException::withMessages([
+                    'status' => 'Paket belum dapat diterbitkan: '.implode(' ', $summary['reasons']),
+                ]);
+            }
+        }
+
+        $defaults = TryoutPackage::defaultPassingGrades($validated['type']);
+        $before = $package->only([
+            'name',
+            'slug',
+            'type',
+            'passing_twk',
+            'passing_tiu',
+            'passing_tkp',
+            'price',
+            'access_days',
+            'status',
+        ]);
         $slug = $this->generateUniqueSlug($validated['slug'] ?: $validated['name'], $package->id);
 
         $package->update([
@@ -79,6 +132,9 @@ class PackageManagementController extends Controller
             'slug' => $slug,
             'description' => $validated['description'],
             'type' => $validated['type'],
+            'passing_twk' => $validated['passing_twk'] ?? $package->passing_twk ?? $defaults['passing_twk'],
+            'passing_tiu' => $validated['passing_tiu'] ?? $package->passing_tiu ?? $defaults['passing_tiu'],
+            'passing_tkp' => $validated['passing_tkp'] ?? $package->passing_tkp ?? $defaults['passing_tkp'],
             'price' => $validated['price'],
             'access_days' => $validated['access_days'],
             'status' => $validated['status'],
@@ -92,7 +148,17 @@ class PackageManagementController extends Controller
             targetId: $package->id,
             metadata: [
                 'before' => $before,
-                'after' => $package->only(['name', 'slug', 'type', 'price', 'access_days', 'status']),
+                'after' => $package->only([
+                    'name',
+                    'slug',
+                    'type',
+                    'passing_twk',
+                    'passing_tiu',
+                    'passing_tkp',
+                    'price',
+                    'access_days',
+                    'status',
+                ]),
             ],
         );
 
@@ -133,11 +199,16 @@ class PackageManagementController extends Controller
     private function validatePackage(Request $request, ?TryoutPackage $package = null): array
     {
         $rawAccessDays = $request->input('access_days');
+        $normalizeIntOrNull = static fn ($val) => ($val === '' || $val === null) ? null : $val;
+
         $request->merge([
             'name' => trim((string) $request->input('name')),
             'slug' => trim((string) $request->input('slug')),
             'description' => trim((string) $request->input('description')) ?: null,
-            'access_days' => ($rawAccessDays === '' || $rawAccessDays === null) ? null : $rawAccessDays,
+            'access_days' => $normalizeIntOrNull($rawAccessDays),
+            'passing_twk' => $normalizeIntOrNull($request->input('passing_twk')),
+            'passing_tiu' => $normalizeIntOrNull($request->input('passing_tiu')),
+            'passing_tkp' => $normalizeIntOrNull($request->input('passing_tkp')),
         ]);
 
         return $request->validate([
@@ -151,6 +222,9 @@ class PackageManagementController extends Controller
             ],
             'description' => ['nullable', 'string', 'max:2000'],
             'type' => ['required', Rule::in([TryoutPackage::TYPE_CPNS, TryoutPackage::TYPE_KEDINASAN])],
+            'passing_twk' => ['nullable', 'integer', 'min:0', 'max:150'],
+            'passing_tiu' => ['nullable', 'integer', 'min:0', 'max:175'],
+            'passing_tkp' => ['nullable', 'integer', 'min:0', 'max:225'],
             'price' => ['required', 'integer', 'min:0', 'max:100000000'],
             'access_days' => ['nullable', 'integer', 'min:1', 'max:3650'],
             'status' => ['required', Rule::in([TryoutPackage::STATUS_DRAFT, TryoutPackage::STATUS_PUBLISHED])],
@@ -160,6 +234,9 @@ class PackageManagementController extends Controller
             'slug.unique' => 'Slug paket sudah digunakan.',
             'type.required' => 'Jenis paket wajib dipilih.',
             'type.in' => 'Jenis paket harus CPNS atau Sekolah Kedinasan.',
+            'passing_twk.integer' => 'Ambang batas TWK harus berupa angka.',
+            'passing_tiu.integer' => 'Ambang batas TIU harus berupa angka.',
+            'passing_tkp.integer' => 'Ambang batas TKP harus berupa angka.',
             'price.required' => 'Harga paket wajib diisi.',
             'price.integer' => 'Harga paket harus berupa angka bulat rupiah.',
             'price.min' => 'Harga paket tidak boleh negatif.',

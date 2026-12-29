@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\OperatorManagementController;
 use App\Http\Controllers\Admin\PackageManagementController;
+use App\Http\Controllers\Admin\PackageQuestionController;
 use App\Http\Controllers\Admin\TransactionManagementController;
 use App\Http\Controllers\Auth\CompleteProfileController;
 use App\Http\Controllers\Auth\EmailOtpVerificationController;
@@ -13,9 +14,12 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Operator\OperatorAuthController;
 use App\Http\Controllers\Operator\OperatorDashboardController;
+use App\Http\Controllers\Operator\QuestionController;
+use App\Http\Controllers\Operator\QuestionImportController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PackageCatalogController;
 use App\Http\Controllers\PaycraftWebhookController;
+use App\Http\Controllers\QuestionMediaController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -104,6 +108,13 @@ Route::prefix($adminPath)->name('admin.')->group(function () {
         Route::put('/packages/{package}', [PackageManagementController::class, 'update'])->name('packages.update');
         Route::delete('/packages/{package}', [PackageManagementController::class, 'destroy'])->name('packages.destroy');
 
+        Route::get('/packages/{package}/questions', [PackageQuestionController::class, 'edit'])->name('packages.questions.edit');
+        Route::post('/packages/{package}/questions', [PackageQuestionController::class, 'attach'])->name('packages.questions.attach');
+        Route::delete('/packages/{package}/questions/{question}', [PackageQuestionController::class, 'detach'])->name('packages.questions.detach');
+        Route::put('/packages/{package}/questions/reorder', [PackageQuestionController::class, 'reorder'])->name('packages.questions.reorder');
+        Route::post('/packages/{package}/publish', [PackageQuestionController::class, 'publish'])->name('packages.publish');
+        Route::post('/packages/{package}/unpublish', [PackageQuestionController::class, 'unpublish'])->name('packages.unpublish');
+
         Route::get('/transactions', [TransactionManagementController::class, 'index'])->name('transactions.index');
         Route::get('/transactions/{order}', [TransactionManagementController::class, 'show'])->name('transactions.show');
         Route::post('/transactions/{order}/approve-review', [TransactionManagementController::class, 'approveReview'])->name('transactions.approve-review');
@@ -111,6 +122,10 @@ Route::prefix($adminPath)->name('admin.')->group(function () {
         Route::patch('/entitlements/{entitlement}/revoke', [TransactionManagementController::class, 'revokeEntitlement'])->name('entitlements.revoke');
     });
 });
+
+Route::get('/media/soal/{question}/{slot}', [QuestionMediaController::class, 'show'])
+    ->where('slot', 'body|explanation|option-[A-E]')
+    ->name('question.media.show');
 
 $operatorPath = (string) config('progressio.operator.path', 'operator');
 Route::prefix($operatorPath)->name('operator.')->group(function () {
@@ -120,5 +135,19 @@ Route::prefix($operatorPath)->name('operator.')->group(function () {
     Route::middleware('operator.active')->group(function () {
         Route::get('/', [OperatorDashboardController::class, 'index'])->name('dashboard');
         Route::post('/logout', [OperatorAuthController::class, 'destroy'])->name('logout');
+
+        Route::get('/soal', [QuestionController::class, 'index'])->name('questions.index');
+        Route::get('/soal/tambah', [QuestionController::class, 'create'])->name('questions.create');
+        Route::post('/soal', [QuestionController::class, 'store'])->name('questions.store');
+        Route::get('/soal/import', [QuestionImportController::class, 'show'])->name('questions.import.show');
+        Route::get('/soal/import/template', [QuestionImportController::class, 'downloadTemplate'])->name('questions.import.template');
+        Route::post('/soal/import/preview', [QuestionImportController::class, 'preview'])->name('questions.import.preview');
+        Route::post('/soal/import/confirm', [QuestionImportController::class, 'confirm'])->name('questions.import.confirm');
+        Route::post('/soal/import/cancel', [QuestionImportController::class, 'cancel'])->name('questions.import.cancel');
+        Route::get('/soal/{question}/ubah', [QuestionController::class, 'edit'])->name('questions.edit');
+        Route::put('/soal/{question}', [QuestionController::class, 'update'])->name('questions.update');
+        Route::get('/soal/{question}/pratinjau', [QuestionController::class, 'preview'])->name('questions.preview');
+        Route::patch('/soal/{question}/arsipkan', [QuestionController::class, 'archive'])->name('questions.archive');
+        Route::delete('/soal/{question}', [QuestionController::class, 'destroy'])->name('questions.destroy');
     });
 });

@@ -1,6 +1,6 @@
 <x-auth.layout
     title="Kelola Paket Try Out"
-    description="Panel admin untuk membuat, mengubah, dan menerbitkan paket try out SKD."
+    description="Panel admin untuk membuat, menyusun soal, dan menerbitkan paket try out SKD."
     max-width="max-w-5xl"
 >
     <x-slot:headerActions>
@@ -27,12 +27,32 @@
             </x-auth.alert>
         @endif
 
+        @if (! empty($incompletePublishedPackages))
+            <x-auth.alert type="warning">
+                <p class="font-semibold">Perhatian: terdapat paket berstatus Terbit yang komposisi soalnya belum lengkap 30/35/45.</p>
+                <p class="mt-1 text-xs">
+                    Paket di bawah ini tidak diubah otomatis ke draft agar hak akses peserta yang sudah ada tetap aman. Silakan tinjau dan lengkapi soalnya secara manual:
+                </p>
+                <ul class="mt-2 list-disc space-y-1 pl-5 text-xs">
+                    @foreach ($incompletePublishedPackages as $item)
+                        <li>
+                            <strong>{{ $item['package']->name }}</strong>
+                            (TWK {{ $item['summary']['counts']['twk'] }}/30,
+                            TIU {{ $item['summary']['counts']['tiu'] }}/35,
+                            TKP {{ $item['summary']['counts']['tkp'] }}/45)
+                        </li>
+                    @endforeach
+                </ul>
+            </x-auth.alert>
+        @endif
+
         <x-auth.card
             title="Tambah Paket Try Out"
-            subtitle="Atur nama, jenis, harga rupiah (0 untuk gratis), masa aktif, dan status terbit paket."
+            subtitle="Paket baru dibuat sebagai Draft terlebih dahulu agar Anda dapat menyusun 110 soal (30 TWK, 35 TIU, 45 TKP) sebelum diterbitkan."
         >
             <form method="POST" action="{{ route('admin.packages.store') }}" data-loading-form class="space-y-4">
                 @csrf
+                <input type="hidden" name="status" value="draft">
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <x-auth.input
@@ -50,10 +70,10 @@
                     />
                 </div>
 
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                     <x-auth.select name="type" label="Jenis ujian" required>
-                        <option value="cpns" @selected(old('type', 'cpns') === 'cpns')>CPNS</option>
-                        <option value="kedinasan" @selected(old('type') === 'kedinasan')>Sekolah Kedinasan</option>
+                        <option value="cpns" @selected(old('type', 'cpns') === 'cpns')>CPNS (Default 65/80/166)</option>
+                        <option value="kedinasan" @selected(old('type') === 'kedinasan')>Sekolah Kedinasan (Default 65/80/156)</option>
                     </x-auth.select>
 
                     <x-auth.input
@@ -76,11 +96,33 @@
                         placeholder="Selamanya"
                         hint="Kosongkan agar akses berlaku selamanya."
                     />
+                </div>
 
-                    <x-auth.select name="status" label="Status" required>
-                        <option value="draft" @selected(old('status', 'draft') === 'draft')>Draft</option>
-                        <option value="published" @selected(old('status') === 'published')>Terbit</option>
-                    </x-auth.select>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    <x-auth.input
+                        name="passing_twk"
+                        label="Ambang batas TWK (opsional)"
+                        type="number"
+                        min="0"
+                        max="150"
+                        placeholder="Default: 65"
+                    />
+                    <x-auth.input
+                        name="passing_tiu"
+                        label="Ambang batas TIU (opsional)"
+                        type="number"
+                        min="0"
+                        max="175"
+                        placeholder="Default: 80"
+                    />
+                    <x-auth.input
+                        name="passing_tkp"
+                        label="Ambang batas TKP (opsional)"
+                        type="number"
+                        min="0"
+                        max="225"
+                        placeholder="CPNS 166 / Kedinasan 156"
+                    />
                 </div>
 
                 <div class="space-y-1.5">
@@ -101,7 +143,7 @@
 
                 <div class="pt-1 sm:w-fit">
                     <x-auth.button :full-width="false" loading-text="Menyimpan paket...">
-                        Simpan Paket
+                        Simpan Paket Draft
                     </x-auth.button>
                 </div>
             </form>
@@ -109,7 +151,7 @@
 
         <x-auth.card
             title="Daftar Paket Try Out"
-            subtitle="Kelola harga, masa aktif, dan status terbit paket yang tampil di katalog peserta."
+            subtitle="Kelola harga, ambang batas, susunan 110 soal, dan status terbit paket."
         >
             @if ($packages->isEmpty())
                 <p class="rounded-xl border border-line bg-mist px-4 py-6 text-center text-sm text-slate-body">
@@ -118,6 +160,7 @@
             @else
                 <div class="space-y-4">
                     @foreach ($packages as $package)
+                        @php($pkgSummary = $summaries[$package->id] ?? null)
                         <div class="rounded-xl border border-line bg-surface p-4 sm:p-5">
                             <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                                 <div class="space-y-1.5">
@@ -146,12 +189,29 @@
                                     <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-muted">
                                         <span>Harga: <strong class="font-semibold text-navy-ink tabular-nums">{{ $package->formattedPrice() }}</strong></span>
                                         <span>Masa aktif: <strong class="font-semibold text-navy-ink">{{ $package->accessLabel() }}</strong></span>
-                                        <span>Slug: <code class="text-navy-ink">{{ $package->slug }}</code></span>
+                                        <span class="tabular-nums">Ambang: <strong class="font-semibold text-navy-ink">{{ $package->passing_twk }}/{{ $package->passing_tiu }}/{{ $package->passing_tkp }}</strong></span>
+                                        @if ($pkgSummary)
+                                            <span class="tabular-nums">
+                                                Soal:
+                                                <strong class="font-semibold text-navy-ink">
+                                                    TWK {{ $pkgSummary['counts']['twk'] }}/30,
+                                                    TIU {{ $pkgSummary['counts']['tiu'] }}/35,
+                                                    TKP {{ $pkgSummary['counts']['tkp'] }}/45
+                                                </strong>
+                                            </span>
+                                        @endif
                                         <span class="tabular-nums">Order: {{ $package->orders_count }} | Akses: {{ $package->entitlements_count }}</span>
                                     </div>
                                 </div>
 
                                 <div class="flex flex-wrap items-center gap-2">
+                                    <a
+                                        href="{{ route('admin.packages.questions.edit', $package) }}"
+                                        class="inline-flex min-h-10 items-center justify-center rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-navy-dark dark:bg-yellow dark:text-navy dark:hover:bg-gold-deep"
+                                    >
+                                        Susun Soal
+                                    </a>
+
                                     <a
                                         href="{{ route('admin.packages.edit', $package) }}"
                                         class="inline-flex min-h-10 items-center justify-center rounded-lg border border-line px-4 py-2 text-sm font-semibold text-heading transition-colors hover:bg-mist"

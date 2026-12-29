@@ -36,6 +36,7 @@
     <meta name="twitter:description" content="{{ $meta['description'] ?? '' }}">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('head')
 </head>
 <body class="bg-surface text-navy-ink antialiased transition-colors duration-200 selection:bg-yellow/40 selection:text-navy">
     <a
