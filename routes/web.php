@@ -171,6 +171,10 @@ Route::prefix($adminPath)->name('admin.')->group(function () {
 Route::get('/media/paket/{package}/thumbnail', [PackageThumbnailController::class, 'show'])
     ->name('packages.thumbnail');
 
+Route::get('/media/soal/inline/{filename}', [QuestionMediaController::class, 'showInline'])
+    ->where('filename', '[A-Za-z0-9\-]+\.(jpg|png|webp)')
+    ->name('question.media.inline');
+
 Route::get('/media/soal/{question}/{slot}', [QuestionMediaController::class, 'show'])
     ->where('slot', 'body|explanation|option-[A-E]')
     ->name('question.media.show');
@@ -189,6 +193,7 @@ Route::prefix($operatorPath)->name('operator.')->group(function () {
             ->whereIn('subtest', ['twk', 'tiu', 'tkp'])
             ->name('questions.subtest');
         Route::get('/soal/tambah', [QuestionController::class, 'create'])->name('questions.create');
+        Route::post('/soal/media-inline', [QuestionController::class, 'uploadInlineMedia'])->name('questions.inline-media.store');
         Route::post('/soal', [QuestionController::class, 'store'])->name('questions.store');
         Route::patch('/soal/siap-dipakai-massal', [QuestionController::class, 'bulkMarkReady'])->name('questions.bulk-mark-ready');
         Route::get('/soal/import', [QuestionImportController::class, 'show'])->name('questions.import.show');

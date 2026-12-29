@@ -7,7 +7,9 @@ use App\Http\Requests\Operator\SaveQuestionRequest;
 use App\Models\Operator;
 use App\Models\Question;
 use App\Models\SubMaterial;
+use App\Services\QuestionMediaService;
 use App\Services\QuestionService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -18,7 +20,33 @@ class QuestionController extends Controller
 {
     public function __construct(
         private readonly QuestionService $questionService,
+        private readonly QuestionMediaService $mediaService,
     ) {}
+
+    public function uploadInlineMedia(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'image' => [
+                'required',
+                'file',
+                'image',
+                'mimes:'.implode(',', QuestionMediaService::ALLOWED_EXTENSIONS),
+                'max:'.QuestionMediaService::MAX_KB,
+            ],
+        ], [
+            'image.required' => 'Pilih file gambar yang akan disisipkan.',
+            'image.image' => 'File harus berupa gambar (JPG, PNG, atau WEBP).',
+            'image.mimes' => 'Format gambar harus JPG, PNG, atau WEBP.',
+            'image.max' => 'Ukuran gambar maksimal 2 MB.',
+        ]);
+
+        $path = $this->mediaService->store($validated['image'], QuestionMediaService::INLINE_FOLDER);
+
+        return response()->json([
+            'url' => QuestionMediaService::inlineUrlForPath($path),
+            'filename' => basename($path),
+        ], 201);
+    }
 
     public function index(Request $request): View
     {

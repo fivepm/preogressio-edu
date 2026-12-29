@@ -64,6 +64,8 @@
             enctype="multipart/form-data"
             data-question-form
             data-locked="{{ $isLockedByPublishedPackage ? 'true' : 'false' }}"
+            data-inline-upload-url="{{ route('operator.questions.inline-media.store') }}"
+            data-csrf-token="{{ csrf_token() }}"
             data-loading-form
             class="space-y-6"
         >
@@ -139,7 +141,14 @@
                         data-quill-placeholder="Tulis pertanyaan soal di sini. Contoh rumus: $\frac{3}{4} + 0{,}25 = 1$."
                     >
                         @unless ($isLockedByPublishedPackage)
-                            <div class="mb-1.5 flex justify-end">
+                            <div class="mb-1.5 flex flex-wrap justify-end gap-1.5">
+                                <button
+                                    type="button"
+                                    data-insert-inline-image
+                                    class="inline-flex items-center rounded-md border border-line bg-mist px-2.5 py-1 text-xs font-semibold text-heading transition-colors hover:bg-ice"
+                                >
+                                    Sisip Gambar
+                                </button>
                                 <button
                                     type="button"
                                     data-insert-formula
@@ -264,7 +273,14 @@
                                 data-quill-placeholder="Tulis isi opsi {{ $label }}..."
                             >
                                 @unless ($isLockedByPublishedPackage)
-                                    <div class="mb-1.5 flex justify-end">
+                                    <div class="mb-1.5 flex flex-wrap justify-end gap-1.5">
+                                        <button
+                                            type="button"
+                                            data-insert-inline-image
+                                            class="inline-flex items-center rounded-md border border-line bg-mist px-2.5 py-1 text-xs font-semibold text-heading transition-colors hover:bg-ice"
+                                        >
+                                            Sisip Gambar
+                                        </button>
                                         <button
                                             type="button"
                                             data-insert-formula
@@ -333,7 +349,14 @@
                             data-quill-placeholder="Tulis langkah pembahasan soal secara runtut..."
                         >
                             @unless ($isLockedByPublishedPackage)
-                                <div class="mb-1.5 flex justify-end">
+                                <div class="mb-1.5 flex flex-wrap justify-end gap-1.5">
+                                    <button
+                                        type="button"
+                                        data-insert-inline-image
+                                        class="inline-flex items-center rounded-md border border-line bg-mist px-2.5 py-1 text-xs font-semibold text-heading transition-colors hover:bg-ice"
+                                    >
+                                        Sisip Gambar
+                                    </button>
                                     <button
                                         type="button"
                                         data-insert-formula
@@ -397,7 +420,14 @@
                             data-quill-placeholder="Tulis inti kata kunci atau trik cepat menjawab soal ini..."
                         >
                             @unless ($isLockedByPublishedPackage)
-                                <div class="mb-1.5 flex justify-end">
+                                <div class="mb-1.5 flex flex-wrap justify-end gap-1.5">
+                                    <button
+                                        type="button"
+                                        data-insert-inline-image
+                                        class="inline-flex items-center rounded-md border border-line bg-mist px-2.5 py-1 text-xs font-semibold text-heading transition-colors hover:bg-ice"
+                                    >
+                                        Sisip Gambar
+                                    </button>
                                     <button
                                         type="button"
                                         data-insert-formula

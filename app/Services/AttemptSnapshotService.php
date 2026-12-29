@@ -129,11 +129,23 @@ class AttemptSnapshotService
             if (! empty($question['explanation_image']) && is_string($question['explanation_image'])) {
                 $paths[] = $question['explanation_image'];
             }
+            foreach (['body', 'explanation', 'key_master'] as $htmlField) {
+                if (! empty($question[$htmlField]) && is_string($question[$htmlField])) {
+                    foreach (QuestionMediaService::extractInlinePaths($question[$htmlField]) as $inlinePath) {
+                        $paths[] = $inlinePath;
+                    }
+                }
+            }
 
             $options = is_array($question['options'] ?? null) ? $question['options'] : [];
             foreach ($options as $option) {
                 if (! empty($option['image']) && is_string($option['image'])) {
                     $paths[] = $option['image'];
+                }
+                if (! empty($option['body']) && is_string($option['body'])) {
+                    foreach (QuestionMediaService::extractInlinePaths($option['body']) as $inlinePath) {
+                        $paths[] = $inlinePath;
+                    }
                 }
             }
         }

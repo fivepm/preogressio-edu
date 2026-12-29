@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Attempt;
+use App\Models\AttemptMediaReference;
 use App\Models\Entitlement;
 use App\Models\Operator;
 use App\Models\Question;
@@ -18,6 +20,24 @@ class QuestionMediaController extends Controller
         private readonly QuestionMediaService $mediaService,
     ) {}
 
+    public function showInline(Request $request, string $filename): BinaryFileResponse
+    {
+        $path = QuestionMediaService::inlinePathForFilename($filename);
+
+        if (! $this->canAccessInline($request, $path)) {
+            abort(403, 'Anda tidak memiliki izin untuk mengakses gambar soal ini.');
+        }
+
+        if (! $this->mediaService->exists($path)) {
+            abort(404);
+        }
+
+        return response()->file($this->mediaService->fullPath($path), [
+            'Cache-Control' => 'private, max-age=3600',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
     public function show(Request $request, Question $question, string $slot): BinaryFileResponse
     {
         if (! $this->canAccess($request, $question)) {
@@ -33,6 +53,86 @@ class QuestionMediaController extends Controller
             'Cache-Control' => 'private, max-age=3600',
             'X-Content-Type-Options' => 'nosniff',
         ]);
+    }
+
+    private function canAccessInline(Request $request, string $path): bool
+    {
+        if ($request->session()->get('admin_authenticated') === true) {
+            return true;
+        }
+
+        $operator = Auth::guard('operator')->user();
+        if ($operator instanceof Operator && $operator->is_active) {
+            return true;
+        }
+
+        $user = Auth::guard('web')->user();
+        if (! $user) {
+            return false;
+        }
+
+        $inlineUrl = QuestionMediaService::inlineUrlForPath($path);
+
+        // Cek apakah gambar direferensikan oleh attempt milik peserta ini.
+        $attemptIds = AttemptMediaReference::query()
+            ->where('path', $path)
+            ->pluck('attempt_id');
+
+        if ($attemptIds->isNotEmpty()) {
+            $userAttempts = Attempt::query()
+                ->whereIn('id', $attemptIds)
+                ->where('user_id', $user->id)
+                ->get();
+
+            foreach ($userAttempts as $attempt) {
+                if ($attempt->isFinished()) {
+                    return true;
+                }
+
+                // Saat ujian masih berlangsung, izinkan hanya jika gambar tampil di teks soal/opsi (bukan pembahasan/KEY MASTER).
+                foreach ($attempt->snapshotQuestions() as $q) {
+                    if (str_contains((string) ($q['body'] ?? ''), $inlineUrl)) {
+                        return true;
+                    }
+                    foreach ($q['options'] ?? [] as $opt) {
+                        if (str_contains((string) ($opt['body'] ?? ''), $inlineUrl)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Cadangan untuk peserta ber-entitlement aktif (hanya untuk gambar pada teks soal/opsi paket terbit).
+        $needle = '%'.$inlineUrl.'%';
+        $questionIds = Question::query()
+            ->where('body', 'like', $needle)
+            ->pluck('id')
+            ->merge(
+                QuestionOption::query()
+                    ->where('body', 'like', $needle)
+                    ->pluck('question_id')
+            )
+            ->unique();
+
+        if ($questionIds->isEmpty()) {
+            return false;
+        }
+
+        $publishedPackageIds = TryoutPackage::query()
+            ->where('status', TryoutPackage::STATUS_PUBLISHED)
+            ->whereHas('questions', fn ($q) => $q->whereIn('questions.id', $questionIds))
+            ->pluck('id');
+
+        if ($publishedPackageIds->isEmpty()) {
+            return false;
+        }
+
+        return Entitlement::query()
+            ->where('user_id', $user->id)
+            ->whereIn('package_id', $publishedPackageIds)
+            ->active()
+            ->exists();
     }
 
     private function canAccess(Request $request, Question $question): bool

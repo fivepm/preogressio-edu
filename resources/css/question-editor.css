@@ -97,6 +97,18 @@ html.dark .progressio-quill .ql-snow.ql-toolbar button.ql-active .ql-fill {
     text-align: left;
 }
 
+.progressio-quill .ql-editor img,
+.question-prose img {
+    max-width: 100%;
+    max-height: 20rem;
+    height: auto;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border-line);
+    margin: 0.5rem 0;
+    display: inline-block;
+    vertical-align: middle;
+}
+
 /* Panel pratinjau terisolasi tema terang/gelap */
 .preview-surface[data-preview-theme='light'] {
     --surface-page: #FFFFFF;

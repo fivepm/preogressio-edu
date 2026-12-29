@@ -65,12 +65,78 @@ function initQuestionForm() {
     if (!form) return;
 
     const isLocked = form.dataset.locked === 'true';
+    const inlineUploadUrl = form.dataset.inlineUploadUrl || '';
+    const csrfToken = form.dataset.csrfToken || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
     const subMaterialSelect = form.querySelector('[data-sub-material-select]');
     const twkTiuBlocks = Array.from(form.querySelectorAll('[data-mode-twk-tiu]'));
     const tkpBlocks = Array.from(form.querySelectorAll('[data-mode-tkp]'));
     const subtestBadge = form.querySelector('[data-active-subtest-badge]');
 
     const editors = new Map();
+
+    // Input file tersembunyi bersama untuk menyisipkan gambar di antara teks pada Quill
+    const inlineImagePicker = document.createElement('input');
+    inlineImagePicker.type = 'file';
+    inlineImagePicker.accept = '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp';
+    inlineImagePicker.className = 'hidden';
+    form.appendChild(inlineImagePicker);
+    let activeImageTarget = null;
+
+    const uploadAndInsertInlineImage = async (file, target) => {
+        if (!file || !target || !inlineUploadUrl) return;
+        const { quill, index, syncToInput, button } = target;
+        const originalLabel = button ? button.textContent : '';
+
+        if (button) {
+            button.disabled = true;
+            button.textContent = 'Mengunggah...';
+        }
+
+        try {
+            const body = new FormData();
+            body.append('image', file);
+
+            const res = await fetch(inlineUploadUrl, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': csrfToken,
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body,
+                credentials: 'same-origin',
+            });
+
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.url) {
+                const errMsg = data?.errors?.image?.[0] || data?.message || 'Gagal mengunggah gambar. Pastikan format JPG/PNG/WEBP maksimal 2 MB.';
+                window.alert(errMsg);
+                return;
+            }
+
+            const insertAt = typeof index === 'number' ? index : Math.max(0, quill.getLength() - 1);
+            quill.insertEmbed(insertAt, 'image', data.url, 'user');
+            quill.setSelection(insertAt + 1, 0, 'user');
+            syncToInput();
+        } catch {
+            window.alert('Koneksi gagal saat mengunggah gambar. Coba lagi.');
+        } finally {
+            if (button) {
+                button.disabled = false;
+                button.textContent = originalLabel || 'Sisip Gambar';
+            }
+        }
+    };
+
+    inlineImagePicker.addEventListener('change', async () => {
+        const file = inlineImagePicker.files?.[0];
+        const target = activeImageTarget;
+        inlineImagePicker.value = '';
+        activeImageTarget = null;
+        if (file && target) {
+            await uploadAndInsertInlineImage(file, target);
+        }
+    });
 
     // Modal Editor Rumus Visual (MathLive) seperti Equation Editor di MS Word
     const mathModal = document.getElementById('math-formula-modal');
@@ -183,7 +249,8 @@ function initQuestionForm() {
         const syncToInput = () => {
             const html = quill.root.innerHTML;
             const plain = quill.getText().trim();
-            hiddenInput.value = plain === '' ? '' : html;
+            const hasMedia = Boolean(quill.root.querySelector('img'));
+            hiddenInput.value = (plain === '' && !hasMedia) ? '' : html;
             updateLivePreview();
         };
 
@@ -197,6 +264,31 @@ function initQuestionForm() {
             const index = range ? range.index : lastSelectionIndex;
             openMathModal({ quill, index, syncToInput });
         });
+
+        const insertImageBtn = wrapper.querySelector('[data-insert-inline-image]');
+        insertImageBtn?.addEventListener('click', () => {
+            if (isLocked || !inlineUploadUrl) return;
+            const range = quill.getSelection();
+            const index = range ? range.index : lastSelectionIndex;
+            activeImageTarget = { quill, index, syncToInput, button: insertImageBtn };
+            inlineImagePicker.click();
+        });
+
+        // Tangkap tempel (paste) gambar langsung ke editor agar otomatis terunggah privat
+        if (!isLocked && inlineUploadUrl) {
+            quill.root.addEventListener('paste', (event) => {
+                const items = Array.from(event.clipboardData?.items || []);
+                const imageItem = items.find((item) => item.kind === 'file' && item.type.startsWith('image/'));
+                if (!imageItem) return;
+                const file = imageItem.getAsFile();
+                if (!file) return;
+
+                event.preventDefault();
+                const range = quill.getSelection();
+                const index = range ? range.index : lastSelectionIndex;
+                uploadAndInsertInlineImage(file, { quill, index, syncToInput, button: insertImageBtn });
+            });
+        }
     });
 
     const getActiveSubtest = () => {
