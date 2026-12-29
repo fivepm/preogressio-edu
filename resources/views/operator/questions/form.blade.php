@@ -1,0 +1,482 @@
+@php
+    $isEdit = $question !== null;
+    $pageTitle = $isEdit ? "Ubah Soal #{$question->id}" : 'Tambah Soal Baru';
+    $actionUrl = $isEdit ? route('operator.questions.update', $question) : route('operator.questions.store');
+    $existingOptions = $isEdit ? $question->options->keyBy('label') : collect();
+    $selectedSubMaterialId = (int) old('sub_material_id', $question?->sub_material_id ?? $subMaterials->first()?->id);
+    $selectedStatus = (string) old('status', $question?->status ?? \App\Models\Question::STATUS_DRAFT);
+    $selectedCorrect = (string) old('correct_option', $isEdit ? ($question->options->firstWhere('is_correct', true)?->label ?? '') : '');
+@endphp
+
+<x-auth.layout
+    :title="$pageTitle"
+    description="Editor bank soal Progressio Edu Solutions dengan dukungan rumus KaTeX, gambar privat, dan pratinjau peserta."
+    max-width="max-w-6xl"
+>
+    @push('head')
+        @vite(['resources/css/question-editor.css', 'resources/js/question-editor.js'])
+    @endpush
+
+    <x-slot:headerActions>
+        <a
+            href="{{ route('operator.questions.index') }}"
+            class="inline-flex min-h-10 items-center rounded-lg border border-line px-3.5 py-2 text-sm font-semibold text-heading transition-colors hover:bg-mist"
+        >
+            Kembali ke Bank Soal
+        </a>
+    </x-slot:headerActions>
+
+    <div class="space-y-6">
+        <x-operator.nav :active="$isEdit ? 'questions' : 'create'" />
+
+        @if (session('status'))
+            <x-auth.alert type="success">
+                {{ session('status') }}
+            </x-auth.alert>
+        @endif
+
+        @if (session('error'))
+            <x-auth.alert type="error">
+                {{ session('error') }}
+            </x-auth.alert>
+        @endif
+
+        @if ($errors->any())
+            <x-auth.alert type="error">
+                <p class="font-semibold">Periksa kembali isian soal:</p>
+                <ul class="mt-1.5 list-disc space-y-1 pl-5 text-xs">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </x-auth.alert>
+        @endif
+
+        @if ($isLockedByPublishedPackage)
+            <x-auth.alert type="warning">
+                Soal ini sedang dipakai di paket yang sudah terbit. Perubahan dan pengarsipan dikunci sampai admin mengembalikan paket terkait ke status draft.
+            </x-auth.alert>
+        @endif
+
+        <form
+            method="POST"
+            action="{{ $actionUrl }}"
+            enctype="multipart/form-data"
+            data-question-form
+            data-locked="{{ $isLockedByPublishedPackage ? 'true' : 'false' }}"
+            data-loading-form
+            class="space-y-6"
+        >
+            @csrf
+            @if ($isEdit)
+                @method('PUT')
+            @endif
+
+            <x-auth.card
+                :title="$pageTitle"
+                subtitle="Gunakan format teks atau rumus KaTeX ($...$ untuk sebaris, $$...$$ untuk blok). Draft boleh belum lengkap; status Siap Dipakai wajib lengkap."
+            >
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div class="space-y-1.5">
+                        <label for="sub_material_id" class="block text-sm font-semibold text-navy-ink">
+                            Sub Materi <span class="text-status-error-fg">*</span>
+                        </label>
+                        <select
+                            id="sub_material_id"
+                            name="sub_material_id"
+                            data-sub-material-select
+                            @disabled($isLockedByPublishedPackage)
+                            required
+                            class="w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-sm text-navy-ink focus:border-navy focus:outline-none dark:focus:border-yellow"
+                        >
+                            @foreach ($subMaterials->groupBy('subtest') as $subtestKey => $items)
+                                <optgroup label="{{ strtoupper($subtestKey) }}">
+                                    @foreach ($items as $item)
+                                        <option
+                                            value="{{ $item->id }}"
+                                            data-subtest="{{ $item->subtest }}"
+                                            @selected($selectedSubMaterialId === $item->id)
+                                        >
+                                            {{ strtoupper($item->subtest) }} - {{ $item->name }}
+                                        </option>
+                                    @endforeach
+                                </optgroup>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label for="status" class="block text-sm font-semibold text-navy-ink">
+                            Status Soal <span class="text-status-error-fg">*</span>
+                        </label>
+                        <select
+                            id="status"
+                            name="status"
+                            @disabled($isLockedByPublishedPackage)
+                            required
+                            class="w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-sm text-navy-ink focus:border-navy focus:outline-none dark:focus:border-yellow"
+                        >
+                            <option value="draft" @selected($selectedStatus === 'draft')>Draft (boleh belum lengkap)</option>
+                            <option value="ready" @selected($selectedStatus === 'ready')>Siap Dipakai (wajib lengkap)</option>
+                            <option value="archived" @selected($selectedStatus === 'archived')>Diarsipkan</option>
+                        </select>
+                    </div>
+                </div>
+
+                {{-- Isi Soal --}}
+                <div class="mt-6 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label for="question-body-input" class="text-sm font-semibold text-navy-ink">
+                            Teks Soal
+                            <span data-active-subtest-badge class="ml-1.5 rounded bg-mist px-2 py-0.5 text-xs font-bold text-heading">TWK</span>
+                        </label>
+                    </div>
+
+                    <div
+                        class="progressio-quill"
+                        data-quill-wrapper
+                        data-quill-input="question-body-input"
+                        data-quill-placeholder="Tulis pertanyaan soal di sini. Contoh rumus: $\frac{3}{4} + 0{,}25 = 1$."
+                    >
+                        @unless ($isLockedByPublishedPackage)
+                            <div class="mb-1.5 flex justify-end">
+                                <button
+                                    type="button"
+                                    data-insert-formula
+                                    class="inline-flex items-center rounded-md border border-line bg-mist px-2.5 py-1 text-xs font-semibold text-heading transition-colors hover:bg-ice"
+                                >
+                                    Sisip Rumus KaTeX
+                                </button>
+                            </div>
+                        @endunless
+                        <div data-quill-editor></div>
+                    </div>
+                    <textarea id="question-body-input" name="body" class="hidden">{{ old('body', $question?->body) }}</textarea>
+                </div>
+
+                {{-- Gambar Soal --}}
+                <div class="mt-4 rounded-xl border border-line bg-mist p-4">
+                    <label for="image" class="block text-sm font-semibold text-navy-ink">
+                        Gambar Soal (opsional, JPG/PNG/WEBP maksimal 2 MB)
+                    </label>
+                    <input
+                        id="image"
+                        type="file"
+                        name="image"
+                        accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                        data-image-input="body"
+                        data-existing-url="{{ $question?->image ? route('question.media.show', [$question, 'body']) : '' }}"
+                        @disabled($isLockedByPublishedPackage)
+                        class="mt-2 block w-full text-sm text-slate-body file:mr-3 file:rounded-lg file:border-0 file:bg-navy file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-white dark:file:bg-yellow dark:file:text-navy"
+                    >
+                    @if ($question?->image)
+                        <div class="mt-3 flex flex-wrap items-center gap-4">
+                            <img
+                                src="{{ route('question.media.show', [$question, 'body']) }}"
+                                alt="Gambar soal saat ini"
+                                class="max-h-36 rounded-lg border border-line bg-surface object-contain"
+                            >
+                            @unless ($isLockedByPublishedPackage)
+                                <label class="inline-flex items-center gap-2 text-xs font-semibold text-status-error-fg">
+                                    <input
+                                        type="checkbox"
+                                        name="remove_image"
+                                        value="1"
+                                        data-remove-image-checkbox="body"
+                                        class="h-4 w-4 rounded border-line"
+                                    >
+                                    Hapus gambar soal saat disimpan
+                                </label>
+                            @endunless
+                        </div>
+                    @endif
+                </div>
+            </x-auth.card>
+
+            {{-- 5 Opsi Jawaban --}}
+            <x-auth.card
+                title="Pilihan Jawaban (A sampai E)"
+                subtitle="Untuk TWK dan TIU, pilih tepat satu kunci jawaban. Untuk TKP, isi poin 1 sampai 5 masing-masing satu kali."
+            >
+                <div class="space-y-4">
+                    @foreach (\App\Models\QuestionOption::LABELS as $label)
+                        @php
+                            $opt = $existingOptions->get($label);
+                            $optBody = old("options.{$label}.body", $opt?->body);
+                            $optPoint = old("options.{$label}.tkp_point", $opt?->tkp_point);
+                        @endphp
+                        <div class="rounded-xl border border-line bg-surface p-4">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-navy font-display text-sm font-bold text-white dark:bg-yellow dark:text-navy">
+                                        {{ $label }}
+                                    </span>
+                                    <span class="text-sm font-semibold text-heading">Opsi {{ $label }}</span>
+                                </div>
+
+                                {{-- Mode TWK/TIU: radio kunci --}}
+                                <label data-mode-twk-tiu class="inline-flex items-center gap-2 rounded-lg border border-line bg-mist px-3 py-1.5 text-xs font-semibold text-navy-ink">
+                                    <input
+                                        type="radio"
+                                        name="correct_option"
+                                        value="{{ $label }}"
+                                        @checked($selectedCorrect === $label)
+                                        @disabled($isLockedByPublishedPackage)
+                                        class="h-4 w-4"
+                                    >
+                                    Kunci Jawaban Benar
+                                </label>
+
+                                {{-- Mode TKP: poin 1-5 --}}
+                                <div data-mode-tkp class="hidden flex items-center gap-2">
+                                    <label for="tkp-point-{{ $label }}" class="text-xs font-semibold text-navy-ink">
+                                        Poin TKP
+                                    </label>
+                                    <select
+                                        id="tkp-point-{{ $label }}"
+                                        name="options[{{ $label }}][tkp_point]"
+                                        @disabled($isLockedByPublishedPackage)
+                                        class="rounded-lg border border-line bg-mist px-3 py-1.5 text-xs font-semibold text-navy-ink"
+                                    >
+                                        <option value="">Pilih</option>
+                                        @for ($pt = 5; $pt >= 1; $pt--)
+                                            <option value="{{ $pt }}" @selected((string) $optPoint === (string) $pt)>
+                                                {{ $pt }} poin
+                                            </option>
+                                        @endfor
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div
+                                class="progressio-quill progressio-quill--compact mt-3"
+                                data-quill-wrapper
+                                data-quill-compact="true"
+                                data-quill-input="option-body-{{ $label }}"
+                                data-quill-placeholder="Tulis isi opsi {{ $label }}..."
+                            >
+                                <div data-quill-editor></div>
+                            </div>
+                            <textarea id="option-body-{{ $label }}" name="options[{{ $label }}][body]" class="hidden">{{ $optBody }}</textarea>
+
+                            <div class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                                <input
+                                    type="file"
+                                    name="options[{{ $label }}][image]"
+                                    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                                    data-image-input="option-{{ $label }}"
+                                    data-existing-url="{{ $opt?->image ? route('question.media.show', [$question, 'option-'.$label]) : '' }}"
+                                    @disabled($isLockedByPublishedPackage)
+                                    class="block text-xs text-slate-body file:mr-3 file:rounded-md file:border-0 file:bg-mist file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-heading"
+                                >
+
+                                @if ($opt?->image)
+                                    <div class="flex items-center gap-3">
+                                        <img
+                                            src="{{ route('question.media.show', [$question, 'option-'.$label]) }}"
+                                            alt="Gambar opsi {{ $label }}"
+                                            class="max-h-16 rounded border border-line object-contain"
+                                        >
+                                        @unless ($isLockedByPublishedPackage)
+                                            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-status-error-fg">
+                                                <input
+                                                    type="checkbox"
+                                                    name="options[{{ $label }}][remove_image]"
+                                                    value="1"
+                                                    data-remove-image-checkbox="option-{{ $label }}"
+                                                    class="h-3.5 w-3.5 rounded border-line"
+                                                >
+                                                Hapus
+                                            </label>
+                                        @endunless
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </x-auth.card>
+
+            {{-- Pembahasan & KEY MASTER --}}
+            <x-auth.card
+                title="Pembahasan dan KEY MASTER"
+                subtitle="Pembahasan lengkap untuk dipelajari peserta setelah ujian, dan KEY MASTER sebagai inti jawaban cepat khas Progressio."
+            >
+                <div class="space-y-5">
+                    <div class="space-y-2">
+                        <label for="question-explanation-input" class="block text-sm font-semibold text-navy-ink">
+                            Pembahasan Lengkap
+                        </label>
+                        <div
+                            class="progressio-quill"
+                            data-quill-wrapper
+                            data-quill-input="question-explanation-input"
+                            data-quill-placeholder="Tulis langkah pembahasan soal secara runtut..."
+                        >
+                            @unless ($isLockedByPublishedPackage)
+                                <div class="mb-1.5 flex justify-end">
+                                    <button
+                                        type="button"
+                                        data-insert-formula
+                                        class="inline-flex items-center rounded-md border border-line bg-mist px-2.5 py-1 text-xs font-semibold text-heading transition-colors hover:bg-ice"
+                                    >
+                                        Sisip Rumus KaTeX
+                                    </button>
+                                </div>
+                            @endunless
+                            <div data-quill-editor></div>
+                        </div>
+                        <textarea id="question-explanation-input" name="explanation" class="hidden">{{ old('explanation', $question?->explanation) }}</textarea>
+                    </div>
+
+                    <div class="rounded-xl border border-line bg-mist p-4">
+                        <label for="explanation_image" class="block text-sm font-semibold text-navy-ink">
+                            Gambar Pembahasan (opsional, JPG/PNG/WEBP maksimal 2 MB)
+                        </label>
+                        <input
+                            id="explanation_image"
+                            type="file"
+                            name="explanation_image"
+                            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                            data-image-input="explanation"
+                            data-existing-url="{{ $question?->explanation_image ? route('question.media.show', [$question, 'explanation']) : '' }}"
+                            @disabled($isLockedByPublishedPackage)
+                            class="mt-2 block w-full text-sm text-slate-body file:mr-3 file:rounded-lg file:border-0 file:bg-navy file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-white dark:file:bg-yellow dark:file:text-navy"
+                        >
+                        @if ($question?->explanation_image)
+                            <div class="mt-3 flex flex-wrap items-center gap-4">
+                                <img
+                                    src="{{ route('question.media.show', [$question, 'explanation']) }}"
+                                    alt="Gambar pembahasan saat ini"
+                                    class="max-h-36 rounded-lg border border-line bg-surface object-contain"
+                                >
+                                @unless ($isLockedByPublishedPackage)
+                                    <label class="inline-flex items-center gap-2 text-xs font-semibold text-status-error-fg">
+                                        <input
+                                            type="checkbox"
+                                            name="remove_explanation_image"
+                                            value="1"
+                                            data-remove-image-checkbox="explanation"
+                                            class="h-4 w-4 rounded border-line"
+                                        >
+                                        Hapus gambar pembahasan saat disimpan
+                                    </label>
+                                @endunless
+                            </div>
+                        @endif
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="question-key-master-input" class="block text-sm font-semibold text-navy-ink">
+                            KEY MASTER (Jawaban Cepat Progressio)
+                        </label>
+                        <div
+                            class="progressio-quill progressio-quill--compact"
+                            data-quill-wrapper
+                            data-quill-compact="true"
+                            data-quill-input="question-key-master-input"
+                            data-quill-placeholder="Tulis inti kata kunci atau trik cepat menjawab soal ini..."
+                        >
+                            <div data-quill-editor></div>
+                        </div>
+                        <textarea id="question-key-master-input" name="key_master" class="hidden">{{ old('key_master', $question?->key_master) }}</textarea>
+                    </div>
+                </div>
+
+                @unless ($isLockedByPublishedPackage)
+                    <div class="mt-6 flex flex-wrap items-center gap-3">
+                        <x-auth.button :full-width="false" loading-text="Menyimpan soal...">
+                            {{ $isEdit ? 'Simpan Perubahan' : 'Simpan Soal' }}
+                        </x-auth.button>
+                        @if ($isEdit)
+                            <a
+                                href="{{ route('operator.questions.preview', $question) }}"
+                                class="inline-flex min-h-11 items-center justify-center rounded-lg border border-line px-4 py-2.5 text-sm font-semibold text-heading transition-colors hover:bg-mist"
+                            >
+                                Buka Halaman Pratinjau Penuh
+                            </a>
+                        @endif
+                    </div>
+                @endunless
+            </x-auth.card>
+        </form>
+
+        {{-- Pratinjau Live Tampilan Peserta (Terang & Gelap) --}}
+        <x-auth.card
+            title="Pratinjau Tampilan Peserta"
+            subtitle="Periksa keterbacaan soal, rumus KaTeX, gambar, dan opsi pada tema terang maupun tema gelap."
+        >
+            <div data-preview-theme-root data-live-preview class="space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-semibold text-slate-muted">Mode pratinjau:</span>
+                    <div class="inline-flex rounded-lg border border-line bg-mist p-1">
+                        <button
+                            type="button"
+                            data-preview-theme-btn="light"
+                            aria-pressed="true"
+                            class="rounded-md px-3 py-1.5 text-xs font-semibold transition-colors"
+                        >
+                            Tema Terang
+                        </button>
+                        <button
+                            type="button"
+                            data-preview-theme-btn="dark"
+                            aria-pressed="false"
+                            class="rounded-md px-3 py-1.5 text-xs font-semibold transition-colors"
+                        >
+                            Tema Gelap
+                        </button>
+                    </div>
+                </div>
+
+                <div
+                    data-preview-surface
+                    data-preview-theme="light"
+                    class="preview-surface rounded-2xl border p-5 transition-colors sm:p-6"
+                >
+                    <div class="flex flex-wrap items-center gap-2 border-b pb-3" style="border-color: var(--border-line);">
+                        <span data-preview-subtest class="rounded-md bg-navy px-2.5 py-1 text-xs font-bold text-white">TWK</span>
+                        <span data-preview-submaterial class="text-xs font-semibold" style="color: var(--fg-muted);">-</span>
+                    </div>
+
+                    <div class="mt-4 space-y-3">
+                        <div data-preview-body class="question-prose text-sm leading-relaxed" style="color: var(--fg-ink);"></div>
+                        <img data-preview-body-image alt="Pratinjau gambar soal" class="hidden max-h-64 rounded-xl border object-contain" style="border-color: var(--border-line);">
+                    </div>
+
+                    <div class="mt-5 space-y-2.5">
+                        @foreach (\App\Models\QuestionOption::LABELS as $label)
+                            <div
+                                data-preview-option-row="{{ $label }}"
+                                class="cat-option flex items-start gap-3 rounded-xl border p-3.5"
+                                style="border-color: var(--border-line); background-color: var(--surface-card);"
+                            >
+                                <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-navy text-xs font-bold text-white">
+                                    {{ $label }}
+                                </span>
+                                <div class="min-w-0 flex-1 space-y-2">
+                                    <div data-preview-option-body="{{ $label }}" class="question-prose text-sm" style="color: var(--fg-ink);"></div>
+                                    <img data-preview-option-image="{{ $label }}" alt="Pratinjau gambar opsi {{ $label }}" class="hidden max-h-40 rounded-lg border object-contain" style="border-color: var(--border-line);">
+                                </div>
+                                <span data-preview-option-meta="{{ $label }}" class="hidden shrink-0 rounded-md bg-yellow px-2 py-0.5 text-xs font-bold text-navy"></span>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <div class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+                        <div class="rounded-xl border p-4" style="border-color: var(--border-line); background-color: var(--surface-mist);">
+                            <p class="font-display text-xs font-bold" style="color: var(--fg-heading);">Pembahasan</p>
+                            <div data-preview-explanation class="question-prose mt-2 text-sm" style="color: var(--fg-body);"></div>
+                            <img data-preview-explanation-image alt="Pratinjau gambar pembahasan" class="mt-3 hidden max-h-48 rounded-lg border object-contain" style="border-color: var(--border-line);">
+                        </div>
+
+                        <div class="rounded-xl border p-4" style="border-color: #F4A93C; background-color: var(--surface-cream);">
+                            <p class="font-display text-xs font-bold" style="color: var(--fg-heading);">KEY MASTER</p>
+                            <div data-preview-key-master class="question-prose mt-2 text-sm" style="color: var(--fg-ink);"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </x-auth.card>
+    </div>
+</x-auth.layout>

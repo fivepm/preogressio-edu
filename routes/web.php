@@ -13,9 +13,11 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Operator\OperatorAuthController;
 use App\Http\Controllers\Operator\OperatorDashboardController;
+use App\Http\Controllers\Operator\QuestionController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PackageCatalogController;
 use App\Http\Controllers\PaycraftWebhookController;
+use App\Http\Controllers\QuestionMediaController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -112,6 +114,10 @@ Route::prefix($adminPath)->name('admin.')->group(function () {
     });
 });
 
+Route::get('/media/soal/{question}/{slot}', [QuestionMediaController::class, 'show'])
+    ->where('slot', 'body|explanation|option-[A-E]')
+    ->name('question.media.show');
+
 $operatorPath = (string) config('progressio.operator.path', 'operator');
 Route::prefix($operatorPath)->name('operator.')->group(function () {
     Route::get('/login', [OperatorAuthController::class, 'create'])->name('login');
@@ -120,5 +126,14 @@ Route::prefix($operatorPath)->name('operator.')->group(function () {
     Route::middleware('operator.active')->group(function () {
         Route::get('/', [OperatorDashboardController::class, 'index'])->name('dashboard');
         Route::post('/logout', [OperatorAuthController::class, 'destroy'])->name('logout');
+
+        Route::get('/soal', [QuestionController::class, 'index'])->name('questions.index');
+        Route::get('/soal/tambah', [QuestionController::class, 'create'])->name('questions.create');
+        Route::post('/soal', [QuestionController::class, 'store'])->name('questions.store');
+        Route::get('/soal/{question}/ubah', [QuestionController::class, 'edit'])->name('questions.edit');
+        Route::put('/soal/{question}', [QuestionController::class, 'update'])->name('questions.update');
+        Route::get('/soal/{question}/pratinjau', [QuestionController::class, 'preview'])->name('questions.preview');
+        Route::patch('/soal/{question}/arsipkan', [QuestionController::class, 'archive'])->name('questions.archive');
+        Route::delete('/soal/{question}', [QuestionController::class, 'destroy'])->name('questions.destroy');
     });
 });
