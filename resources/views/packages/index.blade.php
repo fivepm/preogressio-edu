@@ -15,15 +15,28 @@
         </div>
 
         @if ($packages->isEmpty())
-            <x-auth.card title="Belum Ada Paket Tersedia">
-                <p class="text-sm text-slate-body">
-                    Paket try out sedang disiapkan oleh tim Progressio. Silakan cek kembali dalam waktu dekat.
-                </p>
+            <x-auth.card title="{{ ! empty($hasOwnedPackages) ? 'Semua Paket Sudah Dimiliki' : 'Belum Ada Paket Tersedia' }}">
+                @if (! empty($hasOwnedPackages))
+                    <p class="text-sm text-slate-body">
+                        Semua paket try out yang tersedia saat ini sudah kamu miliki. Buka halaman Paket Try Out Saya untuk mulai berlatih.
+                    </p>
+                    <div class="mt-5">
+                        <a
+                            href="{{ route('packages.mine') }}"
+                            class="inline-flex min-h-11 items-center justify-center rounded-lg bg-navy px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-dark dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep"
+                        >
+                            Buka Paket Try Out Saya
+                        </a>
+                    </div>
+                @else
+                    <p class="text-sm text-slate-body">
+                        Paket try out sedang disiapkan oleh tim Progressio. Silakan cek kembali dalam waktu dekat.
+                    </p>
+                @endif
             </x-auth.card>
         @else
             <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                 @foreach ($packages as $package)
-                    @php($hasAccess = in_array($package->id, $activePackageIds, true))
                     @php($thumbnailUrl = $package->thumbnailUrl())
                     <article class="group flex flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
                         {{-- Thumbnail Foto Paket --}}
@@ -59,7 +72,7 @@
                                 <span class="inline-flex items-center rounded-md bg-navy/90 px-2.5 py-0.5 text-[11px] font-bold text-white shadow-xs backdrop-blur-xs">
                                     {{ $package->typeLabel() }}
                                 </span>
-                                @if (! $hasAccess && $package->isFree())
+                                @if ($package->isFree())
                                     <span class="inline-flex items-center rounded-md bg-yellow px-2.5 py-0.5 text-[11px] font-bold text-navy shadow-xs">
                                         Gratis
                                     </span>
@@ -92,9 +105,9 @@
 
                                 <a
                                     href="{{ route('packages.show', $package) }}"
-                                    class="inline-flex min-h-11 w-full items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors {{ $hasAccess ? 'border border-line bg-transparent text-heading hover:bg-mist' : 'bg-navy text-white hover:bg-navy-dark dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep' }}"
+                                    class="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-navy px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-dark dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep"
                                 >
-                                    {{ $hasAccess ? 'Buka Paket' : 'Selengkapnya' }}
+                                    Selengkapnya
                                 </a>
                             </div>
                         </div>

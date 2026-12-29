@@ -163,14 +163,16 @@ class UserPortalUiAndThumbnailTest extends TestCase
             'ends_at' => null,
         ]);
 
-        // Katalog Paket: tanpa badge "Akses Aktif", tombol "Buka Paket" dan "Selengkapnya"
+        // Katalog Paket: hanya menampilkan paket yang belum dimiliki dengan tombol "Selengkapnya"
         $this->actingAs($user, 'web')
             ->withSession(['device_token' => $user->active_session_token])
             ->get(route('packages.index'))
             ->assertOk()
             ->assertSee('Paket Try Out Saya')
-            ->assertSee('Buka Paket')
+            ->assertSee('Paket Belum Dibeli')
             ->assertSee('Selengkapnya')
+            ->assertDontSee('Paket Berbayar Dimiliki')
+            ->assertDontSee('Paket Gratis Dimiliki')
             ->assertDontSee('Akses Aktif')
             ->assertDontSee('Lihat Detail Paket')
             ->assertDontSee('Pilih Paket');

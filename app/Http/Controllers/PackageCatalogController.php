@@ -29,20 +29,21 @@ class PackageCatalogController extends Controller
     public function index(Request $request): View
     {
         $user = $request->user();
-        $packages = TryoutPackage::query()
-            ->published()
-            ->orderBy('price')
-            ->orderBy('name')
-            ->get();
-
         $activePackageIds = $user->entitlements()
             ->active()
             ->pluck('package_id')
             ->all();
 
+        $packages = TryoutPackage::query()
+            ->published()
+            ->when($activePackageIds !== [], fn ($q) => $q->whereNotIn('id', $activePackageIds))
+            ->orderBy('price')
+            ->orderBy('name')
+            ->get();
+
         return view('packages.index', [
             'packages' => $packages,
-            'activePackageIds' => $activePackageIds,
+            'hasOwnedPackages' => $activePackageIds !== [],
         ]);
     }
 
