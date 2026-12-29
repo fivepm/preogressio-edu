@@ -94,14 +94,14 @@ if ($request->session()->get('device_token') !== $request->user()->active_sessio
 Selesai jika: test dua sesi membuktikan sesi lama ditolak setelah login baru.
 
 ## Tugas 7 — Admin dan operator soal
-- [ ] Admin (tanpa tabel): route di bawah `config('progressio.admin.path')`. Cek username dengan
+- [x] Admin (tanpa tabel): route di bawah `config('progressio.admin.path')`. Cek username dengan
       `hash_equals`, password dengan `Hash::check`. Simpan penanda di session setelah regenerate.
       Buat middleware `admin`.
-- [ ] Jika username atau hash kosong, login admin harus selalu ditolak.
-- [ ] Operator: guard `operator` + provider di `config/auth.php`, route di bawah path operator.
+- [x] Jika username atau hash kosong, login admin harus selalu ditolak.
+- [x] Operator: guard `operator` + provider di `config/auth.php`, route di bawah path operator.
       Tolak akun `is_active = false`, termasuk yang sedang login.
-- [ ] Halaman admin untuk membuat, menonaktifkan, dan reset password operator.
-- [ ] Turnstile dan rate limit di kedua form login.
+- [x] Halaman admin untuk membuat, menonaktifkan, dan reset password operator.
+- [x] Turnstile dan rate limit di kedua form login.
 
 Buat hash admin: `php artisan tinker --execute="echo Hash::make('password-kamu');"`
 

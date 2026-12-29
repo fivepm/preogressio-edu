@@ -1,9 +1,13 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\Admin\OperatorManagementController;
 use App\Http\Controllers\Auth\EmailOtpVerificationController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Operator\OperatorAuthController;
+use App\Http\Controllers\Operator\OperatorDashboardController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -48,3 +52,29 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [LoginController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
+
+$adminPath = (string) config('progressio.admin.path', 'admin');
+Route::prefix($adminPath)->name('admin.')->group(function () {
+    Route::get('/login', [AdminAuthController::class, 'create'])->name('login');
+    Route::post('/login', [AdminAuthController::class, 'store'])->name('login.store');
+
+    Route::middleware('admin')->group(function () {
+        Route::get('/', fn () => redirect()->route('admin.operators.index'))->name('home');
+        Route::post('/logout', [AdminAuthController::class, 'destroy'])->name('logout');
+        Route::get('/operators', [OperatorManagementController::class, 'index'])->name('operators.index');
+        Route::post('/operators', [OperatorManagementController::class, 'store'])->name('operators.store');
+        Route::patch('/operators/{operator}/toggle-active', [OperatorManagementController::class, 'toggleActive'])->name('operators.toggle');
+        Route::patch('/operators/{operator}/reset-password', [OperatorManagementController::class, 'resetPassword'])->name('operators.reset-password');
+    });
+});
+
+$operatorPath = (string) config('progressio.operator.path', 'operator');
+Route::prefix($operatorPath)->name('operator.')->group(function () {
+    Route::get('/login', [OperatorAuthController::class, 'create'])->name('login');
+    Route::post('/login', [OperatorAuthController::class, 'store'])->name('login.store');
+
+    Route::middleware('operator.active')->group(function () {
+        Route::get('/', [OperatorDashboardController::class, 'index'])->name('dashboard');
+        Route::post('/logout', [OperatorAuthController::class, 'destroy'])->name('logout');
+    });
+});
