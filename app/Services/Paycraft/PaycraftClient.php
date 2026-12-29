@@ -138,10 +138,15 @@ class PaycraftClient
         }
 
         if ($response->failed()) {
+            $body = $response->json();
+            $sanitizedBody = is_array($body) ? $this->sanitizeForStorage($body) : null;
+
             Log::warning('Permintaan Paycraft mengembalikan status gagal.', [
                 'method' => $method,
                 'endpoint' => $endpoint,
                 'status' => $response->status(),
+                'provider_message' => is_array($sanitizedBody) ? ($sanitizedBody['message'] ?? null) : null,
+                'provider_errors' => is_array($sanitizedBody) ? ($sanitizedBody['error'] ?? $sanitizedBody['errors'] ?? null) : null,
             ]);
 
             throw new PaycraftException(
