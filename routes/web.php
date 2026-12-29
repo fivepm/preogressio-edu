@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\EntitlementManagementController;
 use App\Http\Controllers\Admin\OperatorManagementController;
 use App\Http\Controllers\Admin\PackageManagementController;
 use App\Http\Controllers\Admin\PackageQuestionController;
+use App\Http\Controllers\Admin\PromoCodeManagementController;
 use App\Http\Controllers\Admin\SubMaterialManagementController;
 use App\Http\Controllers\Admin\TransactionManagementController;
 use App\Http\Controllers\Auth\CompleteProfileController;
@@ -85,6 +86,7 @@ Route::middleware(['auth', 'single.device'])->group(function () {
         Route::get('/paket', [PackageCatalogController::class, 'index'])->name('packages.index');
         Route::get('/paket-saya', [PackageCatalogController::class, 'myPackages'])->name('packages.mine');
         Route::get('/paket/{package:slug}', [PackageCatalogController::class, 'show'])->name('packages.show');
+        Route::post('/paket/{package:slug}/cek-promo', [PackageCatalogController::class, 'checkPromo'])->name('packages.promo.check');
         Route::post('/paket/{package:slug}/checkout', [PackageCatalogController::class, 'checkout'])->name('packages.checkout');
         Route::post('/paket/{package:slug}/mulai', [ExamController::class, 'start'])->name('exam.start');
 
@@ -146,6 +148,13 @@ Route::prefix($adminPath)->name('admin.')->group(function () {
         Route::post('/sub-materials', [SubMaterialManagementController::class, 'store'])->name('sub-materials.store');
         Route::put('/sub-materials/{subMaterial}', [SubMaterialManagementController::class, 'update'])->name('sub-materials.update');
         Route::delete('/sub-materials/{subMaterial}', [SubMaterialManagementController::class, 'destroy'])->name('sub-materials.destroy');
+
+        Route::get('/promo-codes', [PromoCodeManagementController::class, 'index'])->name('promo-codes.index');
+        Route::post('/promo-codes', [PromoCodeManagementController::class, 'store'])->name('promo-codes.store');
+        Route::get('/promo-codes/{promoCode}/edit', [PromoCodeManagementController::class, 'edit'])->name('promo-codes.edit');
+        Route::put('/promo-codes/{promoCode}', [PromoCodeManagementController::class, 'update'])->name('promo-codes.update');
+        Route::patch('/promo-codes/{promoCode}/toggle-active', [PromoCodeManagementController::class, 'toggleActive'])->name('promo-codes.toggle');
+        Route::delete('/promo-codes/{promoCode}', [PromoCodeManagementController::class, 'destroy'])->name('promo-codes.destroy');
 
         Route::get('/transactions', [TransactionManagementController::class, 'index'])->name('transactions.index');
         Route::get('/transactions/{order}', [TransactionManagementController::class, 'show'])->name('transactions.show');

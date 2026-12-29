@@ -1316,6 +1316,94 @@ function initAdminUi() {
             );
         });
     }
+
+    // Live promo code checker in checkout payment modal
+    const promoBox = document.querySelector('[data-promo-box]');
+    if (promoBox) {
+        const checkUrl = promoBox.dataset.promoCheckUrl;
+        const basePriceLabel = promoBox.dataset.basePriceLabel || '';
+        const input = promoBox.querySelector('[data-promo-input]');
+        const applyBtn = promoBox.querySelector('[data-promo-apply-btn]');
+        const feedback = promoBox.querySelector('[data-promo-feedback]');
+        const discountRow = promoBox.querySelector('[data-promo-discount-row]');
+        const appliedCodeEl = promoBox.querySelector('[data-promo-applied-code]');
+        const discountAmountEl = promoBox.querySelector('[data-promo-discount-amount]');
+        const finalAmountEl = promoBox.querySelector('[data-promo-final-amount]');
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+        const resetPreview = () => {
+            discountRow?.classList.add('hidden');
+            discountRow?.classList.remove('flex');
+            if (finalAmountEl) finalAmountEl.textContent = basePriceLabel;
+        };
+
+        const showFeedback = (text, isError) => {
+            if (!feedback) return;
+            feedback.textContent = text;
+            feedback.classList.remove('hidden', 'text-status-error-fg', 'text-status-success-fg');
+            feedback.classList.add(isError ? 'text-status-error-fg' : 'text-status-success-fg');
+        };
+
+        const checkPromo = async () => {
+            const code = (input?.value || '').trim().toUpperCase();
+            if (input) input.value = code;
+
+            if (!code) {
+                resetPreview();
+                feedback?.classList.add('hidden');
+                return;
+            }
+
+            if (applyBtn) {
+                applyBtn.disabled = true;
+                applyBtn.textContent = 'Memeriksa...';
+            }
+
+            try {
+                const res = await fetch(checkUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({ promo_code: code }),
+                });
+
+                const data = await res.json();
+                if (!res.ok || !data.valid) {
+                    resetPreview();
+                    showFeedback(data.message || 'Kode promo tidak valid.', true);
+                    return;
+                }
+
+                if (appliedCodeEl) appliedCodeEl.textContent = data.code || code;
+                if (discountAmountEl) discountAmountEl.textContent = data.formatted_discount || '-Rp 0';
+                if (finalAmountEl) finalAmountEl.textContent = data.formatted_final_amount || basePriceLabel;
+                discountRow?.classList.remove('hidden');
+                discountRow?.classList.add('flex');
+                showFeedback(data.message || 'Kode promo diterapkan.', false);
+            } catch {
+                resetPreview();
+                showFeedback('Gagal memeriksa kode promo. Coba lagi.', true);
+            } finally {
+                if (applyBtn) {
+                    applyBtn.disabled = false;
+                    applyBtn.textContent = 'Terapkan';
+                }
+            }
+        };
+
+        applyBtn?.addEventListener('click', checkPromo);
+        input?.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                checkPromo();
+            }
+        });
+    }
 }
 
 document.addEventListener('DOMContentLoaded', () => {

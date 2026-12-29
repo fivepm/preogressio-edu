@@ -106,16 +106,26 @@
                     />
                 </div>
 
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                     <x-auth.input
                         name="price"
-                        label="Harga (Rupiah)"
+                        label="Harga asli (Rupiah)"
                         type="number"
                         min="0"
                         step="1"
                         :value="old('price', $package->price)"
                         hint="Isi 0 untuk paket gratis."
                         required
+                    />
+
+                    <x-auth.input
+                        name="discount_amount"
+                        label="Potongan harga (Rupiah)"
+                        type="number"
+                        min="0"
+                        step="1"
+                        :value="old('discount_amount', $package->discount_amount ?? 0)"
+                        hint="Nominal potongan langsung (bukan %)."
                     />
 
                     <x-auth.input

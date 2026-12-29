@@ -38,7 +38,7 @@
                     />
                 </div>
 
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <x-auth.select name="type" label="Jenis ujian" required>
                         <option value="cpns" @selected(old('type', 'cpns') === 'cpns')>CPNS (Default 65/80/166)</option>
                         <option value="kedinasan" @selected(old('type') === 'kedinasan')>Sekolah Kedinasan (Default 65/80/156)</option>
@@ -46,7 +46,7 @@
 
                     <x-auth.input
                         name="price"
-                        label="Harga (Rupiah)"
+                        label="Harga asli (Rupiah)"
                         type="number"
                         min="0"
                         step="1"
@@ -56,13 +56,23 @@
                     />
 
                     <x-auth.input
+                        name="discount_amount"
+                        label="Potongan harga (Rupiah)"
+                        type="number"
+                        min="0"
+                        step="1"
+                        value="0"
+                        hint="Nominal potongan langsung (bukan %)."
+                    />
+
+                    <x-auth.input
                         name="access_days"
                         label="Masa aktif (hari)"
                         type="number"
                         min="1"
                         step="1"
                         placeholder="Selamanya"
-                        hint="Kosongkan agar akses berlaku selamanya."
+                        hint="Kosongkan untuk selamanya."
                     />
                 </div>
 

@@ -100,6 +100,12 @@
                             </td>
                             <td class="whitespace-nowrap">
                                 <p class="font-semibold text-navy-ink tabular-nums">{{ $package->formattedPrice() }}</p>
+                                @if ($package->hasDiscount())
+                                    <p class="mt-0.5 text-[11px] text-slate-muted tabular-nums">
+                                        <span class="line-through">{{ $package->formattedOriginalPrice() }}</span>
+                                        <span class="ml-1 rounded bg-status-error-bg px-1 py-0.5 font-bold text-status-error-fg">-{{ $package->discountPercentage() }}%</span>
+                                    </p>
+                                @endif
                                 <p class="mt-0.5 text-xs text-slate-muted">{{ $package->accessLabel() }}</p>
                             </td>
                             <td class="whitespace-nowrap">

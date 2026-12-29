@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'passing_tiu',
     'passing_tkp',
     'price',
+    'discount_amount',
     'access_days',
     'status',
 ])]
@@ -81,6 +82,7 @@ class TryoutPackage extends Model
             'passing_tiu' => 'integer',
             'passing_tkp' => 'integer',
             'price' => 'integer',
+            'discount_amount' => 'integer',
             'access_days' => 'integer',
         ];
     }
@@ -129,9 +131,30 @@ class TryoutPackage extends Model
         return $this->hasMany(Attempt::class, 'package_id');
     }
 
+    public function effectivePrice(): int
+    {
+        return max(0, (int) $this->price - (int) ($this->discount_amount ?? 0));
+    }
+
+    public function hasDiscount(): bool
+    {
+        return (int) $this->price > 0 && (int) ($this->discount_amount ?? 0) > 0;
+    }
+
+    public function discountPercentage(): int
+    {
+        if (! $this->hasDiscount()) {
+            return 0;
+        }
+
+        $capped = min((int) $this->discount_amount, (int) $this->price);
+
+        return (int) round(($capped / (int) $this->price) * 100);
+    }
+
     public function isFree(): bool
     {
-        return $this->price === 0;
+        return $this->effectivePrice() === 0;
     }
 
     public function isPublished(): bool
@@ -156,13 +179,18 @@ class TryoutPackage extends Model
         return "{$this->access_days} hari";
     }
 
+    public function formattedOriginalPrice(): string
+    {
+        return 'Rp '.number_format((int) $this->price, 0, ',', '.');
+    }
+
     public function formattedPrice(): string
     {
         if ($this->isFree()) {
             return 'Gratis';
         }
 
-        return 'Rp '.number_format($this->price, 0, ',', '.');
+        return 'Rp '.number_format($this->effectivePrice(), 0, ',', '.');
     }
 
     public function thumbnailUrl(): ?string

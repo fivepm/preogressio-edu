@@ -82,6 +82,7 @@ class PackageManagementController extends Controller
             'passing_tiu' => $validated['passing_tiu'] ?? $defaults['passing_tiu'],
             'passing_tkp' => $validated['passing_tkp'] ?? $defaults['passing_tkp'],
             'price' => $validated['price'],
+            'discount_amount' => $validated['discount_amount'] ?? 0,
             'access_days' => $validated['access_days'],
             'status' => $validated['status'],
         ]);
@@ -172,6 +173,7 @@ class PackageManagementController extends Controller
             'passing_tiu' => $validated['passing_tiu'] ?? $package->passing_tiu ?? $defaults['passing_tiu'],
             'passing_tkp' => $validated['passing_tkp'] ?? $package->passing_tkp ?? $defaults['passing_tkp'],
             'price' => $validated['price'],
+            'discount_amount' => $validated['discount_amount'] ?? 0,
             'access_days' => $validated['access_days'],
             'status' => $validated['status'],
         ]);
@@ -250,6 +252,7 @@ class PackageManagementController extends Controller
             'instructions' => trim((string) $request->input('instructions')) ?: null,
             'group_url' => trim((string) $request->input('group_url')) ?: null,
             'access_days' => $normalizeIntOrNull($rawAccessDays),
+            'discount_amount' => $request->input('discount_amount') === '' || $request->input('discount_amount') === null ? 0 : $request->input('discount_amount'),
             'passing_twk' => $normalizeIntOrNull($request->input('passing_twk')),
             'passing_tiu' => $normalizeIntOrNull($request->input('passing_tiu')),
             'passing_tkp' => $normalizeIntOrNull($request->input('passing_tkp')),
@@ -274,6 +277,7 @@ class PackageManagementController extends Controller
             'passing_tiu' => ['nullable', 'integer', 'min:0', 'max:175'],
             'passing_tkp' => ['nullable', 'integer', 'min:0', 'max:225'],
             'price' => ['required', 'integer', 'min:0', 'max:100000000'],
+            'discount_amount' => ['nullable', 'integer', 'min:0', 'lte:price'],
             'access_days' => ['nullable', 'integer', 'min:1', 'max:3650'],
             'status' => ['required', Rule::in([TryoutPackage::STATUS_DRAFT, TryoutPackage::STATUS_PUBLISHED])],
         ], [
@@ -288,6 +292,9 @@ class PackageManagementController extends Controller
             'price.required' => 'Harga paket wajib diisi.',
             'price.integer' => 'Harga paket harus berupa angka bulat rupiah.',
             'price.min' => 'Harga paket tidak boleh negatif.',
+            'discount_amount.integer' => 'Potongan harga harus berupa angka bulat rupiah.',
+            'discount_amount.min' => 'Potongan harga tidak boleh negatif.',
+            'discount_amount.lte' => 'Potongan harga tidak boleh melebihi harga paket.',
             'access_days.integer' => 'Masa aktif harus berupa angka hari.',
             'access_days.min' => 'Masa aktif minimal 1 hari atau kosongkan untuk selamanya.',
             'status.required' => 'Status paket wajib dipilih.',

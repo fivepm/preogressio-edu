@@ -482,9 +482,19 @@
                 <div class="rounded-xl border border-line bg-mist p-4">
                     <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                         <span class="text-sm text-slate-muted">Harga Paket</span>
-                        <span class="font-display text-2xl font-bold text-heading tabular-nums">
-                            {{ $package->formattedPrice() }}
-                        </span>
+                        <div class="flex flex-wrap items-center gap-2">
+                            @if ($package->hasDiscount())
+                                <span class="text-sm text-slate-muted line-through tabular-nums">
+                                    {{ $package->formattedOriginalPrice() }}
+                                </span>
+                                <span class="rounded-md bg-status-error-bg px-2 py-0.5 text-xs font-bold text-status-error-fg tabular-nums">
+                                    -{{ $package->discountPercentage() }}%
+                                </span>
+                            @endif
+                            <span class="font-display text-2xl font-bold text-heading tabular-nums">
+                                {{ $package->formattedPrice() }}
+                            </span>
+                        </div>
                     </div>
                 </div>
 
@@ -526,7 +536,8 @@
             id="modal-payment-method"
             closedby="any"
             aria-labelledby="modal-payment-method-title"
-            class="progressio-modal m-auto w-[min(92vw,30rem)] rounded-2xl border border-line bg-card p-0 text-navy-ink shadow-xl"
+            @if ($errors->has('promo_code')) data-auto-open="true" @endif
+            class="progressio-modal m-auto w-[min(92vw,31rem)] rounded-2xl border border-line bg-card p-0 text-navy-ink shadow-xl"
         >
             <div class="flex items-center justify-between gap-3 border-b border-line px-6 py-4">
                 <div>
@@ -534,7 +545,7 @@
                         Pilih Metode Pembayaran
                     </h1>
                     <p class="mt-0.5 text-xs text-slate-body">
-                        {{ $package->name }} · <strong class="text-heading tabular-nums">{{ $package->formattedPrice() }}</strong>
+                        {{ $package->name }}
                     </p>
                 </div>
                 <button
@@ -549,7 +560,15 @@
                 </button>
             </div>
 
-            <form method="POST" action="{{ route('packages.checkout', $package) }}" data-loading-form class="space-y-5 p-6">
+            <form
+                method="POST"
+                action="{{ route('packages.checkout', $package) }}"
+                data-loading-form
+                data-promo-box
+                data-promo-check-url="{{ route('packages.promo.check', $package) }}"
+                data-base-price-label="{{ $package->formattedPrice() }}"
+                class="space-y-4 p-6"
+            >
                 @csrf
                 <input type="hidden" name="method" id="checkout-method" value="qris">
                 <input type="hidden" name="bank_code" id="checkout-bank-code" value="">
@@ -591,6 +610,56 @@
                         </span>
                     </label>
                 @endif
+
+                {{-- Input Kode Promo --}}
+                <div class="space-y-1.5">
+                    <label for="checkout-promo-code" class="block text-xs font-semibold text-navy-ink">
+                        Kode Promo (opsional)
+                    </label>
+                    <div class="flex items-center gap-2">
+                        <input
+                            id="checkout-promo-code"
+                            type="text"
+                            name="promo_code"
+                            value="{{ old('promo_code') }}"
+                            placeholder="Masukkan kode promo"
+                            autocomplete="off"
+                            data-promo-input
+                            class="min-h-10 flex-1 rounded-lg border border-line bg-surface px-3.5 py-2 text-sm uppercase text-navy-ink placeholder:normal-case placeholder:text-slate-muted focus:border-navy focus:outline-none dark:focus:border-yellow"
+                        >
+                        <button
+                            type="button"
+                            data-promo-apply-btn
+                            class="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg border border-line bg-mist px-4 py-2 text-xs font-semibold text-heading transition-colors hover:bg-ice"
+                        >
+                            Terapkan
+                        </button>
+                    </div>
+                    <p
+                        data-promo-feedback
+                        class="{{ $errors->has('promo_code') ? 'text-status-error-fg' : 'hidden' }} text-xs font-medium"
+                    >
+                        {{ $errors->first('promo_code') }}
+                    </p>
+                </div>
+
+                {{-- Ringkasan Harga di Modal --}}
+                <div class="space-y-1.5 rounded-xl border border-line bg-mist p-3.5 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-slate-muted">Harga Paket</span>
+                        <span class="font-semibold text-navy-ink tabular-nums">{{ $package->formattedPrice() }}</span>
+                    </div>
+                    <div class="hidden items-center justify-between gap-2 text-status-success-fg" data-promo-discount-row>
+                        <span>Potongan Promo (<span data-promo-applied-code></span>)</span>
+                        <span class="font-bold tabular-nums" data-promo-discount-amount>-Rp 0</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 border-t border-line pt-2 text-sm">
+                        <span class="font-semibold text-heading">Total Bayar</span>
+                        <span class="font-display text-base font-bold text-heading tabular-nums" data-promo-final-amount>
+                            {{ $package->formattedPrice() }}
+                        </span>
+                    </div>
+                </div>
 
                 <div class="flex flex-wrap items-center justify-end gap-2.5 border-t border-line pt-4">
                     <button

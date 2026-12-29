@@ -8,9 +8,12 @@ Aplikasi web **Progressio Edu Solutions** untuk bimbingan belajar SKD (TWK, TIU,
 ## 2. Status Saat Ini
 - **Fokus aktif**: Perbaikan UI tampilan web pada branch khusus `ui/web-improvements` (perbaikan panel Admin, panel Operator, dan portal Peserta selesai).
 - **Branch aktif**: `ui/web-improvements` (dibuat dari `main`).
-- **Deploy & Uji**: Uji otomatis seluruhnya lulus (**141 test, 1072 assertions**). Aset Vite berhasil di-build dan migration `thumbnail` paket serta `profile_photo` peserta sudah dijalankan di MySQL lokal.
+- **Deploy & Uji**: Uji otomatis seluruhnya lulus (**145 test, 1115 assertions**). Aset Vite berhasil di-build dan seluruh migration baru (`thumbnail`, `profile_photo`, `discount_amount`, `promo_codes`) sudah dijalankan di MySQL lokal.
 
 ## 3. Pekerjaan Selesai
+- **Potongan Harga Paket & Sistem Kode Promo** (`ui/web-improvements`):
+  - **Potongan Harga Nominal Paket**: migration `2027_01_02_000003_add_discount_amount_to_tryout_packages_table`, input potongan harga nominal (Rp) pada form tambah/ubah paket Admin, serta tampilan harga asli dicoret + badge persentase potongan di kiri dan harga setelah potongan di kanan pada card **Katalog Paket** & detail paket.
+  - **Kode Promo Terstruktur**: migration `2027_01_02_000004_create_promo_codes_table_and_order_columns`, model `PromoCode` dengan `target_scope` (`tryout_package`, `all`, `bundle`, `tryout_akbar`, `class_program`) dan opsi paket spesifik, `PromoCodeService` untuk validasi peruntukan/kuota/masa berlaku, halaman Admin **Kode Promo** (`/{ADMIN_PATH}/promo-codes`), endpoint `POST /paket/{package:slug}/cek-promo`, serta input & preview potongan kode promo langsung di dalam modal pilih metode pembayaran (termasuk aktivasi langsung bila total menjadi Rp 0).
 - **Perbaikan UI Portal Peserta & Thumbnail Paket** (`ui/web-improvements`):
   - Layout portal peserta baru `<x-user.layout>` dengan menu navigasi (**Dashboard**, **Katalog Paket**, **Paket Try Out Saya**) di header berwarna biru terang pada tema terang (`#0D5EA6`–`#1673C2`, aksen emas `#FBBC30`) serta midnight navy pada tema gelap, ditambah tombol avatar lingkaran (foto profil atau ikon orang) di kanan atas yang membuka menu dropdown **Profil**, **Transaksi**, dan **Keluar**.
   - Halaman **Profil Saya** (`GET /profil`, `PUT /profil`, `POST/DELETE /profil/foto`, `PUT /profil/password`, `ProfileController`, migration `2027_01_02_000002_add_profile_photo_to_users_table`) untuk melihat detail profil, mengubah data diri, mengganti/menghapus foto profil lewat modal upload + crop lingkaran interaktif (geser & zoom berbasis Canvas), serta mengganti/membuat password (termasuk dukungan akun Google tanpa password lokal).
@@ -41,7 +44,7 @@ Aplikasi web **Progressio Edu Solutions** untuk bimbingan belajar SKD (TWK, TIU,
 - **Fase 4 Tugas 6 — Pembahasan & Retensi Riwayat** (`90eee20`, `fec97d9`): halaman pembahasan (`exam/review.blade.php`) dua kolom seperti halaman ujian (1 soal aktif di kiri, dropdown materi TWK 1–30 / TIU 31–65 / TKP 66–110 + grid 5 kolom di kanan & laci HP), filter semua/salah/ragu-ragu/kosong (untuk TKP "salah" = poin < 5), poin tiap opsi TKP, kunci TWK/TIU, card Pembahasan penuh lebar (atas-bawah) dengan KEY MASTER di dalamnya, waktu pengerjaan per soal, akses ketat hanya untuk pemilik pengerjaan selesai, dan retensi otomatis (simpan pengerjaan #1 dan 2 selesai terakhir, hapus sisanya beserta file media yatim, sementara nomor pengerjaan tetap naik).
 
 ## 4. Hasil Test & Uji Manual
-- **Test otomatis** (`php artisan test`): **141 lulus, 0 gagal (1072 assertions)** via SQLite `:memory:` (mencakup Fase 1–4 serta perbaikan UI & fitur panel Admin, Operator, dan Peserta).
+- **Test otomatis** (`php artisan test`): **145 lulus, 0 gagal (1115 assertions)** via SQLite `:memory:` (mencakup Fase 1–4, perbaikan UI Admin/Operator/Peserta, potongan harga paket, dan sistem kode promo).
 - **Asset build** (`npm.cmd run build`): berhasil (termasuk bundle baru `exam.css`, `exam.js`, `alpinejs`, dan KaTeX self-hosted).
 - **Migration lokal**: 5 migration Fase 4 (`2027_01_01_000001`..`2027_01_01_000005`) berhasil dijalankan di MySQL lokal.
 - **Uji manual**:
@@ -54,7 +57,7 @@ Aplikasi web **Progressio Edu Solutions** untuk bimbingan belajar SKD (TWK, TIU,
 - **Route peserta** (`auth`, `single.device`, `profile.complete`): `/dashboard`, `/profil`, `/profil/foto`, `/profil/password`, `/paket`, `/paket-saya`, `/paket/{package:slug}`, `POST /paket/{package:slug}/checkout`, `POST /paket/{package:slug}/mulai`, `/ujian/{attempt}`, `POST /ujian/{attempt}/jawaban`, `POST /ujian/{attempt}/aktivitas`, `POST /ujian/{attempt}/selesai`, `/ujian/{attempt}/hasil`, `/ujian/{attempt}/pembahasan`, `GET /ujian/{attempt}/media/{position}/{slot}`, `/transaksi`, `/transaksi/{order}`, `GET /transaksi/{order}/status`, `POST /transaksi/{order}/batal`.
 - **Route media soal privat**: `GET /media/soal/{question}/{slot}` (`body`, `explanation`, `option-A`..`option-E`) untuk admin/operator/peserta ber-entitlement aktif.
 - **Route operator** (`/{OPERATOR_PATH}`, middleware `operator.active`): `/`, `/soal*`, `/soal/materi/{twk|tiu|tkp}`, `PATCH /soal/{question}/siap-dipakai`, `/soal/import*`.
-- **Route admin** (`/{ADMIN_PATH}`, middleware `admin`): `/operators*`, `/packages*` (termasuk `/packages/create`), `/packages/{package}/questions*` (termasuk `POST .../questions/random`), `/sub-materials*`, `/transactions*`, `/entitlements*`.
+- **Route admin** (`/{ADMIN_PATH}`, middleware `admin`): `/operators*`, `/packages*` (termasuk `/packages/create`), `/packages/{package}/questions*` (termasuk `POST .../questions/random`), `/sub-materials*`, `/promo-codes*`, `/transactions*`, `/entitlements*`.
 - **Route webhook** (bebas CSRF): `POST /webhooks/paycraft/va`, `POST /webhooks/paycraft/qris`.
 - **Command terjadwal** (`routes/console.php`): `orders:expire-pending` (tiap 5 menit, `withoutOverlapping`), `attempts:finalize-expired` (tiap menit, `withoutOverlapping`).
 - **Tabel**: `users`, `email_otps`, `operators`, `tryout_packages`, `orders`, `payments`, `entitlements`, `webhook_logs`, `audit_logs`, `sub_materials`, `questions`, `question_options`, `package_question`, `attempt_sequences`, `attempts`, `attempt_answers`, `attempt_media_references`, `sessions`, `jobs`, `failed_jobs`, `cache`.

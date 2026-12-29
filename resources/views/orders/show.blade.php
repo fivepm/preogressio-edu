@@ -206,9 +206,17 @@
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-slate-muted">Harga Paket</span>
                     <span class="font-semibold text-navy-ink tabular-nums">
-                        Rp {{ number_format($order->amount, 0, ',', '.') }}
+                        Rp {{ number_format($order->original_amount ?? ($order->amount + $order->promo_discount), 0, ',', '.') }}
                     </span>
                 </div>
+                @if ($order->promo_discount > 0)
+                    <div class="flex items-center justify-between gap-2 text-status-success-fg">
+                        <span>Diskon Promo{{ $order->promo_code ? " ({$order->promo_code})" : '' }}</span>
+                        <span class="font-semibold tabular-nums">
+                            -Rp {{ number_format($order->promo_discount, 0, ',', '.') }}
+                        </span>
+                    </div>
+                @endif
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-slate-muted">Biaya Admin</span>
                     <span class="font-semibold text-navy-ink tabular-nums">
