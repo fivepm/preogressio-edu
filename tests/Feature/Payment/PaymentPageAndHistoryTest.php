@@ -100,6 +100,9 @@ class PaymentPageAndHistoryTest extends TestCase
             ->assertOk()
             ->assertSee('data-qris-svg', false)
             ->assertSee('<svg ', false)
+            ->assertSee('data-download-qris', false)
+            ->assertSee('Unduh Gambar QRIS')
+            ->assertSee('Paket QRIS SKD')
             ->assertDontSee('Buka halaman QRIS Paycraft')
             ->assertSee('101.000');
     }

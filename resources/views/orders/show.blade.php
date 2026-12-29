@@ -154,6 +154,27 @@
                                 <p class="break-all font-mono text-xs text-slate-body">{{ $qrisData }}</p>
                             </div>
                         @endif
+
+                        @if ($isQrisImage || $qrisSvg)
+                            <div class="pt-1">
+                                <button
+                                    type="button"
+                                    data-download-qris
+                                    data-qris-brand="{{ config('landing.brand.name', 'Progressio Edu Solutions') }}"
+                                    data-qris-package="{{ $order->package->name }}"
+                                    data-qris-total="Rp {{ number_format($order->grand_total, 0, ',', '.') }}"
+                                    data-qris-ref="{{ $order->ref_client }}"
+                                    data-qris-expires="{{ $order->expires_at ? $order->expires_at->translatedFormat('d M Y, H:i').' WIB' : '-' }}"
+                                    data-qris-filename="qris-{{ strtolower($order->ref_client) }}.png"
+                                    class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-navy px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-dark dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep"
+                                >
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+                                    </svg>
+                                    <span>Unduh Gambar QRIS</span>
+                                </button>
+                            </div>
+                        @endif
                     </div>
                 @endif
             @endif

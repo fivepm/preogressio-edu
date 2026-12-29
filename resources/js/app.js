@@ -621,6 +621,203 @@ function initPaymentStatusPolling() {
     });
 }
 
+function initQrisDownload() {
+    const button = document.querySelector('[data-download-qris]');
+    if (!button) return;
+
+    const loadQrImage = () => new Promise((resolve, reject) => {
+        const svgEl = document.querySelector('[data-qris-svg] svg');
+        if (svgEl) {
+            const serializer = new XMLSerializer();
+            const svgMarkup = serializer.serializeToString(svgEl);
+            const blob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const img = new Image();
+            img.onload = () => {
+                URL.revokeObjectURL(url);
+                resolve(img);
+            };
+            img.onerror = (err) => {
+                URL.revokeObjectURL(url);
+                reject(err);
+            };
+            img.src = url;
+            return;
+        }
+
+        const existingImg = document.querySelector('img[alt^="Kode QRIS"]');
+        if (existingImg) {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => resolve(img);
+            img.onerror = reject;
+            img.src = existingImg.src;
+            return;
+        }
+
+        reject(new Error('QRIS tidak ditemukan.'));
+    });
+
+    const wrapText = (ctx, text, maxWidth) => {
+        const words = String(text || '').split(/\s+/);
+        const lines = [];
+        let current = '';
+        for (const word of words) {
+            const candidate = current ? `${current} ${word}` : word;
+            if (ctx.measureText(candidate).width <= maxWidth) {
+                current = candidate;
+            } else {
+                if (current) lines.push(current);
+                current = word;
+            }
+        }
+        if (current) lines.push(current);
+        return lines.slice(0, 2);
+    };
+
+    button.addEventListener('click', async () => {
+        const labelSpan = button.querySelector('span');
+        const originalText = labelSpan ? labelSpan.textContent : button.textContent;
+        button.disabled = true;
+        if (labelSpan) labelSpan.textContent = 'Menyiapkan gambar...';
+
+        try {
+            const qrImage = await loadQrImage();
+            const width = 900;
+            const height = 1280;
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) throw new Error('Canvas tidak tersedia.');
+
+            // Latar kartu putih
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, width, height);
+
+            // Header navy + aksen emas sesuai DESIGN.md
+            ctx.fillStyle = '#003461';
+            ctx.fillRect(0, 0, width, 168);
+            ctx.fillStyle = '#F4A93C';
+            ctx.fillRect(0, 168, width, 10);
+
+            const brand = button.dataset.qrisBrand || 'Progressio Edu Solutions';
+            const pkgName = button.dataset.qrisPackage || 'Paket Try Out';
+            const total = button.dataset.qrisTotal || '-';
+            const ref = button.dataset.qrisRef || '-';
+            const expires = button.dataset.qrisExpires || '-';
+            const filename = button.dataset.qrisFilename || 'qris-progressio.png';
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '700 38px Poppins, "Plus Jakarta Sans", sans-serif';
+            ctx.fillText(brand, width / 2, 82);
+
+            ctx.fillStyle = '#FBBC30';
+            ctx.font = '600 24px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('Pembayaran QRIS', width / 2, 128);
+
+            // Nama paket
+            ctx.fillStyle = '#003461';
+            ctx.font = '700 30px Poppins, "Plus Jakarta Sans", sans-serif';
+            const pkgLines = wrapText(ctx, pkgName, width - 120);
+            pkgLines.forEach((line, idx) => {
+                ctx.fillText(line, width / 2, 232 + (idx * 38));
+            });
+
+            // Bingkai QR putih bersih dengan border halus
+            const qrBoxSize = 540;
+            const qrBoxX = (width - qrBoxSize) / 2;
+            const qrBoxY = pkgLines.length > 1 ? 300 : 272;
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(qrBoxX, qrBoxY, qrBoxSize, qrBoxSize);
+            ctx.strokeStyle = '#D4E0EE';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(qrBoxX, qrBoxY, qrBoxSize, qrBoxSize);
+
+            const qrPadding = 24;
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(
+                qrImage,
+                qrBoxX + qrPadding,
+                qrBoxY + qrPadding,
+                qrBoxSize - (qrPadding * 2),
+                qrBoxSize - (qrPadding * 2),
+            );
+            ctx.imageSmoothingEnabled = true;
+
+            // Panel keterangan detail pembayaran di bawah QR
+            const infoY = qrBoxY + qrBoxSize + 36;
+            const infoX = 64;
+            const infoW = width - 128;
+            const infoH = 264;
+
+            ctx.fillStyle = '#F3F6FA';
+            ctx.fillRect(infoX, infoY, infoW, infoH);
+            ctx.strokeStyle = '#D4E0EE';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(infoX, infoY, infoW, infoH);
+
+            // Total pembayaran
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#52637A';
+            ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('Total Pembayaran', width / 2, infoY + 46);
+
+            ctx.fillStyle = '#003461';
+            ctx.font = '700 44px Poppins, "Plus Jakarta Sans", sans-serif';
+            ctx.fillText(total, width / 2, infoY + 100);
+
+            // Garis pemisah
+            ctx.strokeStyle = '#D4E0EE';
+            ctx.beginPath();
+            ctx.moveTo(infoX + 32, infoY + 128);
+            ctx.lineTo(infoX + infoW - 32, infoY + 128);
+            ctx.stroke();
+
+            // Kode order & batas bayar
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#52637A';
+            ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('Kode Order', infoX + 32, infoY + 174);
+            ctx.fillText('Batas Pembayaran', infoX + 32, infoY + 224);
+
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#0F2438';
+            ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText(ref, infoX + infoW - 32, infoY + 174);
+            ctx.fillText(expires, infoX + infoW - 32, infoY + 224);
+
+            // Catatan footer
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#52637A';
+            ctx.font = '400 20px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText(
+                'Scan atau unggah gambar ini di aplikasi mobile banking / e-wallet Anda.',
+                width / 2,
+                height - 46,
+            );
+
+            const link = document.createElement('a');
+            link.download = filename;
+            link.href = canvas.toDataURL('image/png');
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+        } catch {
+            if (labelSpan) labelSpan.textContent = 'Gagal mengunduh';
+            window.setTimeout(() => {
+                if (labelSpan) labelSpan.textContent = originalText;
+            }, 2000);
+            button.disabled = false;
+            return;
+        }
+
+        if (labelSpan) labelSpan.textContent = originalText;
+        button.disabled = false;
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     initThemeToggle();
     initStickyHeader();
@@ -634,4 +831,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initPasswordToggles();
     initCopyButtons();
     initPaymentStatusPolling();
+    initQrisDownload();
 });
