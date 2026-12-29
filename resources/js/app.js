@@ -538,6 +538,23 @@ function initFormLoadingStates() {
     });
 }
 
+function initPasswordToggles() {
+    document.querySelectorAll('[data-password-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const targetId = btn.dataset.passwordToggle;
+            const input = targetId ? document.getElementById(targetId) : null;
+            if (!input) return;
+
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            btn.setAttribute('aria-pressed', String(isHidden));
+            btn.setAttribute('aria-label', isHidden ? 'Sembunyikan password' : 'Tampilkan password');
+            btn.querySelector('[data-eye-icon="show"]')?.classList.toggle('hidden', isHidden);
+            btn.querySelector('[data-eye-icon="hide"]')?.classList.toggle('hidden', !isHidden);
+        });
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     initThemeToggle();
     initStickyHeader();
@@ -548,4 +565,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initFaqAccordion();
     initScrollAnimations();
     initFormLoadingStates();
+    initPasswordToggles();
 });

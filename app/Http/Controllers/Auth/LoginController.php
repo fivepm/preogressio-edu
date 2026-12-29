@@ -39,7 +39,7 @@ class LoginController extends Controller
         $validated = $request->validated();
         $user = User::query()->where('email', $validated['email'])->first();
 
-        if (! $user || ! Hash::check($validated['password'], $user->password)) {
+        if (! $user || ! is_string($user->password) || $user->password === '' || ! Hash::check($validated['password'], $user->password)) {
             RateLimiter::hit($throttleKey, 60);
 
             return back()

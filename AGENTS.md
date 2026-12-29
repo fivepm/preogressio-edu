@@ -1,3 +1,5 @@
+Sebelum bekerja, baca PROGRESS.md, dan perbarui setelah setiap tugas selesai.
+
 <laravel-boost-guidelines>
 # Laravel Application
 

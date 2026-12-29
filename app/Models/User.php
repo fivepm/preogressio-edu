@@ -13,6 +13,7 @@ use Illuminate\Notifications\Notifiable;
 #[Fillable([
     'name',
     'email',
+    'google_id',
     'phone',
     'gender',
     'birth_date',
@@ -44,5 +45,14 @@ class User extends Authenticatable
     public function emailOtps(): HasMany
     {
         return $this->hasMany(EmailOtp::class);
+    }
+
+    public function hasCompletedProfile(): bool
+    {
+        return is_string($this->phone)
+            && $this->phone !== ''
+            && is_string($this->gender)
+            && $this->gender !== ''
+            && $this->birth_date !== null;
     }
 }
