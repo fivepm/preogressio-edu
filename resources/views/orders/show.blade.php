@@ -31,6 +31,14 @@
             || str_starts_with($qrisData, 'https://')
             || str_starts_with($qrisData, 'http://')
         );
+        $qrisSvg = null;
+        if (! $isQrisImage && is_string($qrisData) && trim($qrisData) !== '') {
+            try {
+                $qrisSvg = \App\Support\QrCodeSvg::render(trim($qrisData));
+            } catch (\Throwable) {
+                $qrisSvg = null;
+            }
+        }
     @endphp
 
     <div
@@ -116,30 +124,34 @@
                         </div>
                     </div>
                 @elseif ($payment->method === \App\Models\Payment::METHOD_QRIS)
-                    <div class="mb-5 space-y-4 rounded-xl border border-line bg-surface p-4 text-center sm:p-5">
-                        <p class="text-xs font-semibold text-slate-muted">
-                            Pembayaran QRIS
-                        </p>
+                    <div class="mb-5 space-y-4 rounded-xl border border-line bg-surface p-4 text-center sm:p-6">
+                        <div class="space-y-1">
+                            <p class="text-xs font-semibold text-slate-muted">
+                                Pembayaran QRIS
+                            </p>
+                            <p class="text-sm text-slate-body">
+                                Scan kode QRIS di bawah ini menggunakan aplikasi mobile banking atau e-wallet kamu.
+                            </p>
+                        </div>
 
                         @if ($isQrisImage)
-                            <div class="mx-auto w-fit rounded-xl border border-line bg-white p-3">
+                            <div class="mx-auto w-fit rounded-xl border border-line bg-white p-3.5 shadow-sm">
                                 <img
                                     src="{{ $qrisData }}"
                                     alt="Kode QRIS untuk pembayaran {{ $order->ref_client }}"
-                                    class="h-56 w-56 object-contain"
+                                    class="h-60 w-60 object-contain sm:h-64 sm:w-64"
                                 >
+                            </div>
+                        @elseif ($qrisSvg)
+                            <div class="mx-auto w-fit rounded-xl border border-line bg-white p-3.5 shadow-sm">
+                                <div class="h-60 w-60 sm:h-64 sm:w-64" data-qris-svg>
+                                    {!! $qrisSvg !!}
+                                </div>
                             </div>
                         @elseif ($qrisData)
                             <div class="mx-auto max-w-md space-y-2 rounded-xl border border-line bg-mist p-4 text-left">
                                 <p class="text-xs font-semibold text-heading">Data QRIS</p>
                                 <p class="break-all font-mono text-xs text-slate-body">{{ $qrisData }}</p>
-                                <button
-                                    type="button"
-                                    data-copy-text="{{ $qrisData }}"
-                                    class="inline-flex min-h-10 items-center justify-center rounded-lg border border-line bg-surface px-3.5 py-1.5 text-xs font-semibold text-heading transition-colors hover:bg-ice"
-                                >
-                                    Salin Kode QRIS
-                                </button>
                             </div>
                         @endif
 
@@ -149,9 +161,9 @@
                                     href="{{ $payment->checkout_url }}"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    class="inline-flex min-h-11 items-center justify-center rounded-lg bg-navy px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-dark dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep"
+                                    class="inline-flex min-h-10 items-center justify-center rounded-lg border border-line px-4 py-2 text-xs font-semibold text-heading transition-colors hover:bg-mist"
                                 >
-                                    Buka Halaman QRIS Paycraft
+                                    Buka halaman QRIS Paycraft (alternatif)
                                 </a>
                             </div>
                         @endif

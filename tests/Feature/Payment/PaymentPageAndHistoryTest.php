@@ -89,7 +89,7 @@ class PaymentPageAndHistoryTest extends TestCase
         $order->payment()->create([
             'method' => Payment::METHOD_QRIS,
             'ref' => 'QRS-REF-200',
-            'qris_data' => 'https://paysandbox.craftivelabs.com/qr/QRS-REF-200.png',
+            'qris_data' => '00020101021226610014COM.GO-JEK.WWW01189360091431234567890210G1234567890303UMI52045812530336054061010005802ID5914PROGRESSIO EDU6007JAKARTA6304ABCD',
             'checkout_url' => 'https://paysandbox.craftivelabs.com/checkout/QRS-REF-200',
             'provider_status' => 'pending',
         ]);
@@ -98,7 +98,8 @@ class PaymentPageAndHistoryTest extends TestCase
             ->withSession(['device_token' => 'tok-qris'])
             ->get(route('orders.show', $order))
             ->assertOk()
-            ->assertSee('https://paysandbox.craftivelabs.com/qr/QRS-REF-200.png')
+            ->assertSee('data-qris-svg', false)
+            ->assertSee('<svg ', false)
             ->assertSee('https://paysandbox.craftivelabs.com/checkout/QRS-REF-200')
             ->assertSee('101.000');
     }
