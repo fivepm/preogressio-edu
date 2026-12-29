@@ -208,7 +208,7 @@ class PaymentPageAndHistoryTest extends TestCase
             ->post(route('orders.cancel', $pendingOrder))
             ->assertForbidden();
 
-        // Pemilik bisa membatalkan order pending
+        // Pemilik bisa membatalkan order pending -> status menjadi expired (tidak pernah paid)
         $this->actingAs($owner)
             ->withSession(['device_token' => 'tok-cancel-owner'])
             ->post(route('orders.cancel', $pendingOrder))
@@ -216,7 +216,8 @@ class PaymentPageAndHistoryTest extends TestCase
             ->assertSessionHas('status');
 
         $pendingOrder->refresh();
-        $this->assertSame(Order::STATUS_CANCELLED, $pendingOrder->status);
+        $this->assertSame(Order::STATUS_EXPIRED, $pendingOrder->status);
+        $this->assertFalse($owner->hasActiveEntitlement($package));
         $this->assertDatabaseHas('audit_logs', [
             'actor_type' => 'user',
             'action' => 'order.cancelled',
@@ -301,5 +302,101 @@ class PaymentPageAndHistoryTest extends TestCase
         $order->refresh();
         $this->assertSame(Order::STATUS_PAID, $order->status);
         $this->assertTrue($user->hasActiveEntitlement($package));
+    }
+
+    public function test_overdue_unpaid_order_becomes_expired_not_paid_and_displays_gmt7_time(): void
+    {
+        Cache::flush();
+
+        config([
+            'paycraft.base_url' => 'https://paysandbox.craftivelabs.com',
+            'paycraft.api_key' => 'sandbox-exp-key',
+            'paycraft.paid_statuses' => ['paid', 'completed'],
+            'paycraft.qris_status_endpoint' => '/api/v1/payments/qris/{ref}',
+            'progressio.display_timezone' => 'Asia/Jakarta',
+        ]);
+
+        $user = $this->createParticipant('tok-exp-tz');
+        $package = TryoutPackage::query()->create([
+            'name' => 'Paket Waktu Habis',
+            'slug' => 'paket-waktu-habis',
+            'type' => 'cpns',
+            'price' => 50000,
+            'status' => 'published',
+        ]);
+
+        $order = Order::query()->create([
+            'user_id' => $user->id,
+            'package_id' => $package->id,
+            'ref_client' => 'PRG-EXP-TZ-1',
+            'amount' => 50000,
+            'admin_fee' => 1000,
+            'grand_total' => 51000,
+            'status' => Order::STATUS_PENDING,
+            'expires_at' => now()->subMinutes(5),
+        ]);
+
+        $order->payment()->create([
+            'method' => Payment::METHOD_QRIS,
+            'ref' => 'QRS-EXP-TZ-1',
+            'provider_status' => 'pending',
+        ]);
+
+        Http::fake([
+            'https://paysandbox.craftivelabs.com/api/v1/payments/qris/QRS-EXP-TZ-1' => Http::response([
+                'success' => true,
+                'data' => [
+                    'ref' => 'QRS-EXP-TZ-1',
+                    'ref_client' => 'PRG-EXP-TZ-1',
+                    'status' => 'expired',
+                    'amount' => 50000,
+                    'admin_fee' => 1000,
+                    'grand_total' => 51000,
+                    'total_received' => 0,
+                ],
+            ], 200),
+        ]);
+
+        $this->actingAs($user)
+            ->withSession(['device_token' => 'tok-exp-tz'])
+            ->getJson(route('orders.status', $order).'?sync=1')
+            ->assertOk()
+            ->assertJson([
+                'status' => Order::STATUS_EXPIRED,
+                'is_pending' => false,
+                'is_paid' => false,
+                'has_entitlement' => false,
+            ]);
+
+        $order->refresh();
+        $this->assertSame(Order::STATUS_EXPIRED, $order->status);
+        $this->assertFalse($user->hasActiveEntitlement($package));
+
+        // Pastikan tampilan waktu transaksi dikonversi dari UTC (GMT+0) ke WIB (GMT+7)
+        $utcOrder = Order::query()->create([
+            'user_id' => $user->id,
+            'package_id' => $package->id,
+            'ref_client' => 'PRG-TZ-CHECK-1',
+            'amount' => 50000,
+            'admin_fee' => 1000,
+            'grand_total' => 51000,
+            'status' => Order::STATUS_PENDING,
+            'expires_at' => \Carbon\Carbon::create(2026, 12, 30, 14, 15, 0, 'UTC'),
+        ]);
+        $utcOrder->forceFill([
+            'created_at' => \Carbon\Carbon::create(2026, 12, 30, 13, 45, 0, 'UTC'),
+        ])->save();
+
+        $this->actingAs($user)
+            ->withSession(['device_token' => 'tok-exp-tz'])
+            ->get(route('orders.show', $utcOrder))
+            ->assertOk()
+            ->assertSee('21:15 WIB');
+
+        $this->actingAs($user)
+            ->withSession(['device_token' => 'tok-exp-tz'])
+            ->get(route('orders.index'))
+            ->assertOk()
+            ->assertSee('20:45 WIB');
     }
 }

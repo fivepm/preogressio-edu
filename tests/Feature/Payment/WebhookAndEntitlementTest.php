@@ -387,4 +387,97 @@ class WebhookAndEntitlementTest extends TestCase
         $this->assertSame(Order::STATUS_PAID, $order->status);
         $this->assertTrue($order->user->hasActiveEntitlement($order->package));
     }
+
+    public function test_expired_and_cancelled_webhooks_set_expired_and_zero_received_never_marks_paid(): void
+    {
+        $expiredOrder = $this->createOrderWithPayment(Payment::METHOD_QRIS, 'QRS-EXP-WH-1');
+        $cancelledOrder = $this->createOrderWithPayment(Payment::METHOD_QRIS, 'QRS-CAN-WH-1');
+        $zeroReceivedOrder = $this->createOrderWithPayment(Payment::METHOD_QRIS, 'QRS-ZERO-WH-1');
+
+        Http::fake([
+            'https://paysandbox.craftivelabs.com/api/v1/payments/qris/QRS-EXP-WH-1' => Http::response([
+                'ref' => 'QRS-EXP-WH-1',
+                'ref_client' => $expiredOrder->ref_client,
+                'status' => 'expired',
+                'amount' => 100000,
+                'grand_total' => 101000,
+                'total_received' => 0,
+            ], 200),
+            'https://paysandbox.craftivelabs.com/api/v1/payments/qris/QRS-CAN-WH-1' => Http::response([
+                'ref' => 'QRS-CAN-WH-1',
+                'ref_client' => $cancelledOrder->ref_client,
+                'status' => 'cancelled',
+                'amount' => 100000,
+                'grand_total' => 101000,
+                'total_received' => 0,
+            ], 200),
+            'https://paysandbox.craftivelabs.com/api/v1/payments/qris/QRS-ZERO-WH-1' => Http::response([
+                'ref' => 'QRS-ZERO-WH-1',
+                'ref_client' => $zeroReceivedOrder->ref_client,
+                'status' => 'paid',
+                'amount' => 100000,
+                'grand_total' => 101000,
+                'total_received' => 0,
+            ], 200),
+        ]);
+
+        foreach ([[$expiredOrder, 'QRS-EXP-WH-1', 'expired'], [$cancelledOrder, 'QRS-CAN-WH-1', 'cancelled']] as [$ord, $ref, $st]) {
+            $signed = $this->signPayload([
+                'ref_client' => $ord->ref_client,
+                'ref_system' => $ref,
+                'status' => $st,
+                'amount' => 100000,
+                'grand_total' => 101000,
+                'total_received' => 0,
+                'type' => 'qris',
+                'timestamp' => time(),
+            ]);
+
+            $this->call(
+                'POST',
+                route('webhooks.paycraft.qris'),
+                [],
+                [],
+                [],
+                [
+                    'CONTENT_TYPE' => 'application/json',
+                    'HTTP_X_PAYCRAFT_SIGNATURE' => $signed['signature'],
+                ],
+                $signed['body'],
+            )->assertOk()->assertJson(['status' => 'expired']);
+
+            $ord->refresh();
+            $this->assertSame(Order::STATUS_EXPIRED, $ord->status);
+            $this->assertFalse($ord->user->hasActiveEntitlement($ord->package));
+        }
+
+        // Jika Paycraft melaporkan paid tapi total_received = 0, jangan pernah buka akses
+        $signedZero = $this->signPayload([
+            'ref_client' => $zeroReceivedOrder->ref_client,
+            'ref_system' => 'QRS-ZERO-WH-1',
+            'status' => 'paid',
+            'amount' => 100000,
+            'grand_total' => 101000,
+            'total_received' => 0,
+            'type' => 'qris',
+            'timestamp' => time(),
+        ]);
+
+        $this->call(
+            'POST',
+            route('webhooks.paycraft.qris'),
+            [],
+            [],
+            [],
+            [
+                'CONTENT_TYPE' => 'application/json',
+                'HTTP_X_PAYCRAFT_SIGNATURE' => $signedZero['signature'],
+            ],
+            $signedZero['body'],
+        )->assertStatus(202)->assertJson(['status' => 'needs_review']);
+
+        $zeroReceivedOrder->refresh();
+        $this->assertSame(Order::STATUS_NEEDS_REVIEW, $zeroReceivedOrder->status);
+        $this->assertFalse($zeroReceivedOrder->user->hasActiveEntitlement($zeroReceivedOrder->package));
+    }
 }

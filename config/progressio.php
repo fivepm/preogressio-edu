@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'display_timezone' => (string) env('APP_DISPLAY_TIMEZONE', 'Asia/Jakarta'),
+
     'turnstile' => [
         'site_key' => (string) env('TURNSTILE_SITE_KEY', ''),
         'secret_key' => (string) env('TURNSTILE_SECRET_KEY', ''),

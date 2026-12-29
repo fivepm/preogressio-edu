@@ -184,7 +184,7 @@ class CheckoutService
     {
         if ($expiredAt !== null && $expiredAt !== '') {
             try {
-                return Carbon::parse($expiredAt);
+                return Carbon::parse($expiredAt)->setTimezone(config('app.timezone', 'UTC'));
             } catch (\Throwable) {
                 // Fallback ke durasi bawaan jika format tanggal dari provider tidak valid.
             }
