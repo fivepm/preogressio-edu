@@ -100,7 +100,7 @@ class PaymentPageAndHistoryTest extends TestCase
             ->assertOk()
             ->assertSee('data-qris-svg', false)
             ->assertSee('<svg ', false)
-            ->assertSee('https://paysandbox.craftivelabs.com/checkout/QRS-REF-200')
+            ->assertDontSee('Buka halaman QRIS Paycraft')
             ->assertSee('101.000');
     }
 
