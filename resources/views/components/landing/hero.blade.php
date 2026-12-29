@@ -99,12 +99,12 @@
             aria-label="Simulasi CAT dan info terbaru Progressio"
             data-interval="6000"
         >
-            <div class="flex items-center gap-2 sm:gap-3">
+            <div class="relative flex items-center sm:gap-3">
                 <button
                     type="button"
                     id="carousel-prev"
                     aria-label="Slide sebelumnya"
-                    class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition-colors hover:bg-white/20 sm:h-10 sm:w-10"
+                    class="absolute top-1/2 -left-3.5 z-10 inline-flex h-9 w-9 shrink-0 -translate-y-1/2 items-center justify-center rounded-full border border-white/35 bg-navy/90 text-white shadow-md transition-colors hover:bg-navy sm:static sm:h-10 sm:w-10 sm:translate-y-0 sm:border-white/25 sm:bg-white/10 sm:shadow-none sm:hover:bg-white/20"
                 >
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/>
@@ -392,7 +392,7 @@
                     type="button"
                     id="carousel-next"
                     aria-label="Slide berikutnya"
-                    class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition-colors hover:bg-white/20 sm:h-10 sm:w-10"
+                    class="absolute top-1/2 -right-3.5 z-10 inline-flex h-9 w-9 shrink-0 -translate-y-1/2 items-center justify-center rounded-full border border-white/35 bg-navy/90 text-white shadow-md transition-colors hover:bg-navy sm:static sm:h-10 sm:w-10 sm:translate-y-0 sm:border-white/25 sm:bg-white/10 sm:shadow-none sm:hover:bg-white/20"
                 >
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6"/>
