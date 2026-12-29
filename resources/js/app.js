@@ -555,6 +555,72 @@ function initPasswordToggles() {
     });
 }
 
+function initCopyButtons() {
+    document.querySelectorAll('[data-copy-text]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            const text = btn.dataset.copyText || '';
+            if (!text) return;
+
+            const originalLabel = btn.textContent;
+            try {
+                await navigator.clipboard.writeText(text);
+                btn.textContent = 'Tersalin';
+                window.setTimeout(() => {
+                    btn.textContent = originalLabel;
+                }, 1800);
+            } catch {
+                btn.textContent = 'Gagal menyalin';
+                window.setTimeout(() => {
+                    btn.textContent = originalLabel;
+                }, 1800);
+            }
+        });
+    });
+}
+
+function initPaymentStatusPolling() {
+    const container = document.querySelector('[data-payment-poll-url]');
+    if (!container) return;
+
+    const url = container.dataset.paymentPollUrl;
+    const intervalMs = Number(container.dataset.paymentPollInterval || 5000);
+    const refreshBtn = container.querySelector('[data-payment-poll-refresh]');
+    const badge = container.querySelector('[data-payment-status-badge]');
+    const note = container.querySelector('[data-payment-poll-note]');
+    if (!url) return;
+
+    let timerId = null;
+
+    const pollOnce = async () => {
+        try {
+            const response = await fetch(url, {
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin',
+            });
+            if (!response.ok) return;
+
+            const data = await response.json();
+            if (badge && data.status_label) {
+                badge.textContent = data.status_label;
+            }
+
+            if (!data.is_pending) {
+                if (timerId) window.clearInterval(timerId);
+                window.location.reload();
+            } else if (note) {
+                note.textContent = 'Menunggu konfirmasi pembayaran. Status diperiksa otomatis.';
+            }
+        } catch {
+            // Biarkan polling mencoba kembali pada siklus berikutnya.
+        }
+    };
+
+    timerId = window.setInterval(pollOnce, Math.max(intervalMs, 3000));
+    refreshBtn?.addEventListener('click', () => {
+        pollOnce();
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     initThemeToggle();
     initStickyHeader();
@@ -566,4 +632,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initScrollAnimations();
     initFormLoadingStates();
     initPasswordToggles();
+    initCopyButtons();
+    initPaymentStatusPolling();
 });
