@@ -162,6 +162,9 @@ Route::prefix($operatorPath)->name('operator.')->group(function () {
         Route::post('/logout', [OperatorAuthController::class, 'destroy'])->name('logout');
 
         Route::get('/soal', [QuestionController::class, 'index'])->name('questions.index');
+        Route::get('/soal/materi/{subtest}', [QuestionController::class, 'bySubtest'])
+            ->whereIn('subtest', ['twk', 'tiu', 'tkp'])
+            ->name('questions.subtest');
         Route::get('/soal/tambah', [QuestionController::class, 'create'])->name('questions.create');
         Route::post('/soal', [QuestionController::class, 'store'])->name('questions.store');
         Route::get('/soal/import', [QuestionImportController::class, 'show'])->name('questions.import.show');
@@ -172,6 +175,7 @@ Route::prefix($operatorPath)->name('operator.')->group(function () {
         Route::get('/soal/{question}/ubah', [QuestionController::class, 'edit'])->name('questions.edit');
         Route::put('/soal/{question}', [QuestionController::class, 'update'])->name('questions.update');
         Route::get('/soal/{question}/pratinjau', [QuestionController::class, 'preview'])->name('questions.preview');
+        Route::patch('/soal/{question}/siap-dipakai', [QuestionController::class, 'markReady'])->name('questions.mark-ready');
         Route::patch('/soal/{question}/arsipkan', [QuestionController::class, 'archive'])->name('questions.archive');
         Route::delete('/soal/{question}', [QuestionController::class, 'destroy'])->name('questions.destroy');
     });

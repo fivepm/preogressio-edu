@@ -850,16 +850,14 @@ function initQrisDownload() {
 }
 
 function initAdminUi() {
-    // Mobile sidebar drawer
-    const drawer = document.getElementById('admin-mobile-drawer');
-    const drawerOpenBtn = document.querySelector('[data-admin-drawer-open]');
-    const drawerCloseBtn = drawer?.querySelector('[data-admin-drawer-close]');
+    // Mobile sidebar drawers (admin & operator)
+    const wireDrawer = (drawer, openBtn, closeBtn) => {
+        if (!drawer || !openBtn) return;
 
-    if (drawer && drawerOpenBtn) {
         const openDrawer = () => {
             if (!drawer.open) {
                 drawer.showModal();
-                drawerOpenBtn.setAttribute('aria-expanded', 'true');
+                openBtn.setAttribute('aria-expanded', 'true');
             }
         };
 
@@ -869,10 +867,10 @@ function initAdminUi() {
             }
         };
 
-        drawerOpenBtn.addEventListener('click', openDrawer);
-        drawerCloseBtn?.addEventListener('click', closeDrawer);
+        openBtn.addEventListener('click', openDrawer);
+        closeBtn?.addEventListener('click', closeDrawer);
         drawer.addEventListener('close', () => {
-            drawerOpenBtn.setAttribute('aria-expanded', 'false');
+            openBtn.setAttribute('aria-expanded', 'false');
         });
         drawer.addEventListener('click', (event) => {
             const rect = drawer.getBoundingClientRect();
@@ -885,7 +883,20 @@ function initAdminUi() {
                 closeDrawer();
             }
         });
-    }
+    };
+
+    wireDrawer(
+        document.getElementById('admin-mobile-drawer'),
+        document.querySelector('[data-admin-drawer-open]'),
+        document.querySelector('[data-admin-drawer-close]'),
+    );
+
+    document.querySelectorAll('[data-drawer-open]').forEach((openBtn) => {
+        const id = openBtn.dataset.drawerOpen;
+        const drawer = id ? document.getElementById(id) : null;
+        const closeBtn = id ? document.querySelector(`[data-drawer-close="${id}"]`) : null;
+        wireDrawer(drawer, openBtn, closeBtn);
+    });
 
     // Generic modal dialogs with light-dismiss fallback
     document.querySelectorAll('[data-modal-open]').forEach((btn) => {

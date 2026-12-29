@@ -22,8 +22,20 @@ class QuestionController extends Controller
 
     public function index(Request $request): View
     {
+        return $this->renderList($request, null);
+    }
+
+    public function bySubtest(Request $request, string $subtest): View
+    {
+        abort_unless(in_array($subtest, SubMaterial::SUBTESTS, true), 404);
+
+        return $this->renderList($request, $subtest);
+    }
+
+    private function renderList(Request $request, ?string $lockedSubtest): View
+    {
         $search = trim((string) $request->query('q', ''));
-        $subtest = (string) $request->query('subtest', '');
+        $subtest = $lockedSubtest ?? (string) $request->query('subtest', '');
         $subMaterialId = $request->integer('sub_material_id') ?: null;
         $status = (string) $request->query('status', '');
 
@@ -64,6 +76,7 @@ class QuestionController extends Controller
 
         $questions = $query->paginate(15)->withQueryString();
         $subMaterials = SubMaterial::query()
+            ->when($lockedSubtest !== null, fn ($q) => $q->where('subtest', $lockedSubtest))
             ->orderByRaw("CASE subtest WHEN 'twk' THEN 1 WHEN 'tiu' THEN 2 WHEN 'tkp' THEN 3 ELSE 4 END")
             ->orderBy('name')
             ->get();
@@ -71,6 +84,7 @@ class QuestionController extends Controller
         return view('operator.questions.index', [
             'questions' => $questions,
             'subMaterials' => $subMaterials,
+            'lockedSubtest' => $lockedSubtest,
             'filters' => [
                 'q' => $search,
                 'subtest' => $subtest,
@@ -80,16 +94,22 @@ class QuestionController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
         $subMaterials = SubMaterial::query()
             ->orderByRaw("CASE subtest WHEN 'twk' THEN 1 WHEN 'tiu' THEN 2 WHEN 'tkp' THEN 3 ELSE 4 END")
             ->orderBy('name')
             ->get();
 
+        $defaultSubtest = (string) $request->query('subtest', '');
+        if (! in_array($defaultSubtest, SubMaterial::SUBTESTS, true)) {
+            $defaultSubtest = '';
+        }
+
         return view('operator.questions.form', [
             'question' => null,
             'subMaterials' => $subMaterials,
+            'defaultSubtest' => $defaultSubtest,
             'isLockedByPublishedPackage' => false,
         ]);
     }
@@ -149,6 +169,31 @@ class QuestionController extends Controller
         return view('operator.questions.preview', [
             'question' => $question,
         ]);
+    }
+
+    public function markReady(Question $question): RedirectResponse
+    {
+        /** @var Operator $operator */
+        $operator = Auth::guard('operator')->user();
+
+        try {
+            $this->questionService->markReady($question, $operator);
+        } catch (ValidationException $e) {
+            $messages = collect($e->errors())->flatten()->implode(' ');
+
+            return redirect()
+                ->back()
+                ->with('error', $messages !== '' ? $messages : 'Soal belum memenuhi syarat untuk dijadikan Siap Dipakai.');
+        }
+
+        $subtest = $question->subMaterial?->subtest;
+        $fallbackUrl = $subtest
+            ? route('operator.questions.subtest', $subtest)
+            : route('operator.questions.index');
+
+        return redirect()
+            ->back(fallback: $fallbackUrl)
+            ->with('status', "Soal #{$question->id} berhasil diubah menjadi Siap Dipakai.");
     }
 
     public function archive(Question $question): RedirectResponse

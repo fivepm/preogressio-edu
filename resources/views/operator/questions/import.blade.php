@@ -1,32 +1,10 @@
-<x-auth.layout
+<x-operator.layout
     title="Import Soal Excel"
+    subtitle="Unduh template Excel, periksa pratinjau dan error per baris, lalu impor soal sebagai draft."
     description="Unduh template Excel, periksa pratinjau dan error per baris, lalu impor soal sebagai draft."
-    max-width="max-w-6xl"
+    active="import"
 >
-    <x-slot:headerActions>
-        <a
-            href="{{ route('operator.questions.index') }}"
-            class="inline-flex min-h-10 items-center rounded-lg border border-line px-3.5 py-2 text-sm font-semibold text-heading transition-colors hover:bg-mist"
-        >
-            Kembali ke Bank Soal
-        </a>
-    </x-slot:headerActions>
-
     <div class="space-y-6">
-        <x-operator.nav active="import" />
-
-        @if (session('status'))
-            <x-auth.alert type="success">
-                {{ session('status') }}
-            </x-auth.alert>
-        @endif
-
-        @if (session('error'))
-            <x-auth.alert type="error">
-                {{ session('error') }}
-            </x-auth.alert>
-        @endif
-
         @if ($errors->any())
             <x-auth.alert type="error">
                 <ul class="list-disc space-y-1 pl-5 text-xs">
@@ -175,4 +153,4 @@
             </x-auth.card>
         @endif
     </div>
-</x-auth.layout>
+</x-operator.layout>

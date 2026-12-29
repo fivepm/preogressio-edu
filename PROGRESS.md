@@ -6,11 +6,17 @@ Aplikasi web **Progressio Edu Solutions** untuk bimbingan belajar SKD (TWK, TIU,
 - **Stack**: PHP 8.3.30, Laravel 13.49.0, `laravel/socialite` ^5.33, `symfony/html-sanitizer` ^7.4, `phpoffice/phpspreadsheet` ^5.14, Blade, Alpine.js (`alpinejs` ^3.15), MySQL (lokal/produksi), SQLite `:memory:` (PHPUnit 12.5.12), Tailwind CSS 4 (`@tailwindcss/vite` ^4.0.0), Vite 8 (`^8.0.0`), `laravel-vite-plugin` ^3.1 (Bunny Fonts: Poppins 700 & Plus Jakarta Sans 400/600/700), GSAP ^3.15.1, Quill, KaTeX, MathLive, Node v22.22.0.
 
 ## 2. Status Saat Ini
-- **Fokus aktif**: Perbaikan UI tampilan web pada branch khusus `ui/web-improvements` (perbaikan panel Admin selesai).
+- **Fokus aktif**: Perbaikan UI tampilan web pada branch khusus `ui/web-improvements` (perbaikan panel Admin dan panel Operator selesai).
 - **Branch aktif**: `ui/web-improvements` (dibuat dari `main`).
-- **Deploy & Uji**: Uji otomatis seluruhnya lulus (**131 test, 932 assertions**). Aset Vite berhasil di-build.
+- **Deploy & Uji**: Uji otomatis seluruhnya lulus (**133 test, 964 assertions**). Aset Vite berhasil di-build.
 
 ## 3. Pekerjaan Selesai
+- **Perbaikan UI Panel Operator** (`ui/web-improvements`):
+  - Layout operator baru `<x-operator.layout>` dengan sidebar kiri permanen di desktop, laci `<dialog>` di HP, dan tombol **Keluar** di bagian bawah sidebar.
+  - Menu **Bank Soal** dijadikan dropdown di sidebar yang memecah daftar soal ke 3 halaman terpisah: **Bank Soal TWK** (`/{OPERATOR_PATH}/soal/materi/twk`), **Bank Soal TIU** (`/{OPERATOR_PATH}/soal/materi/tiu`), dan **Bank Soal TKP** (`/{OPERATOR_PATH}/soal/materi/tkp`).
+  - Tombol **Tambah Soal** disatukan di header halaman Bank Soal, dengan pilihan sub materi tetap bebas memilih seluruh materi (TWK, TIU, TKP).
+  - **Import Excel** menjadi menu mandiri di sidebar.
+  - Tombol **Jadikan Siap Dipakai** (`PATCH /{OPERATOR_PATH}/soal/{question}/siap-dipakai` & `QuestionService::markReady()`) untuk langsung mengubah soal berstatus Draft maupun Diarsipkan menjadi Siap Dipakai setelah lolos validasi kelengkapan.
 - **Perbaikan UI Panel Admin** (`ui/web-improvements`):
   - Layout admin baru `<x-admin.layout>` dengan sidebar kiri permanen di desktop, laci `<dialog>` di HP, dan tombol **Keluar Admin** di bagian bawah sidebar.
   - Halaman **Transaksi** (`/{ADMIN_PATH}/transactions`) dan **Hak Akses** (`/{ADMIN_PATH}/entitlements`) dipisah menjadi dua halaman mandiri dengan tabel data dan modal pemberian akses manual (`EntitlementManagementController`).
@@ -29,7 +35,7 @@ Aplikasi web **Progressio Edu Solutions** untuk bimbingan belajar SKD (TWK, TIU,
 - **Fase 4 Tugas 6 — Pembahasan & Retensi Riwayat** (`90eee20`, `fec97d9`): halaman pembahasan (`exam/review.blade.php`) dua kolom seperti halaman ujian (1 soal aktif di kiri, dropdown materi TWK 1–30 / TIU 31–65 / TKP 66–110 + grid 5 kolom di kanan & laci HP), filter semua/salah/ragu-ragu/kosong (untuk TKP "salah" = poin < 5), poin tiap opsi TKP, kunci TWK/TIU, card Pembahasan penuh lebar (atas-bawah) dengan KEY MASTER di dalamnya, waktu pengerjaan per soal, akses ketat hanya untuk pemilik pengerjaan selesai, dan retensi otomatis (simpan pengerjaan #1 dan 2 selesai terakhir, hapus sisanya beserta file media yatim, sementara nomor pengerjaan tetap naik).
 
 ## 4. Hasil Test & Uji Manual
-- **Test otomatis** (`php artisan test`): **131 lulus, 0 gagal (932 assertions)** via SQLite `:memory:` (mencakup Fase 1–4 serta perbaikan UI & fitur panel Admin).
+- **Test otomatis** (`php artisan test`): **133 lulus, 0 gagal (964 assertions)** via SQLite `:memory:` (mencakup Fase 1–4 serta perbaikan UI & fitur panel Admin dan Operator).
 - **Asset build** (`npm.cmd run build`): berhasil (termasuk bundle baru `exam.css`, `exam.js`, `alpinejs`, dan KaTeX self-hosted).
 - **Migration lokal**: 5 migration Fase 4 (`2027_01_01_000001`..`2027_01_01_000005`) berhasil dijalankan di MySQL lokal.
 - **Uji manual**:
@@ -41,7 +47,7 @@ Aplikasi web **Progressio Edu Solutions** untuk bimbingan belajar SKD (TWK, TIU,
 ## 5. Peta Singkat Aplikasi
 - **Route peserta** (`auth`, `single.device`, `profile.complete`): `/dashboard`, `/paket`, `/paket/{package:slug}`, `POST /paket/{package:slug}/checkout`, `POST /paket/{package:slug}/mulai`, `/ujian/{attempt}`, `POST /ujian/{attempt}/jawaban`, `POST /ujian/{attempt}/aktivitas`, `POST /ujian/{attempt}/selesai`, `/ujian/{attempt}/hasil`, `/ujian/{attempt}/pembahasan`, `GET /ujian/{attempt}/media/{position}/{slot}`, `/transaksi`, `/transaksi/{order}`, `GET /transaksi/{order}/status`, `POST /transaksi/{order}/batal`.
 - **Route media soal privat**: `GET /media/soal/{question}/{slot}` (`body`, `explanation`, `option-A`..`option-E`) untuk admin/operator/peserta ber-entitlement aktif.
-- **Route operator** (`/{OPERATOR_PATH}`, middleware `operator.active`): `/`, `/soal*`, `/soal/import*`.
+- **Route operator** (`/{OPERATOR_PATH}`, middleware `operator.active`): `/`, `/soal*`, `/soal/materi/{twk|tiu|tkp}`, `PATCH /soal/{question}/siap-dipakai`, `/soal/import*`.
 - **Route admin** (`/{ADMIN_PATH}`, middleware `admin`): `/operators*`, `/packages*` (termasuk `/packages/create`), `/packages/{package}/questions*` (termasuk `POST .../questions/random`), `/sub-materials*`, `/transactions*`, `/entitlements*`.
 - **Route webhook** (bebas CSRF): `POST /webhooks/paycraft/va`, `POST /webhooks/paycraft/qris`.
 - **Command terjadwal** (`routes/console.php`): `orders:expire-pending` (tiap 5 menit, `withoutOverlapping`), `attempts:finalize-expired` (tiap menit, `withoutOverlapping`).

@@ -1,7 +1,13 @@
-<x-auth.layout
+@php
+    $subtestKey = $question->subMaterial?->subtest ?? '';
+    $activeNav = $subtestKey !== '' ? "questions-{$subtestKey}" : 'questions';
+@endphp
+
+<x-operator.layout
     title="Pratinjau Soal #{{ $question->id }}"
+    subtitle="{{ $question->subMaterial?->subtestLabel() }} - {{ $question->subMaterial?->name }} ({{ $question->statusLabel() }})"
     description="Pratinjau tampilan peserta untuk soal SKD pada tema terang dan gelap."
-    max-width="max-w-4xl"
+    :active="$activeNav"
 >
     @push('head')
         @vite(['resources/css/question-editor.css', 'resources/js/question-editor.js'])
@@ -16,9 +22,7 @@
         </a>
     </x-slot:headerActions>
 
-    <div class="space-y-6" data-preview-theme-root>
-        <x-operator.nav active="questions" />
-
+    <div class="max-w-4xl space-y-6" data-preview-theme-root>
         <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-card p-4">
             <div>
                 <h1 class="font-display text-lg font-bold text-heading">
@@ -161,4 +165,4 @@
             </div>
         </div>
     </div>
-</x-auth.layout>
+</x-operator.layout>
