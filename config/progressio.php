@@ -15,4 +15,11 @@ return [
     'operator' => [
         'path' => trim((string) (env('OPERATOR_PATH') ?: 'operator'), '/'),
     ],
+
+    'exam' => [
+        'duration_minutes' => 100,
+        'deadline_grace_seconds' => 5,
+        'heartbeat_interval_seconds' => 15,
+        'max_idle_gap_seconds' => 60,
+    ],
 ];

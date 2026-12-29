@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'name',
     'slug',
     'description',
+    'instructions',
+    'group_url',
     'type',
     'passing_twk',
     'passing_tiu',
@@ -116,6 +118,14 @@ class TryoutPackage extends Model
     public function entitlements(): HasMany
     {
         return $this->hasMany(Entitlement::class, 'package_id');
+    }
+
+    /**
+     * @return HasMany<Attempt, $this>
+     */
+    public function attempts(): HasMany
+    {
+        return $this->hasMany(Attempt::class, 'package_id');
     }
 
     public function isFree(): bool
