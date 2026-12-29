@@ -6,10 +6,9 @@ Aplikasi web **Progressio Edu Solutions** untuk bimbingan belajar SKD (TWK, TIU,
 - **Stack**: PHP 8.3.30, Laravel 13.49.0, `laravel/socialite` ^5.33, Blade, MySQL (lokal/produksi), SQLite `:memory:` (PHPUnit 12.5.12), Tailwind CSS 4 (`@tailwindcss/vite` ^4.0.0), Vite 8 (`^8.0.0`), `laravel-vite-plugin` ^3.1 (Bunny Fonts: Poppins 700 & Plus Jakarta Sans 400/600/700), GSAP ^3.15.1, Node v22.22.0.
 
 ## 2. Status Saat Ini
-- **Fase**: Fase 2 (Pembayaran Paycraft, Tugas 1–6) selesai di level kode dan test otomatis.
-- **Branch aktif**: `fitur/fase-2-pembayaran` (dibuat dari `main` pada `1285bee`).
-- **Merge ke `main`**: Fase 1 (`cc7e500`) dan `fitur/login-google` (`1285bee`) sudah di-merge ke `main`. Branch `fitur/fase-2-pembayaran` **belum di-merge/push**.
-- **Deploy & Uji Sandbox**: Uji integrasi langsung ke Paycraft sandbox (`https://paysandbox.craftivelabs.com`) dan konfirmasi nama HTTP header signature webhook masih perlu diverifikasi manual.
+- **Fase**: Fase 2 (Pembayaran Paycraft, Tugas 1–6 + QRIS SVG langsung, unduh kartu QRIS PNG, batalkan pembelian, dan sinkronisasi status aktif ke Paycraft) selesai dan sudah di-merge ke `main`.
+- **Branch aktif**: `main` (branch `fitur/fase-2-pembayaran` sudah di-merge ke `main` dan dihapus).
+- **Deploy & Uji**: Uji bayar QRIS nyata hingga status berubah `paid` dan akses paket terbuka otomatis sudah berhasil diverifikasi di lokal lewat sinkronisasi API backend. Uji webhook masuk langsung ke server produksi (dan konfirmasi nama HTTP header signature webhook) masih perlu diverifikasi setelah deploy.
 
 ## 3. Pekerjaan Selesai
 - **Fase 1 Tugas 1–8** (`14bf49a`..`4e57426`, `c82c2ea`): konfigurasi, migration (`users`, `email_otps`, `operators`), Turnstile, register + OTP queue, login/logout/lupa password, single device, admin & operator, tautan landing page & dashboard peserta.
@@ -17,7 +16,7 @@ Aplikasi web **Progressio Edu Solutions** untuk bimbingan belajar SKD (TWK, TIU,
 - **Fase 2 Tugas 1 — Paket dasar & database** (`dbffd91`): migration `tryout_packages`, `orders`, `payments`, `entitlements`, `webhook_logs`, `audit_logs`; model & relasi; admin CRUD paket (`PackageManagementController`, `<x-admin.nav>`, audit log).
 - **Fase 2 Tugas 2 — Klien Paycraft** (`9a7f224`): `config/paycraft.php`, `.env.example`, `PaycraftClient` (Bearer token terpusat, timeout, tanpa auto-retry pembuatan pembayaran, sanitasi API key/secret), `PaycraftWebhookVerifier` (HMAC-SHA256 sesuai Paycraft, gagal aman jika header/secret belum dikonfigurasi), unit test `Http::fake()`.
 - **Fase 2 Tugas 3 — Katalog & checkout** (`6e5bfe8`): `EntitlementService`, `CheckoutService` (cache `payment-methods` 10 menit, harga selalu dari DB, cegah order ganda dengan reuse order pending aktif, tolak pembelian jika akses aktif, paket gratis langsung memberi akses), `PackageCatalogController`, tampilan katalog & detail paket, tautan dari dashboard peserta.
-- **Fase 2 Tugas 4 — Halaman pembayaran** (`7b5fef1`, `a346cac`, `a8d4208`, tombol unduh QRIS): `OrderController`, halaman pembayaran VA (tombol salin nomor VA, rincian biaya, batas bayar) dan QRIS (kode QR SVG langsung dari `qris_data` via `App\Support\QrCodeSvg` + tombol unduh kartu QRIS PNG lengkap dengan keterangan pembayaran), polling status ke aplikasi sendiri (`GET /transaksi/{order}/status`), riwayat transaksi peserta dengan pembatasan kepemilikan (403).
+- **Fase 2 Tugas 4 — Halaman pembayaran** (`7b5fef1`, `a346cac`, `a8d4208`, `f80fc41`, `b7fedbc`, `eab5822`): `OrderController`, halaman pembayaran VA (tombol salin nomor VA, rincian biaya, batas bayar) dan QRIS (kode QR SVG langsung dari `qris_data` via `App\Support\QrCodeSvg` + tombol unduh kartu QRIS PNG lengkap dengan keterangan pembayaran), tombol batalkan pembelian (`POST /transaksi/{order}/batal`), polling status & tombol **Periksa Status Sekarang** dengan sinkronisasi backend ke Paycraft (`GET /api/v1/payments/va|qris/:ref`), serta riwayat transaksi peserta dengan pembatasan kepemilikan (403).
 - **Fase 2 Tugas 5 — Webhook & hak akses** (`78f6a2d`): `POST /webhooks/paycraft/va` dan `/qris` bebas CSRF (`bootstrap/app.php`), simpan payload mentah dulu ke `webhook_logs`, verifikasi signature + cek ulang ke API Paycraft (`GET /payments/va/:ref` dan `/qris/:ref`), transaksi DB dengan `lockForUpdate` + `entitlements.order_id` unik (idempoten), status `needs_review` saat gagal verifikasi/nominal beda/endpoint QRIS tidak tersedia, dukungan pembayaran terlambat.
 - **Fase 2 Tugas 6 — Kedaluwarsa & admin transaksi** (`f205fb3`): command terjadwal `orders:expire-pending` (tiap 5 menit di `routes/console.php`, cek ulang status ke Paycraft sebelum menandai kedaluwarsa), `TransactionManagementController` (daftar & filter transaksi, detail webhook & audit log, setujui `needs_review`, beri & cabut akses manual tercatat di `audit_logs`).
 
@@ -26,7 +25,8 @@ Aplikasi web **Progressio Edu Solutions** untuk bimbingan belajar SKD (TWK, TIU,
 - **Asset build** (`npm.cmd run build`): berhasil.
 - **Migration lokal** (`php artisan migrate`): 6 tabel baru Fase 2 berhasil dijalankan di MySQL lokal.
 - **Uji manual**:
-  - Uji live sandbox Paycraft (checkout VA/QRIS, simulator webhook, verifikasi nama header signature nyata): **belum diverifikasi**.
+  - Checkout QRIS, tampil QRIS langsung di halaman transaksi, unduh kartu QRIS PNG, batalkan order, bayar QRIS nyata, dan konfirmasi otomatis menjadi `Lunas` + buka akses paket: **sudah berhasil diverifikasi di lokal**.
+  - Uji webhook masuk dari Paycraft ke server publik HTTPS & verifikasi nama HTTP header signature webhook: **menunggu deploy server**.
   - Uji manual Fase 1 (Google OAuth live, OTP Gmail via Supervisor, cek visual browser 360px/768px/1440px terang & gelap): **belum diverifikasi**.
 
 ## 5. Peta Singkat Aplikasi
@@ -54,8 +54,8 @@ Aplikasi web **Progressio Edu Solutions** untuk bimbingan belajar SKD (TWK, TIU,
 - Di luar Fase 2: bank soal (Fase 3), mesin ujian CAT (Fase 4), report (Fase 5), bundling/Try Out Akbar (Fase 6), video/grup/kelas offline (Fase 7).
 
 ## 9. Langkah Berikutnya
-- Uji sandbox Paycraft (checkout VA & QRIS, simulator pembayaran, cek log webhook & header signature nyata).
-- Setelah terverifikasi, merge `fitur/fase-2-pembayaran` ke `main` dan lanjut ke **Fase 3 — Bank Soal dan Paket**.
+- Uji webhook Paycraft di server HTTPS setelah deploy & isi `PAYCRAFT_WEBHOOK_SIGNATURE_HEADER` sesuai header nyata dari Paycraft.
+- Lanjut ke **Fase 3 — Bank Soal dan Paket**.
 
 ## 10. Aturan Kerja
 - Baca `DESIGN.md` sebelum membuat/mengubah UI (semantic token, terang/gelap, mobile-first, tanpa em dash/emoji).
