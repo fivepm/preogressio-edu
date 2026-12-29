@@ -5,9 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $meta['title'] ?? 'Progressio Edu Solutions' }}</title>
     <meta name="description" content="{{ $meta['description'] ?? '' }}">
-    <meta name="theme-color" content="#003461">
+    <meta name="theme-color" content="#003461" id="meta-theme-color">
     <link rel="icon" type="image/png" href="{{ asset($brand['icon_path'] ?? 'images/icon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset($brand['icon_path'] ?? 'images/icon.png') }}">
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('progressio_theme');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                var isDark = saved ? saved === 'dark' : prefersDark;
+                document.documentElement.classList.toggle('dark', isDark);
+                var meta = document.getElementById('meta-theme-color');
+                if (meta) meta.setAttribute('content', isDark ? '#071525' : '#003461');
+            } catch (e) {}
+        })();
+    </script>
 
     <meta property="og:type" content="website">
     <meta property="og:locale" content="id_ID">
@@ -25,7 +37,7 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-white text-navy-ink antialiased selection:bg-yellow/40 selection:text-navy">
+<body class="bg-surface text-navy-ink antialiased transition-colors duration-200 selection:bg-yellow/40 selection:text-navy">
     <a
         href="#konten-utama"
         class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-md focus:bg-navy focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white"

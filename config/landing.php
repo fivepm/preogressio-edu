@@ -22,7 +22,7 @@ return [
         'whatsapp_display' => '082-181-000-35',
         'whatsapp_default_message' => 'Halo admin Progressio Edu Solutions, saya ingin konsultasi mengenai program persiapan SKD dan sekolah kedinasan.',
         'instagram' => '@progressio_edu',
-        'email' => 'progressioeduslutions@gmail.com',
+        'email' => 'progressioedusolutions@gmail.com',
         'address' => 'Sleman, Daerah Istimewa Yogyakarta',
         'hours' => 'Senin-Sabtu 08.00-20.00 WIB',
     ],

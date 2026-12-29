@@ -34,7 +34,24 @@
             @endforeach
         </nav>
 
-        <div class="hidden items-center gap-3 md:flex">
+        <div class="hidden items-center gap-2.5 md:flex">
+            <button
+                type="button"
+                data-theme-toggle
+                data-header-icon-btn
+                aria-pressed="false"
+                aria-label="Aktifkan tema gelap"
+                class="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/30 text-white transition-colors hover:bg-white/15"
+            >
+                <svg data-theme-icon="moon" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+                </svg>
+                <svg data-theme-icon="sun" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+                </svg>
+            </button>
+
             <a
                 href="#biaya"
                 data-header-cta
@@ -52,30 +69,50 @@
             </button>
         </div>
 
-        <button
-            type="button"
-            id="mobile-menu-toggle"
-            aria-expanded="false"
-            aria-controls="mobile-nav"
-            aria-label="Buka menu navigasi"
-            class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-white/30 text-white transition-colors hover:bg-white/15 md:hidden"
-        >
-            <svg data-menu-icon="open" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/>
-            </svg>
-            <svg data-menu-icon="close" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/>
-            </svg>
-        </button>
+        <div class="flex items-center gap-2 md:hidden">
+            <button
+                type="button"
+                data-theme-toggle
+                data-header-icon-btn
+                aria-pressed="false"
+                aria-label="Aktifkan tema gelap"
+                class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-white/30 text-white transition-colors hover:bg-white/15"
+            >
+                <svg data-theme-icon="moon" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+                </svg>
+                <svg data-theme-icon="sun" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+                </svg>
+            </button>
+
+            <button
+                type="button"
+                id="mobile-menu-toggle"
+                data-header-icon-btn
+                aria-expanded="false"
+                aria-controls="mobile-nav"
+                aria-label="Buka menu navigasi"
+                class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-white/30 text-white transition-colors hover:bg-white/15"
+            >
+                <svg data-menu-icon="open" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/>
+                </svg>
+                <svg data-menu-icon="close" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/>
+                </svg>
+            </button>
+        </div>
     </div>
 
-    <div id="mobile-nav" class="hidden border-t border-line bg-white md:hidden">
+    <div id="mobile-nav" class="hidden border-t border-line bg-card md:hidden">
         <nav aria-label="Navigasi mobile" class="mx-auto flex w-full flex-col gap-1 px-5 py-4 sm:px-8">
             @foreach ($navigation as $item)
                 <a
                     href="{{ $item['href'] }}"
                     data-mobile-nav-link
-                    class="flex min-h-11 items-center rounded-lg px-3 text-base font-semibold text-navy-ink transition-colors hover:bg-mist hover:text-navy"
+                    class="flex min-h-11 items-center rounded-lg px-3 text-base font-semibold text-navy-ink transition-colors hover:bg-mist hover:text-heading"
                 >
                     {{ $item['label'] }}
                 </a>
@@ -85,14 +122,14 @@
                 <a
                     href="#biaya"
                     data-mobile-nav-link
-                    class="inline-flex min-h-11 items-center justify-center rounded-lg bg-navy px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-navy-dark"
+                    class="inline-flex min-h-11 items-center justify-center rounded-lg bg-navy px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-navy-dark dark:bg-yellow dark:text-navy dark:hover:bg-gold-deep"
                 >
                     Daftar
                 </a>
                 <button
                     type="button"
                     data-open-portal-modal
-                    class="inline-flex min-h-11 items-center justify-center rounded-lg border border-navy bg-white px-4 py-2.5 text-sm font-semibold text-navy transition-colors hover:bg-mist"
+                    class="inline-flex min-h-11 items-center justify-center rounded-lg border border-navy bg-transparent px-4 py-2.5 text-sm font-semibold text-heading transition-colors hover:bg-mist dark:border-line"
                 >
                     Masuk
                 </button>
@@ -104,17 +141,17 @@
 <dialog
     id="portal-modal"
     aria-labelledby="portal-modal-title"
-    class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-line bg-white p-6 text-navy-ink shadow-2xl backdrop:bg-navy-dark/65"
+    class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-line bg-card p-6 text-navy-ink shadow-2xl backdrop:bg-navy-dark/70"
 >
     <div class="flex items-start justify-between gap-4">
-        <h2 id="portal-modal-title" class="text-xl font-bold text-navy">
+        <h2 id="portal-modal-title" class="text-xl font-bold text-heading">
             Portal Siswa Progressio
         </h2>
         <button
             type="button"
             data-close-portal-modal
             aria-label="Tutup jendela"
-            class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line text-navy transition-colors hover:bg-mist"
+            class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line text-heading transition-colors hover:bg-mist"
         >
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
                 <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/>
@@ -131,14 +168,14 @@
             href="{{ $waUrl }}"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg bg-navy px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-dark"
+            class="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg bg-navy px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-dark dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep"
         >
             Hubungi Admin via WhatsApp
         </a>
         <button
             type="button"
             data-close-portal-modal
-            class="inline-flex min-h-11 items-center justify-center rounded-lg border border-line px-4 py-2.5 text-sm font-semibold text-navy transition-colors hover:bg-mist"
+            class="inline-flex min-h-11 items-center justify-center rounded-lg border border-line px-4 py-2.5 text-sm font-semibold text-heading transition-colors hover:bg-mist"
         >
             Tutup
         </button>

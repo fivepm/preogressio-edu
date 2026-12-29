@@ -1,9 +1,9 @@
 @props(['faq', 'waUrl'])
 
-<section id="faq" class="bg-white py-14 sm:py-18 lg:py-20">
+<section id="faq" class="bg-surface py-14 sm:py-18 lg:py-20">
     <div class="mx-auto grid w-full grid-cols-1 gap-8 px-5 sm:px-8 lg:grid-cols-12 lg:gap-12 lg:px-12 xl:px-16">
         <div class="lg:col-span-4">
-            <h2 class="text-2xl leading-tight font-bold text-navy sm:text-3xl">
+            <h2 class="text-2xl leading-tight font-bold text-heading sm:text-3xl">
                 {{ $faq['title'] }}
             </h2>
             <p class="mt-3 text-base leading-relaxed text-slate-body">
@@ -13,7 +13,7 @@
                 href="{{ $waUrl }}"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-navy underline decoration-gold decoration-2 underline-offset-4 hover:text-navy-dark"
+                class="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-heading underline decoration-gold decoration-2 underline-offset-4 hover:text-gold"
             >
                 <span>Tanya langsung ke admin via WhatsApp</span>
             </a>
@@ -34,12 +34,12 @@
                             data-faq-trigger
                             aria-expanded="{{ $isFirst ? 'true' : 'false' }}"
                             aria-controls="{{ $panelId }}"
-                            class="flex min-h-14 w-full items-center justify-between gap-4 py-4 text-left text-base font-bold text-navy transition-colors hover:text-navy-dark"
+                            class="flex min-h-14 w-full items-center justify-between gap-4 py-4 text-left text-base font-bold text-heading transition-colors hover:text-gold"
                         >
                             <span>{{ $item['question'] }}</span>
                             <svg
                                 data-faq-icon
-                                class="h-5 w-5 shrink-0 text-navy transition-transform duration-200 {{ $isFirst ? 'rotate-45' : '' }}"
+                                class="h-5 w-5 shrink-0 text-heading transition-transform duration-200 {{ $isFirst ? 'rotate-45' : '' }}"
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"

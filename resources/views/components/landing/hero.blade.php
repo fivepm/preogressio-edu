@@ -10,7 +10,7 @@
     $tryoutSlide = $infoSlides[2] ?? null;
 @endphp
 
-<section class="relative flex min-h-[100svh] items-center overflow-hidden bg-gradient-to-br from-navy via-[#003F75] to-navy-dark pt-24 pb-12 text-white sm:pt-28 sm:pb-16 lg:pt-28 lg:pb-14">
+<section class="relative flex min-h-[100svh] items-center overflow-hidden bg-gradient-to-br from-navy via-[#003F75] to-navy-dark pt-24 pb-12 text-white sm:pt-28 sm:pb-16 lg:pt-28 lg:pb-14 dark:from-[#040E1A] dark:via-[#071D36] dark:to-[#040E1A]">
     {{-- Aksen latar halus terinspirasi lengkungan panah dan batang progres logo Progressio --}}
     <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         <div class="absolute -top-28 -right-24 h-[28rem] w-[28rem] rounded-full bg-gold/12 blur-3xl"></div>
@@ -123,7 +123,7 @@
                         id="cat-demo-widget"
                         data-cat-questions='@json($questions)'
                         data-correct-key="{{ $initialQuestion['correct_key'] }}"
-                        class="overflow-hidden rounded-xl border-2 border-white/15 bg-white text-navy-ink shadow-xl"
+                        class="overflow-hidden rounded-xl border-2 border-white/15 bg-card text-navy-ink shadow-xl dark:border-line"
                     >
                         <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-gold bg-navy-dark px-4 py-3 text-white sm:px-5">
                             <div class="flex items-center gap-2.5">
@@ -138,7 +138,7 @@
 
                         <div class="p-4 sm:p-6">
                             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
-                                <span id="cat-subtopic" class="text-xs font-semibold text-navy">{{ $initialQuestion['subtopic'] }}</span>
+                                <span id="cat-subtopic" class="text-xs font-semibold text-heading">{{ $initialQuestion['subtopic'] }}</span>
                                 <span class="text-xs text-slate-muted">Coba pilih satu jawaban</span>
                             </div>
 
@@ -157,9 +157,9 @@
                                         type="button"
                                         data-cat-option="{{ $option['key'] }}"
                                         aria-pressed="false"
-                                        class="cat-option flex min-h-11 items-center gap-3 rounded-lg border border-line bg-white px-3.5 py-2.5 text-left text-sm font-semibold text-navy-ink transition-colors hover:border-navy hover:bg-ice"
+                                        class="cat-option flex min-h-11 items-center gap-3 rounded-lg border border-line bg-surface px-3.5 py-2.5 text-left text-sm font-semibold text-navy-ink transition-colors hover:border-navy hover:bg-ice dark:hover:border-yellow"
                                     >
-                                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-ice text-xs font-bold text-navy">
+                                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-ice text-xs font-bold text-heading">
                                             {{ $option['key'] }}
                                         </span>
                                         <span data-cat-option-text>{{ $option['text'] }}</span>
@@ -175,9 +175,9 @@
                                 <p id="cat-feedback-status" class="font-bold"></p>
                                 <p id="cat-feedback-explanation" class="mt-1 text-slate-body">{{ $initialQuestion['explanation'] }}</p>
 
-                                <div class="mt-3 overflow-hidden rounded-lg border border-navy/15 bg-white p-3">
-                                    <div class="flex items-center gap-1.5 text-xs font-bold text-navy">
-                                        <svg class="h-3.5 w-3.5 shrink-0 text-gold-deep" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <div class="mt-3 overflow-hidden rounded-lg border border-line bg-surface p-3">
+                                    <div class="flex items-center gap-1.5 text-xs font-bold text-heading">
+                                        <svg class="h-3.5 w-3.5 shrink-0 text-gold" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                             <path fill-rule="evenodd" d="M10 2a4 4 0 0 0-4 4v2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1V6a4 4 0 0 0-4-4zm2 6V6a2 2 0 1 0-4 0v2h4z" clip-rule="evenodd"/>
                                         </svg>
                                         <span>KEY MASTER</span>
@@ -195,9 +195,9 @@
                                             <button
                                                 type="button"
                                                 data-open-portal-modal
-                                                class="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-navy px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-navy-dark"
+                                                class="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-navy px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-navy-dark dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep"
                                             >
-                                                <svg class="h-3.5 w-3.5 shrink-0 text-yellow" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                                <svg class="h-3.5 w-3.5 shrink-0 text-yellow dark:text-navy" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                                     <path fill-rule="evenodd" d="M10 2a4 4 0 0 0-4 4v2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1V6a4 4 0 0 0-4-4zm2 6V6a2 2 0 1 0-4 0v2h4z" clip-rule="evenodd"/>
                                                 </svg>
                                                 <span>Masuk untuk melihat</span>
@@ -210,14 +210,14 @@
                                     <button
                                         type="button"
                                         id="cat-reset-btn"
-                                        class="inline-flex min-h-9 items-center text-xs font-semibold text-navy underline underline-offset-4 hover:text-navy-dark"
+                                        class="inline-flex min-h-9 items-center text-xs font-semibold text-heading underline underline-offset-4 hover:text-gold"
                                     >
                                         Coba jawab ulang
                                     </button>
                                     <button
                                         type="button"
                                         id="cat-next-question-btn"
-                                        class="inline-flex min-h-9 items-center rounded-md bg-navy px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-navy-dark"
+                                        class="inline-flex min-h-9 items-center rounded-md bg-navy px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-navy-dark dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep"
                                     >
                                         Soal TIU lain
                                     </button>

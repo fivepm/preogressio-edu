@@ -1,6 +1,6 @@
 @props(['brand', 'contact', 'navigation', 'cta', 'waUrl'])
 
-<footer class="border-t-4 border-gold bg-navy text-white">
+<footer class="border-t-4 border-gold bg-navy text-white dark:bg-[#040E1A]">
     <div class="mx-auto w-full px-5 py-14 sm:px-8 sm:py-16 lg:px-12 xl:px-16">
         <div class="flex flex-col items-start justify-between gap-6 border-b border-white/15 pb-12 lg:flex-row lg:items-center">
             <div class="max-w-2xl">

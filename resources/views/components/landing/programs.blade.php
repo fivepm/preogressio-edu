@@ -8,7 +8,7 @@
 <section id="program" class="border-b border-line bg-ice py-14 sm:py-18 lg:py-20">
     <div class="mx-auto w-full px-5 sm:px-8 lg:px-12 xl:px-16">
         <div class="max-w-3xl">
-            <h2 class="text-2xl leading-tight font-bold text-navy sm:text-3xl">
+            <h2 class="text-2xl leading-tight font-bold text-heading sm:text-3xl">
                 {{ $programs['title'] }}
             </h2>
             <p class="mt-3 text-base leading-relaxed text-slate-body">
@@ -18,7 +18,7 @@
 
         <div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12" data-reveal-group>
             @if ($featured)
-                <article class="flex flex-col justify-between rounded-2xl bg-navy p-6 text-white sm:p-8 lg:col-span-7">
+                <article class="flex flex-col justify-between rounded-2xl border border-transparent bg-navy p-6 text-white sm:p-8 lg:col-span-7 dark:border-gold/35">
                     <div>
                         <div class="inline-flex items-center gap-2 text-xs font-bold text-yellow">
                             <span class="h-2.5 w-2.5 rounded-full bg-yellow" aria-hidden="true"></span>
@@ -60,9 +60,9 @@
 
             <div class="flex flex-col gap-6 lg:col-span-5">
                 @foreach ($others as $item)
-                    <article class="flex flex-1 flex-col justify-between rounded-2xl border border-line bg-white p-6">
+                    <article class="flex flex-1 flex-col justify-between rounded-2xl border border-line bg-card p-6">
                         <div>
-                            <h3 class="text-xl font-bold text-navy">
+                            <h3 class="text-xl font-bold text-heading">
                                 {{ $item['title'] }}
                             </h3>
                             <p class="mt-2.5 text-sm leading-relaxed text-slate-body">
@@ -83,7 +83,7 @@
                                 href="{{ $waUrl($item['wa_message']) }}"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                class="inline-flex min-h-11 items-center justify-center rounded-lg border border-navy bg-white px-4 py-2 text-sm font-semibold text-navy transition-colors hover:bg-navy hover:text-white"
+                                class="inline-flex min-h-11 items-center justify-center rounded-lg border border-navy bg-transparent px-4 py-2 text-sm font-semibold text-navy transition-colors hover:bg-navy hover:text-white dark:border-yellow dark:text-yellow dark:hover:bg-yellow dark:hover:text-navy"
                             >
                                 {{ $item['cta_label'] }}
                             </a>

@@ -3,6 +3,48 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
+function initThemeToggle() {
+    const toggles = Array.from(document.querySelectorAll('[data-theme-toggle]'));
+    if (toggles.length === 0) return;
+
+    const metaTheme = document.getElementById('meta-theme-color');
+    const STORAGE_KEY = 'progressio_theme';
+
+    const syncButtons = (isDark) => {
+        toggles.forEach((btn) => {
+            btn.setAttribute('aria-pressed', String(isDark));
+            btn.setAttribute(
+                'aria-label',
+                isDark ? 'Aktifkan tema terang' : 'Aktifkan tema gelap'
+            );
+            btn.querySelector('[data-theme-icon="moon"]')?.classList.toggle('hidden', isDark);
+            btn.querySelector('[data-theme-icon="sun"]')?.classList.toggle('hidden', !isDark);
+        });
+        if (metaTheme) {
+            metaTheme.setAttribute('content', isDark ? '#071525' : '#003461');
+        }
+    };
+
+    const applyTheme = (isDark, persist = false) => {
+        document.documentElement.classList.toggle('dark', isDark);
+        syncButtons(isDark);
+        if (persist) {
+            try {
+                window.localStorage.setItem(STORAGE_KEY, isDark ? 'dark' : 'light');
+            } catch {}
+        }
+    };
+
+    syncButtons(document.documentElement.classList.contains('dark'));
+
+    toggles.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const nextIsDark = !document.documentElement.classList.contains('dark');
+            applyTheme(nextIsDark, true);
+        });
+    });
+}
+
 function initStickyHeader() {
     const header = document.getElementById('site-header');
     const mobileToggle = document.getElementById('mobile-menu-toggle');
@@ -98,8 +140,12 @@ function initCatDemo() {
             feedback.classList.remove(
                 'border-green-700/30',
                 'bg-green-50',
+                'dark:border-green-500/40',
+                'dark:bg-[#063B27]',
                 'border-red-700/30',
-                'bg-red-50'
+                'bg-red-50',
+                'dark:border-red-400/40',
+                'dark:bg-[#451219]'
             );
         }
     };
@@ -170,18 +216,32 @@ function initCatDemo() {
                     'hidden',
                     'border-green-700/30',
                     'bg-green-50',
+                    'dark:border-green-500/40',
+                    'dark:bg-[#063B27]',
                     'border-red-700/30',
-                    'bg-red-50'
+                    'bg-red-50',
+                    'dark:border-red-400/40',
+                    'dark:bg-[#451219]'
                 );
 
                 if (isCorrect) {
-                    feedback.classList.add('border-green-700/30', 'bg-green-50');
+                    feedback.classList.add(
+                        'border-green-700/30',
+                        'bg-green-50',
+                        'dark:border-green-500/40',
+                        'dark:bg-[#063B27]'
+                    );
                     feedbackStatus.textContent = `Jawaban tepat. Pilihan ${correctKey} benar.`;
-                    feedbackStatus.className = 'font-bold text-green-800';
+                    feedbackStatus.className = 'font-bold text-green-800 dark:text-green-300';
                 } else {
-                    feedback.classList.add('border-red-700/30', 'bg-red-50');
+                    feedback.classList.add(
+                        'border-red-700/30',
+                        'bg-red-50',
+                        'dark:border-red-400/40',
+                        'dark:bg-[#451219]'
+                    );
                     feedbackStatus.textContent = `Belum tepat. Kamu memilih ${chosenKey}, jawaban yang benar adalah ${correctKey}.`;
-                    feedbackStatus.className = 'font-bold text-red-800';
+                    feedbackStatus.className = 'font-bold text-red-800 dark:text-red-300';
                 }
             }
         });
@@ -458,6 +518,7 @@ function initPortalModal() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    initThemeToggle();
     initStickyHeader();
     initMobileNav();
     initPortalModal();
