@@ -59,6 +59,16 @@ Tema gelap berakar pada spektrum **midnight navy** milik Progressio (bukan hitam
 | Salah (Wrong) | Latar `#FEF2F2`, border `#B91C1C`, teks `#991B1B` | Latar `#451219`, border `#F87171`, teks `#FCA5A5` |
 | Terpilih (Pressed) | Latar `#EBF2FA`, border `#003461` | Latar `#143252`, border `#FBBC30` |
 
+### Warna & Penanda Status Nomor Soal (Mesin Ujian CAT)
+Keempat status nomor soal dibedakan tidak hanya lewat warna, tetapi juga pola tepi dan penanda visual agar aksesibel untuk buta warna maupun mode kontras tinggi:
+
+| Status Nomor | Token | Tema Terang | Tema Gelap | Penanda Non-Warna |
+|---|---|---|---|---|
+| Belum dijawab | `--cat-num-empty-*` | Latar `#FFFFFF`, border `#C2D1E3`, teks `#334155` | Latar `#0D2137`, border `#274667`, teks `#CBD5E1` | Border solid tipis polos |
+| Dijawab | `--cat-num-answered-*` | Latar `#ECFDF5`, border `#15803D`, teks `#14532D` | Latar `#063B27`, border `#22C55E`, teks `#BBF7D0` | Border solid tegas + tanda centang di sudut kanan atas |
+| Ragu-ragu | `--cat-num-doubt-*` | Latar `#FEF3C7`, border `#B45309`, teks `#78350F` | Latar `#3D2907`, border `#F4A93C`, teks `#FDE68A` | Border putus-putus (`dashed` 2px) + tanda `?` di sudut kanan atas |
+| Sedang dibuka | `--cat-num-current-*` | Latar `#003461`, border `#003461`, teks `#FFFFFF`, ring `#F4A93C` | Latar `#FBBC30`, border `#FBBC30`, teks `#003461`, ring `#FFFFFF` | Ring luar tegas + bilah indikator bawah + `aria-current="step"` |
+
 ### Perlakuan Logo pada Latar Gelap / Navy
 - Logo utama (`public/images/logo.png`) menggunakan teks navy gelap.
 - Saat berada di atas latar navy atau header mode gelap, logo dibungkus wadah putih bersih (`bg-white rounded-lg px-2.5 py-1.5`) hingga versi logo putih (`logo-white.png`) tersedia.

@@ -49,6 +49,20 @@
     --status-error-bg: #FEF2F2;
     --status-error-border: #B91C1C;
     --status-error-fg: #991B1B;
+    --cat-num-empty-bg: #FFFFFF;
+    --cat-num-empty-border: #C2D1E3;
+    --cat-num-empty-fg: #334155;
+    --cat-num-answered-bg: #ECFDF5;
+    --cat-num-answered-border: #15803D;
+    --cat-num-answered-fg: #14532D;
+    --cat-num-doubt-bg: #FEF3C7;
+    --cat-num-doubt-border: #B45309;
+    --cat-num-doubt-fg: #78350F;
+    --cat-num-current-bg: #003461;
+    --cat-num-current-border: #003461;
+    --cat-num-current-fg: #FFFFFF;
+    --cat-num-current-ring: #F4A93C;
+    --cat-num-current-bar: #FBBC30;
     color-scheme: light;
 }
 
@@ -69,6 +83,20 @@ html.dark {
     --status-error-bg: #451219;
     --status-error-border: #F87171;
     --status-error-fg: #FCA5A5;
+    --cat-num-empty-bg: #0D2137;
+    --cat-num-empty-border: #274667;
+    --cat-num-empty-fg: #CBD5E1;
+    --cat-num-answered-bg: #063B27;
+    --cat-num-answered-border: #22C55E;
+    --cat-num-answered-fg: #BBF7D0;
+    --cat-num-doubt-bg: #3D2907;
+    --cat-num-doubt-border: #F4A93C;
+    --cat-num-doubt-fg: #FDE68A;
+    --cat-num-current-bg: #FBBC30;
+    --cat-num-current-border: #FBBC30;
+    --cat-num-current-fg: #003461;
+    --cat-num-current-ring: #FFFFFF;
+    --cat-num-current-bar: #003461;
     color-scheme: dark;
 }
 

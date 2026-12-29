@@ -1,0 +1,162 @@
+@import 'katex/dist/katex.min.css';
+
+/* Konten teks soal, opsi, pembahasan, dan KEY MASTER */
+.exam-prose p + p {
+    margin-top: 0.65rem;
+}
+
+.exam-prose ul {
+    list-style-type: disc;
+    padding-left: 1.35rem;
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.exam-prose ol {
+    list-style-type: decimal;
+    padding-left: 1.35rem;
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.exam-prose blockquote {
+    border-left: 3px solid #F4A93C;
+    padding-left: 0.85rem;
+    margin: 0.65rem 0;
+    color: var(--fg-body);
+}
+
+.exam-prose table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.75rem 0;
+    font-size: 0.875rem;
+}
+
+.exam-prose th,
+.exam-prose td {
+    border: 1px solid var(--border-line);
+    padding: 0.45rem 0.65rem;
+    text-align: left;
+}
+
+.exam-prose .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.25rem 0;
+}
+
+/* 4 status nomor soal CAT (tidak bergantung pada warna saja) */
+.cat-num-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    width: 100%;
+    border-radius: 0.625rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    border-width: 1.5px;
+    border-style: solid;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    background-color: var(--cat-num-empty-bg);
+    border-color: var(--cat-num-empty-border);
+    color: var(--cat-num-empty-fg);
+}
+
+.cat-num-btn:hover {
+    border-color: var(--fg-heading);
+}
+
+.cat-num-btn[data-state='answered'] {
+    background-color: var(--cat-num-answered-bg);
+    border-color: var(--cat-num-answered-border);
+    color: var(--cat-num-answered-fg);
+}
+
+.cat-num-btn[data-state='doubt'] {
+    background-color: var(--cat-num-doubt-bg);
+    border-color: var(--cat-num-doubt-border);
+    border-style: dashed;
+    border-width: 2px;
+    color: var(--cat-num-doubt-fg);
+}
+
+.cat-num-btn[data-current='true'] {
+    background-color: var(--cat-num-current-bg);
+    border-color: var(--cat-num-current-border);
+    border-style: solid;
+    border-width: 2px;
+    color: var(--cat-num-current-fg);
+    box-shadow: 0 0 0 2px var(--surface-card), 0 0 0 4px var(--cat-num-current-ring);
+}
+
+.cat-num-btn[data-current='true']::after {
+    content: '';
+    position: absolute;
+    left: 20%;
+    right: 20%;
+    bottom: 3px;
+    height: 3px;
+    border-radius: 9999px;
+    background-color: var(--cat-num-current-bar);
+}
+
+.cat-num-marker {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    font-size: 0.65rem;
+    line-height: 1;
+    font-weight: 800;
+    pointer-events: none;
+}
+
+/* Native dialog modal & laci HP mengikuti Modern Web Guidance */
+dialog.exam-dialog:modal,
+dialog.exam-drawer:modal {
+    overscroll-behavior: contain;
+}
+
+dialog.exam-dialog::backdrop,
+dialog.exam-drawer::backdrop {
+    background-color: rgb(7 21 37 / 0.62);
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+
+dialog.exam-drawer {
+    inset: 0;
+    margin: 0;
+    margin-left: auto;
+    padding: 0;
+    height: 100svh;
+    max-height: 100svh;
+    width: min(22rem, 88vw);
+    max-width: 88vw;
+    border: 0;
+    border-left: 1px solid var(--border-line);
+    background-color: var(--surface-card);
+    color: var(--fg-ink);
+}
+
+dialog.exam-drawer[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Tab pembahasan aksesibel dengan indikator garis bawah non-warna */
+.review-tab {
+    position: relative;
+    flex: none;
+    white-space: nowrap;
+}
+
+.review-tab[aria-selected='true']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    border-block-end: 3px solid currentColor;
+}
