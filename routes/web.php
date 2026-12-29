@@ -22,6 +22,7 @@ use App\Http\Controllers\Operator\QuestionController;
 use App\Http\Controllers\Operator\QuestionImportController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PackageCatalogController;
+use App\Http\Controllers\PackageThumbnailController;
 use App\Http\Controllers\PaycraftWebhookController;
 use App\Http\Controllers\QuestionMediaController;
 use Illuminate\Support\Facades\Route;
@@ -147,6 +148,9 @@ Route::prefix($adminPath)->name('admin.')->group(function () {
         Route::patch('/entitlements/{entitlement}/revoke', [EntitlementManagementController::class, 'revoke'])->name('entitlements.revoke');
     });
 });
+
+Route::get('/media/paket/{package}/thumbnail', [PackageThumbnailController::class, 'show'])
+    ->name('packages.thumbnail');
 
 Route::get('/media/soal/{question}/{slot}', [QuestionMediaController::class, 'show'])
     ->where('slot', 'body|explanation|option-[A-E]')

@@ -66,13 +66,29 @@
                     @foreach ($packages as $package)
                         @php($pkgSummary = $summaries[$package->id] ?? null)
                         <tr>
-                            <td class="min-w-52">
-                                <p class="font-semibold text-heading">{{ $package->name }}</p>
-                                @if ($package->description)
-                                    <p class="mt-0.5 line-clamp-2 max-w-xs text-xs text-slate-muted">
-                                        {{ $package->description }}
-                                    </p>
-                                @endif
+                            <td class="min-w-60">
+                                <div class="flex items-start gap-3">
+                                    @if ($package->thumbnailUrl())
+                                        <img
+                                            src="{{ $package->thumbnailUrl() }}"
+                                            alt="{{ $package->name }}"
+                                            class="mt-0.5 aspect-video w-16 shrink-0 rounded-md border border-line object-cover"
+                                            loading="lazy"
+                                        >
+                                    @else
+                                        <div class="mt-0.5 flex aspect-video w-16 shrink-0 items-center justify-center rounded-md border border-line bg-mist text-[10px] font-semibold text-slate-muted">
+                                            No Img
+                                        </div>
+                                    @endif
+                                    <div class="min-w-0">
+                                        <p class="font-semibold text-heading">{{ $package->name }}</p>
+                                        @if ($package->description)
+                                            <p class="mt-0.5 line-clamp-2 max-w-xs text-xs text-slate-muted">
+                                                {{ $package->description }}
+                                            </p>
+                                        @endif
+                                    </div>
+                                </div>
                             </td>
                             <td class="whitespace-nowrap">
                                 <span class="inline-flex items-center rounded-md border border-line bg-mist px-2 py-0.5 text-xs font-semibold text-navy-ink">

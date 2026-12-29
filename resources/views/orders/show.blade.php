@@ -1,23 +1,9 @@
-<x-auth.layout
+<x-user.layout
     title="Detail Pembayaran"
     description="Instruksi pembayaran dan pembaruan status transaksi."
+    active="orders"
     max-width="max-w-3xl"
 >
-    <x-slot:headerActions>
-        <a
-            href="{{ route('orders.index') }}"
-            class="inline-flex min-h-11 items-center rounded-lg border border-line px-3.5 text-sm font-semibold text-heading transition-colors hover:bg-mist"
-        >
-            Riwayat Transaksi
-        </a>
-        <a
-            href="{{ route('packages.index') }}"
-            class="inline-flex min-h-11 items-center rounded-lg border border-line px-3.5 text-sm font-semibold text-heading transition-colors hover:bg-mist"
-        >
-            Katalog Paket
-        </a>
-    </x-slot:headerActions>
-
     @php
         $displayTz = config('progressio.display_timezone', 'Asia/Jakarta');
         $payment = $order->payment;
@@ -267,4 +253,4 @@
             @endif
         </x-auth.card>
     </div>
-</x-auth.layout>
+</x-user.layout>

@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'name',
     'slug',
     'description',
+    'thumbnail',
     'instructions',
     'group_url',
     'type',
@@ -162,5 +163,17 @@ class TryoutPackage extends Model
         }
 
         return 'Rp '.number_format($this->price, 0, ',', '.');
+    }
+
+    public function thumbnailUrl(): ?string
+    {
+        if (! filled($this->thumbnail)) {
+            return null;
+        }
+
+        return route('packages.thumbnail', [
+            'package' => $this,
+            'v' => $this->updated_at?->timestamp ?? 1,
+        ]);
     }
 }

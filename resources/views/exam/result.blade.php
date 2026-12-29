@@ -1,25 +1,9 @@
-<x-auth.layout
+<x-user.layout
     title="Hasil Pengerjaan #{{ $attempt->number }}"
     description="Ringkasan perolehan skor SKD dan status kelulusan ambang batas."
+    active="packages"
     max-width="max-w-4xl"
 >
-    <x-slot:headerActions>
-        @if ($attempt->package)
-            <a
-                href="{{ route('packages.show', $attempt->package) }}"
-                class="inline-flex min-h-11 items-center rounded-lg border border-line px-3.5 text-sm font-semibold text-heading transition-colors hover:bg-mist"
-            >
-                Detail Paket
-            </a>
-        @endif
-        <a
-            href="{{ route('dashboard') }}"
-            class="inline-flex min-h-11 items-center rounded-lg border border-line px-3.5 text-sm font-semibold text-heading transition-colors hover:bg-mist"
-        >
-            Dashboard
-        </a>
-    </x-slot:headerActions>
-
     @php
         $packageName = (string) ($pkgSnapshot['name'] ?? $attempt->package?->name ?? 'Try Out SKD');
         $elapsedMinutes = intdiv($elapsedSeconds, 60);
@@ -164,4 +148,4 @@
             } catch (e) {}
         </script>
     @endpush
-</x-auth.layout>
+</x-user.layout>

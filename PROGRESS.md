@@ -6,11 +6,15 @@ Aplikasi web **Progressio Edu Solutions** untuk bimbingan belajar SKD (TWK, TIU,
 - **Stack**: PHP 8.3.30, Laravel 13.49.0, `laravel/socialite` ^5.33, `symfony/html-sanitizer` ^7.4, `phpoffice/phpspreadsheet` ^5.14, Blade, Alpine.js (`alpinejs` ^3.15), MySQL (lokal/produksi), SQLite `:memory:` (PHPUnit 12.5.12), Tailwind CSS 4 (`@tailwindcss/vite` ^4.0.0), Vite 8 (`^8.0.0`), `laravel-vite-plugin` ^3.1 (Bunny Fonts: Poppins 700 & Plus Jakarta Sans 400/600/700), GSAP ^3.15.1, Quill, KaTeX, MathLive, Node v22.22.0.
 
 ## 2. Status Saat Ini
-- **Fokus aktif**: Perbaikan UI tampilan web pada branch khusus `ui/web-improvements` (perbaikan panel Admin dan panel Operator selesai).
+- **Fokus aktif**: Perbaikan UI tampilan web pada branch khusus `ui/web-improvements` (perbaikan panel Admin, panel Operator, dan portal Peserta selesai).
 - **Branch aktif**: `ui/web-improvements` (dibuat dari `main`).
-- **Deploy & Uji**: Uji otomatis seluruhnya lulus (**135 test, 984 assertions**). Aset Vite berhasil di-build.
+- **Deploy & Uji**: Uji otomatis seluruhnya lulus (**136 test, 1011 assertions**). Aset Vite berhasil di-build dan migration `thumbnail` paket sudah dijalankan di MySQL lokal.
 
 ## 3. Pekerjaan Selesai
+- **Perbaikan UI Portal Peserta & Thumbnail Paket** (`ui/web-improvements`):
+  - Layout portal peserta baru `<x-user.layout>` dengan menu navigasi (**Dashboard**, **Katalog Paket**, **Transaksi**) langsung di header, header berwarna biru terang sesuai palet brand pada tema terang (`#0D5EA6`–`#1673C2`, aksen emas `#FBBC30`) serta midnight navy pada tema gelap, dan dropdown menu responsif di HP.
+  - Latar portal peserta `.user-portal-bg` bertekstur halus (gradien ambient biru/emas + pola titik geometris halus) di mode terang maupun gelap.
+  - Fitur **Thumbnail Foto Paket**: migration `2027_01_02_000001_add_thumbnail_to_tryout_packages_table`, upload/ganti/hapus thumbnail (JPG/PNG/WebP maks. 2 MB) pada form tambah & ubah paket Admin, route `GET /media/paket/{package}/thumbnail`, pratinjau di tabel Admin, serta tampilan cover thumbnail pada Katalog Paket, Detail Paket, dan daftar Paket Aktif di Dashboard Peserta (dengan fallback cover ber-brand Progressio bila belum ada foto).
 - **Perbaikan UI Panel Operator** (`ui/web-improvements`):
   - Layout operator baru `<x-operator.layout>` dengan sidebar kiri permanen di desktop, laci `<dialog>` di HP, dan tombol **Keluar** di bagian bawah sidebar.
   - Menu **Bank Soal** dijadikan dropdown di sidebar yang memecah daftar soal ke 3 halaman terpisah: **Bank Soal TWK** (`/{OPERATOR_PATH}/soal/materi/twk`), **Bank Soal TIU** (`/{OPERATOR_PATH}/soal/materi/tiu`), dan **Bank Soal TKP** (`/{OPERATOR_PATH}/soal/materi/tkp`).
@@ -35,7 +39,7 @@ Aplikasi web **Progressio Edu Solutions** untuk bimbingan belajar SKD (TWK, TIU,
 - **Fase 4 Tugas 6 — Pembahasan & Retensi Riwayat** (`90eee20`, `fec97d9`): halaman pembahasan (`exam/review.blade.php`) dua kolom seperti halaman ujian (1 soal aktif di kiri, dropdown materi TWK 1–30 / TIU 31–65 / TKP 66–110 + grid 5 kolom di kanan & laci HP), filter semua/salah/ragu-ragu/kosong (untuk TKP "salah" = poin < 5), poin tiap opsi TKP, kunci TWK/TIU, card Pembahasan penuh lebar (atas-bawah) dengan KEY MASTER di dalamnya, waktu pengerjaan per soal, akses ketat hanya untuk pemilik pengerjaan selesai, dan retensi otomatis (simpan pengerjaan #1 dan 2 selesai terakhir, hapus sisanya beserta file media yatim, sementara nomor pengerjaan tetap naik).
 
 ## 4. Hasil Test & Uji Manual
-- **Test otomatis** (`php artisan test`): **135 lulus, 0 gagal (984 assertions)** via SQLite `:memory:` (mencakup Fase 1–4 serta perbaikan UI & fitur panel Admin dan Operator).
+- **Test otomatis** (`php artisan test`): **136 lulus, 0 gagal (1011 assertions)** via SQLite `:memory:` (mencakup Fase 1–4 serta perbaikan UI & fitur panel Admin, Operator, dan Peserta).
 - **Asset build** (`npm.cmd run build`): berhasil (termasuk bundle baru `exam.css`, `exam.js`, `alpinejs`, dan KaTeX self-hosted).
 - **Migration lokal**: 5 migration Fase 4 (`2027_01_01_000001`..`2027_01_01_000005`) berhasil dijalankan di MySQL lokal.
 - **Uji manual**:

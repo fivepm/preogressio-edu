@@ -18,7 +18,7 @@
             title="Informasi Paket Baru"
             subtitle="Isi detail paket, jenis ujian, harga, ambang batas, dan petunjuk ujian."
         >
-            <form method="POST" action="{{ route('admin.packages.store') }}" data-loading-form class="space-y-4">
+            <form method="POST" action="{{ route('admin.packages.store') }}" enctype="multipart/form-data" data-loading-form class="space-y-4">
                 @csrf
                 <input type="hidden" name="status" value="draft">
 
@@ -91,6 +91,25 @@
                         max="225"
                         placeholder="CPNS 166 / Kedinasan 156"
                     />
+                </div>
+
+                <div class="space-y-1.5">
+                    <label for="thumbnail" class="block text-sm font-semibold text-navy-ink">
+                        Thumbnail foto paket (opsional)
+                    </label>
+                    <input
+                        id="thumbnail"
+                        name="thumbnail"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        class="block w-full rounded-lg border border-line bg-surface p-2 text-sm text-slate-body file:mr-3 file:rounded-lg file:border-0 file:bg-navy file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-white dark:file:bg-yellow dark:file:text-navy"
+                    >
+                    <p class="text-xs text-slate-muted">
+                        Rasio 16:9 disarankan (contoh: 1280x720 px). Format JPG, PNG, atau WebP, maksimal 2 MB.
+                    </p>
+                    @error('thumbnail')
+                        <p class="text-xs font-medium text-status-error-fg">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <div class="space-y-1.5">

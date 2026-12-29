@@ -1,29 +1,9 @@
-<x-auth.layout
+<x-user.layout
     title="{{ $package->name }}"
     description="Detail paket try out SKD, petunjuk persiapan, dan perolehan nilai."
+    active="packages"
     max-width="max-w-6xl"
 >
-    <x-slot:headerActions>
-        <a
-            href="{{ route('dashboard') }}"
-            class="inline-flex min-h-11 items-center rounded-lg border border-line px-3.5 text-sm font-semibold text-heading transition-colors hover:bg-mist"
-        >
-            Dashboard
-        </a>
-        <a
-            href="{{ route('packages.index') }}"
-            class="inline-flex min-h-11 items-center rounded-lg border border-line px-3.5 text-sm font-semibold text-heading transition-colors hover:bg-mist"
-        >
-            Katalog Paket
-        </a>
-        <a
-            href="{{ route('orders.index') }}"
-            class="inline-flex min-h-11 items-center rounded-lg border border-line px-3.5 text-sm font-semibold text-heading transition-colors hover:bg-mist"
-        >
-            Transaksi
-        </a>
-    </x-slot:headerActions>
-
     @php
         $hasAccessOrHistory = $activeEntitlement !== null || $activeAttempt !== null || $finishedAttempts->isNotEmpty();
         $hasFinished = $finishedAttempts->isNotEmpty() && $firstFinishedAttempt !== null;
@@ -138,37 +118,56 @@
                     @endif
                 </div>
 
-                {{-- Banner Kartu Paket Progressio --}}
+                {{-- Banner / Thumbnail Kartu Paket Progressio --}}
                 <div class="lg:col-span-4">
-                    <div class="relative overflow-hidden rounded-2xl border border-gold/40 bg-gradient-to-br from-navy via-navy to-navy-dark p-5 text-white shadow-sm">
-                        <div class="flex items-start justify-between gap-3">
-                            <div class="space-y-2">
-                                <span class="inline-flex items-center rounded-md bg-yellow px-2.5 py-0.5 text-[11px] font-bold text-navy">
+                    @if ($package->thumbnailUrl())
+                        <div class="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+                            <div class="relative aspect-video w-full overflow-hidden bg-navy">
+                                <img
+                                    src="{{ $package->thumbnailUrl() }}"
+                                    alt="{{ $package->name }}"
+                                    class="h-full w-full object-cover"
+                                >
+                                <span class="absolute top-3 left-3 inline-flex items-center rounded-md bg-yellow px-2.5 py-0.5 text-[11px] font-bold text-navy shadow-xs">
                                     {{ $package->typeLabel() }}
                                 </span>
-                                <p class="font-display text-lg font-bold leading-snug text-white">
-                                    {{ $package->name }}
-                                </p>
-                                <p class="text-xs text-white/80 tabular-nums">
-                                    110 Soal SKD | {{ $durationMinutes }} Menit
-                                </p>
                             </div>
-
-                            <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10">
-                                <svg class="h-8 w-8 text-yellow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
-                                    <rect x="9" y="3" width="6" height="4" rx="1"/>
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
-                                    <path stroke-linecap="round" d="M9 17h6"/>
-                                </svg>
+                            <div class="flex items-center justify-between gap-2 bg-navy px-4 py-2.5 text-[11px] text-white/90 tabular-nums">
+                                <span>Ambang: {{ $package->passing_twk }}/{{ $package->passing_tiu }}/{{ $package->passing_tkp }}</span>
+                                <span class="font-semibold text-yellow">110 Soal SKD</span>
                             </div>
                         </div>
+                    @else
+                        <div class="relative overflow-hidden rounded-2xl border border-gold/40 bg-gradient-to-br from-navy via-navy to-navy-dark p-5 text-white shadow-sm">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="space-y-2">
+                                    <span class="inline-flex items-center rounded-md bg-yellow px-2.5 py-0.5 text-[11px] font-bold text-navy">
+                                        {{ $package->typeLabel() }}
+                                    </span>
+                                    <p class="font-display text-lg font-bold leading-snug text-white">
+                                        {{ $package->name }}
+                                    </p>
+                                    <p class="text-xs text-white/80 tabular-nums">
+                                        110 Soal SKD | {{ $durationMinutes }} Menit
+                                    </p>
+                                </div>
 
-                        <div class="mt-4 flex items-center justify-between border-t border-white/15 pt-3 text-[11px] text-white/80 tabular-nums">
-                            <span>Ambang: {{ $package->passing_twk }}/{{ $package->passing_tiu }}/{{ $package->passing_tkp }}</span>
-                            <span class="font-semibold text-yellow">Progressio CAT</span>
+                                <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10">
+                                    <svg class="h-8 w-8 text-yellow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+                                        <rect x="9" y="3" width="6" height="4" rx="1"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
+                                        <path stroke-linecap="round" d="M9 17h6"/>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 flex items-center justify-between border-t border-white/15 pt-3 text-[11px] text-white/80 tabular-nums">
+                                <span>Ambang: {{ $package->passing_twk }}/{{ $package->passing_tiu }}/{{ $package->passing_tkp }}</span>
+                                <span class="font-semibold text-yellow">Progressio CAT</span>
+                            </div>
                         </div>
-                    </div>
+                    @endif
                 </div>
             </div>
         </section>
@@ -711,4 +710,4 @@
             });
         </script>
     @endpush
-</x-auth.layout>
+</x-user.layout>

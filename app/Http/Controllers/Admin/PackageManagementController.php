@@ -9,6 +9,8 @@ use App\Models\TryoutPackage;
 use App\Services\PackageCompositionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -64,11 +66,15 @@ class PackageManagementController extends Controller
         $defaults = TryoutPackage::defaultPassingGrades($validated['type']);
 
         $slug = $this->generateUniqueSlug($validated['slug'] ?: $validated['name']);
+        $thumbnailPath = $request->hasFile('thumbnail')
+            ? $this->storeThumbnail($request->file('thumbnail'))
+            : null;
 
         $package = TryoutPackage::query()->create([
             'name' => $validated['name'],
             'slug' => $slug,
             'description' => $validated['description'],
+            'thumbnail' => $thumbnailPath,
             'instructions' => $validated['instructions'],
             'group_url' => $validated['group_url'],
             'type' => $validated['type'],
@@ -138,11 +144,27 @@ class PackageManagementController extends Controller
             'status',
         ]);
         $slug = $this->generateUniqueSlug($validated['slug'] ?: $validated['name'], $package->id);
+        $oldThumbnail = $package->thumbnail;
+        $thumbnailPath = $oldThumbnail;
+        $shouldDeleteOld = false;
+
+        if ($request->boolean('remove_thumbnail') && $oldThumbnail) {
+            $thumbnailPath = null;
+            $shouldDeleteOld = true;
+        }
+
+        if ($request->hasFile('thumbnail')) {
+            $thumbnailPath = $this->storeThumbnail($request->file('thumbnail'));
+            if ($oldThumbnail) {
+                $shouldDeleteOld = true;
+            }
+        }
 
         $package->update([
             'name' => $validated['name'],
             'slug' => $slug,
             'description' => $validated['description'],
+            'thumbnail' => $thumbnailPath,
             'instructions' => $validated['instructions'],
             'group_url' => $validated['group_url'],
             'type' => $validated['type'],
@@ -153,6 +175,10 @@ class PackageManagementController extends Controller
             'access_days' => $validated['access_days'],
             'status' => $validated['status'],
         ]);
+
+        if ($shouldDeleteOld) {
+            $this->deleteThumbnail($oldThumbnail);
+        }
 
         AuditLog::record(
             actorType: 'admin',
@@ -191,7 +217,9 @@ class PackageManagementController extends Controller
 
         $name = $package->name;
         $id = $package->id;
+        $thumbnail = $package->thumbnail;
         $package->delete();
+        $this->deleteThumbnail($thumbnail);
 
         AuditLog::record(
             actorType: 'admin',
@@ -237,6 +265,8 @@ class PackageManagementController extends Controller
                 Rule::unique('tryout_packages', 'slug')->ignore($package?->id),
             ],
             'description' => ['nullable', 'string', 'max:2000'],
+            'thumbnail' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_thumbnail' => ['nullable', 'boolean'],
             'instructions' => ['nullable', 'string', 'max:5000'],
             'group_url' => ['nullable', 'url:http,https', 'max:500'],
             'type' => ['required', Rule::in([TryoutPackage::TYPE_CPNS, TryoutPackage::TYPE_KEDINASAN])],
@@ -263,7 +293,32 @@ class PackageManagementController extends Controller
             'status.required' => 'Status paket wajib dipilih.',
             'status.in' => 'Status paket harus draft atau published.',
             'group_url.url' => 'Tautan grup harus diawali http:// atau https://.',
+            'thumbnail.image' => 'Thumbnail paket harus berupa file gambar.',
+            'thumbnail.mimes' => 'Format thumbnail harus JPG, PNG, atau WebP.',
+            'thumbnail.max' => 'Ukuran thumbnail maksimal 2 MB.',
         ]);
+    }
+
+    private function storeThumbnail(UploadedFile $file): string
+    {
+        $extension = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension() ?: 'png');
+        if ($extension === 'jpeg') {
+            $extension = 'jpg';
+        }
+        if (! in_array($extension, ['jpg', 'png', 'webp'], true)) {
+            $extension = 'png';
+        }
+
+        $filename = Str::uuid()->toString().'.'.$extension;
+
+        return (string) $file->storeAs('package-thumbnails', $filename, ['disk' => 'local']);
+    }
+
+    private function deleteThumbnail(?string $path): void
+    {
+        if ($path && Storage::disk('local')->exists($path)) {
+            Storage::disk('local')->delete($path);
+        }
     }
 
     private function generateUniqueSlug(string $source, ?int $ignoreId = null): string

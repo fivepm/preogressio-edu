@@ -44,7 +44,7 @@
                 </a>
             </div>
 
-            <form method="POST" action="{{ route('admin.packages.update', $package) }}" data-loading-form class="space-y-4">
+            <form method="POST" action="{{ route('admin.packages.update', $package) }}" enctype="multipart/form-data" data-loading-form class="space-y-4">
                 @csrf
                 @method('PUT')
 
@@ -128,6 +128,38 @@
                         placeholder="Selamanya"
                         hint="Kosongkan untuk akses selamanya."
                     />
+                </div>
+
+                <div class="space-y-2">
+                    <label for="thumbnail" class="block text-sm font-semibold text-navy-ink">
+                        Thumbnail foto paket (opsional)
+                    </label>
+                    @if ($package->thumbnailUrl())
+                        <div class="flex flex-col gap-3 rounded-xl border border-line bg-mist p-3 sm:flex-row sm:items-center">
+                            <img
+                                src="{{ $package->thumbnailUrl() }}"
+                                alt="Thumbnail {{ $package->name }}"
+                                class="aspect-video w-44 rounded-lg border border-line object-cover"
+                            >
+                            <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-status-error-fg">
+                                <input type="checkbox" name="remove_thumbnail" value="1" class="h-4 w-4 rounded border-line">
+                                <span>Hapus thumbnail saat ini</span>
+                            </label>
+                        </div>
+                    @endif
+                    <input
+                        id="thumbnail"
+                        name="thumbnail"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        class="block w-full rounded-lg border border-line bg-surface p-2 text-sm text-slate-body file:mr-3 file:rounded-lg file:border-0 file:bg-navy file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-white dark:file:bg-yellow dark:file:text-navy"
+                    >
+                    <p class="text-xs text-slate-muted">
+                        Rasio 16:9 disarankan. Format JPG, PNG, atau WebP, maksimal 2 MB. Unggah gambar baru untuk mengganti thumbnail.
+                    </p>
+                    @error('thumbnail')
+                        <p class="text-xs font-medium text-status-error-fg">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <div class="space-y-1.5">

@@ -1047,6 +1047,21 @@ function initAdminUi() {
         checkboxes.forEach((cb) => cb.addEventListener('change', syncBulkState));
         syncBulkState();
     }
+
+    // User portal header mobile menu toggle
+    const userNavBtn = document.querySelector('[data-user-nav-toggle]');
+    const userMobileNav = document.getElementById('user-mobile-nav');
+    if (userNavBtn && userMobileNav) {
+        const openIcon = userNavBtn.querySelector('[data-user-nav-icon="open"]');
+        const closeIcon = userNavBtn.querySelector('[data-user-nav-icon="close"]');
+        userNavBtn.addEventListener('click', () => {
+            const nextOpen = userMobileNav.classList.toggle('hidden') === false;
+            userNavBtn.setAttribute('aria-expanded', String(nextOpen));
+            userNavBtn.setAttribute('aria-label', nextOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+            openIcon?.classList.toggle('hidden', nextOpen);
+            closeIcon?.classList.toggle('hidden', !nextOpen);
+        });
+    }
 }
 
 document.addEventListener('DOMContentLoaded', () => {

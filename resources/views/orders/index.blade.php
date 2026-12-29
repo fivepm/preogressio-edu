@@ -1,23 +1,9 @@
-<x-auth.layout
+<x-user.layout
     title="Riwayat Transaksi"
     description="Daftar transaksi pembelian paket try out milik akun kamu."
-    max-width="max-w-4xl"
+    active="orders"
+    max-width="max-w-5xl"
 >
-    <x-slot:headerActions>
-        <a
-            href="{{ route('packages.index') }}"
-            class="inline-flex min-h-11 items-center rounded-lg border border-line px-3.5 text-sm font-semibold text-heading transition-colors hover:bg-mist"
-        >
-            Katalog Paket
-        </a>
-        <a
-            href="{{ route('dashboard') }}"
-            class="inline-flex min-h-11 items-center rounded-lg border border-line px-3.5 text-sm font-semibold text-heading transition-colors hover:bg-mist"
-        >
-            Dashboard
-        </a>
-    </x-slot:headerActions>
-
     <div class="space-y-6">
         <div class="space-y-1">
             <h1 class="font-display text-2xl font-bold text-heading sm:text-3xl">
@@ -83,4 +69,4 @@
             @endif
         </x-auth.card>
     </div>
-</x-auth.layout>
+</x-user.layout>
