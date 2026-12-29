@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\OperatorManagementController;
 use App\Http\Controllers\Admin\PackageManagementController;
+use App\Http\Controllers\Admin\PackageQuestionController;
 use App\Http\Controllers\Admin\TransactionManagementController;
 use App\Http\Controllers\Auth\CompleteProfileController;
 use App\Http\Controllers\Auth\EmailOtpVerificationController;
@@ -105,6 +106,13 @@ Route::prefix($adminPath)->name('admin.')->group(function () {
         Route::get('/packages/{package}/edit', [PackageManagementController::class, 'edit'])->name('packages.edit');
         Route::put('/packages/{package}', [PackageManagementController::class, 'update'])->name('packages.update');
         Route::delete('/packages/{package}', [PackageManagementController::class, 'destroy'])->name('packages.destroy');
+
+        Route::get('/packages/{package}/questions', [PackageQuestionController::class, 'edit'])->name('packages.questions.edit');
+        Route::post('/packages/{package}/questions', [PackageQuestionController::class, 'attach'])->name('packages.questions.attach');
+        Route::delete('/packages/{package}/questions/{question}', [PackageQuestionController::class, 'detach'])->name('packages.questions.detach');
+        Route::put('/packages/{package}/questions/reorder', [PackageQuestionController::class, 'reorder'])->name('packages.questions.reorder');
+        Route::post('/packages/{package}/publish', [PackageQuestionController::class, 'publish'])->name('packages.publish');
+        Route::post('/packages/{package}/unpublish', [PackageQuestionController::class, 'unpublish'])->name('packages.unpublish');
 
         Route::get('/transactions', [TransactionManagementController::class, 'index'])->name('transactions.index');
         Route::get('/transactions/{order}', [TransactionManagementController::class, 'show'])->name('transactions.show');

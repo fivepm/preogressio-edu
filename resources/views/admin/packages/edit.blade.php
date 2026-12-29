@@ -1,6 +1,6 @@
 <x-auth.layout
     title="Ubah Paket Try Out"
-    description="Perbarui detail, harga, masa aktif, atau status paket try out."
+    description="Perbarui detail, ambang batas, harga, masa aktif, atau status paket try out."
     max-width="max-w-3xl"
 >
     <x-slot:headerActions>
@@ -15,10 +15,36 @@
     <div class="space-y-6">
         <x-admin.nav active="packages" />
 
+        @if ($errors->any())
+            <x-auth.alert type="error">
+                <ul class="list-disc space-y-1 pl-5 text-xs">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </x-auth.alert>
+        @endif
+
         <x-auth.card
             title="Ubah Paket: {{ $package->name }}"
-            subtitle="Perubahan harga tidak memengaruhi order yang sudah dibuat sebelumnya."
+            subtitle="Perubahan harga tidak memengaruhi order yang sudah dibuat. Status Terbit mensyaratkan 30 TWK, 35 TIU, dan 45 TKP berstatus Siap Dipakai."
         >
+            <div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-mist p-3.5 text-xs">
+                <div class="tabular-nums text-navy-ink">
+                    Komposisi saat ini:
+                    <strong>TWK {{ $summary['counts']['twk'] }}/30</strong>,
+                    <strong>TIU {{ $summary['counts']['tiu'] }}/35</strong>,
+                    <strong>TKP {{ $summary['counts']['tkp'] }}/45</strong>
+                    (Total {{ $summary['counts']['total'] }}/110)
+                </div>
+                <a
+                    href="{{ route('admin.packages.questions.edit', $package) }}"
+                    class="font-semibold text-heading underline underline-offset-2"
+                >
+                    Buka halaman Susun Soal
+                </a>
+            </div>
+
             <form method="POST" action="{{ route('admin.packages.update', $package) }}" data-loading-form class="space-y-4">
                 @csrf
                 @method('PUT')
@@ -49,6 +75,36 @@
                         <option value="draft" @selected(old('status', $package->status) === 'draft')>Draft</option>
                         <option value="published" @selected(old('status', $package->status) === 'published')>Terbit</option>
                     </x-auth.select>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    <x-auth.input
+                        name="passing_twk"
+                        label="Ambang batas TWK"
+                        type="number"
+                        min="0"
+                        max="150"
+                        :value="old('passing_twk', $package->passing_twk)"
+                        required
+                    />
+                    <x-auth.input
+                        name="passing_tiu"
+                        label="Ambang batas TIU"
+                        type="number"
+                        min="0"
+                        max="175"
+                        :value="old('passing_tiu', $package->passing_tiu)"
+                        required
+                    />
+                    <x-auth.input
+                        name="passing_tkp"
+                        label="Ambang batas TKP"
+                        type="number"
+                        min="0"
+                        max="225"
+                        :value="old('passing_tkp', $package->passing_tkp)"
+                        required
+                    />
                 </div>
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
