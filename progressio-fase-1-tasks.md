@@ -50,10 +50,10 @@ Selesai jika: `php artisan config:cache` jalan dan `config('progressio.admin.use
 Selesai jika: `php artisan migrate:fresh` berhasil di lokal (jangan di server).
 
 ## Tugas 3 — Turnstile
-- [ ] Buat rule `App\Rules\Turnstile`: POST form ke
+- [x] Buat rule `App\Rules\Turnstile`: POST form ke
       `https://challenges.cloudflare.com/turnstile/v0/siteverify`
       dengan `secret`, `response`, `remoteip`. Gagal jika `success` bukan true atau request error.
-- [ ] Buat komponen Blade `<x-turnstile />`. Field: `cf-turnstile-response` (wajib).
+- [x] Buat komponen Blade `<x-turnstile />`. Field: `cf-turnstile-response` (wajib).
 
 Selesai jika: test dengan `Http::fake()` untuk hasil sukses dan gagal lulus.
 

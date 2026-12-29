@@ -21,6 +21,12 @@
     --color-surface: var(--surface-page);
     --color-card: var(--surface-card);
     --color-heading: var(--fg-heading);
+    --color-status-success-bg: var(--status-success-bg);
+    --color-status-success-border: var(--status-success-border);
+    --color-status-success-fg: var(--status-success-fg);
+    --color-status-error-bg: var(--status-error-bg);
+    --color-status-error-border: var(--status-error-border);
+    --color-status-error-fg: var(--status-error-fg);
 
     --font-display: 'Poppins', ui-sans-serif, system-ui, sans-serif;
     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
@@ -37,6 +43,12 @@
     --fg-ink: #0F2438;
     --fg-body: #334155;
     --fg-muted: #52637A;
+    --status-success-bg: #ECFDF5;
+    --status-success-border: #15803D;
+    --status-success-fg: #166534;
+    --status-error-bg: #FEF2F2;
+    --status-error-border: #B91C1C;
+    --status-error-fg: #991B1B;
     color-scheme: light;
 }
 
@@ -51,6 +63,12 @@ html.dark {
     --fg-ink: #E2E8F0;
     --fg-body: #CBD5E1;
     --fg-muted: #94A3B8;
+    --status-success-bg: #063B27;
+    --status-success-border: #22C55E;
+    --status-success-fg: #86EFAC;
+    --status-error-bg: #451219;
+    --status-error-border: #F87171;
+    --status-error-fg: #FCA5A5;
     color-scheme: dark;
 }
 
