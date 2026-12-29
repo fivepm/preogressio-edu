@@ -1,5 +1,9 @@
 import Quill from 'quill';
 import renderMathInElement from 'katex/contrib/auto-render';
+import { MathfieldElement } from 'mathlive';
+
+MathfieldElement.fontsDirectory = null;
+MathfieldElement.soundsDirectory = null;
 
 const KATEX_OPTIONS = {
     delimiters: [
@@ -68,6 +72,77 @@ function initQuestionForm() {
 
     const editors = new Map();
 
+    // Modal Editor Rumus Visual (MathLive) seperti Equation Editor di MS Word
+    const mathModal = document.getElementById('math-formula-modal');
+    const mathField = document.getElementById('math-formula-field');
+    const mathModeSelect = document.getElementById('math-formula-mode');
+    const mathInsertBtn = document.getElementById('math-formula-insert-btn');
+    const mathClearBtn = document.getElementById('math-formula-clear-btn');
+    let activeMathTarget = null;
+
+    const openMathModal = (target) => {
+        if (!mathModal || !mathField) return;
+        activeMathTarget = target;
+        mathField.setValue('');
+        if (mathModeSelect) {
+            mathModeSelect.value = 'inline';
+        }
+        if (!mathModal.open) {
+            mathModal.showModal();
+        }
+        window.setTimeout(() => {
+            mathField.focus();
+        }, 30);
+    };
+
+    if (mathModal && mathField) {
+        mathModal.querySelectorAll('[data-math-snippet]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const snippet = btn.dataset.mathSnippet || '';
+                if (!snippet) return;
+                mathField.executeCommand(['insert', snippet, { insertionMode: 'replaceSelection', selectionMode: 'placeholder' }]);
+                mathField.focus();
+            });
+        });
+
+        mathClearBtn?.addEventListener('click', () => {
+            mathField.setValue('');
+            mathField.focus();
+        });
+
+        mathModal.querySelectorAll('[data-close-math-modal]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                if (mathModal.open) mathModal.close();
+            });
+        });
+
+        mathModal.addEventListener('click', (event) => {
+            if (event.target === mathModal && mathModal.open) {
+                mathModal.close();
+            }
+        });
+
+        mathInsertBtn?.addEventListener('click', () => {
+            if (!activeMathTarget) return;
+            const latex = String(mathField.getValue('latex') || '').trim();
+            if (!latex) {
+                mathField.focus();
+                return;
+            }
+
+            const isBlock = mathModeSelect?.value === 'block';
+            const wrapped = isBlock ? ` $$${latex}$$ ` : ` $${latex}$ `;
+            const { quill, index, syncToInput } = activeMathTarget;
+            const insertAt = typeof index === 'number' ? index : Math.max(0, quill.getLength() - 1);
+
+            quill.insertText(insertAt, wrapped, 'user');
+            quill.setSelection(insertAt + wrapped.length, 0, 'user');
+            syncToInput();
+
+            if (mathModal.open) mathModal.close();
+        });
+    }
+
     form.querySelectorAll('[data-quill-wrapper]').forEach((wrapper) => {
         const inputId = wrapper.dataset.quillInput;
         const hiddenInput = inputId ? document.getElementById(inputId) : null;
@@ -88,7 +163,7 @@ function initQuestionForm() {
         const quill = new Quill(editorHost, {
             theme: 'snow',
             readOnly: isLocked,
-            placeholder: wrapper.dataset.quillPlaceholder || 'Tulis teks di sini... Gunakan $...$ untuk rumus KaTeX.',
+            placeholder: wrapper.dataset.quillPlaceholder || 'Tulis teks di sini... Klik Sisip Rumus untuk menulis pecahan, akar, atau pangkat.',
             modules: {
                 toolbar: isLocked ? false : toolbar,
             },
@@ -97,6 +172,13 @@ function initQuestionForm() {
         if (hiddenInput.value) {
             quill.clipboard.dangerouslyPasteHTML(hiddenInput.value);
         }
+
+        let lastSelectionIndex = Math.max(0, quill.getLength() - 1);
+        quill.on('selection-change', (range) => {
+            if (range) {
+                lastSelectionIndex = range.index;
+            }
+        });
 
         const syncToInput = () => {
             const html = quill.root.innerHTML;
@@ -111,12 +193,9 @@ function initQuestionForm() {
         const insertFormulaBtn = wrapper.querySelector('[data-insert-formula]');
         insertFormulaBtn?.addEventListener('click', () => {
             if (isLocked) return;
-            const range = quill.getSelection(true);
-            const index = range ? range.index : quill.getLength() - 1;
-            const snippet = '$\\frac{a}{b}$';
-            quill.insertText(index, snippet, 'user');
-            quill.setSelection(index + 1, snippet.length - 2, 'user');
-            syncToInput();
+            const range = quill.getSelection();
+            const index = range ? range.index : lastSelectionIndex;
+            openMathModal({ quill, index, syncToInput });
         });
     });
 

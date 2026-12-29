@@ -1,5 +1,6 @@
 @import 'quill/dist/quill.snow.css';
 @import 'katex/dist/katex.min.css';
+@import 'mathlive/fonts.css';
 
 /* Integrasi Quill dengan token tema terang & gelap Progressio */
 .progressio-quill .ql-toolbar.ql-snow {
@@ -125,4 +126,33 @@ html.dark .progressio-quill .ql-snow.ql-toolbar button.ql-active .ql-fill {
     background-color: #071525;
     color: #E2E8F0;
     border-color: #1E3A57;
+}
+
+/* Modal Editor Rumus Visual (MathLive) */
+.math-modal::backdrop {
+    background-color: rgb(7 21 37 / 0.65);
+}
+
+math-field.progressio-math-field {
+    display: block;
+    width: 100%;
+    min-height: 4.5rem;
+    padding: 0.75rem 1rem;
+    font-size: 1.35rem;
+    border-radius: 0.75rem;
+    border: 1.5px solid var(--border-line);
+    background-color: var(--surface-page);
+    color: var(--fg-ink);
+    --caret-color: #003461;
+    --selection-background-color: rgb(251 188 48 / 0.35);
+    --contains-highlight-background-color: rgb(244 169 60 / 0.14);
+}
+
+html.dark math-field.progressio-math-field {
+    --caret-color: #FBBC30;
+}
+
+math-field.progressio-math-field:focus-within {
+    outline: 3px solid #F4A93C;
+    outline-offset: 2px;
 }

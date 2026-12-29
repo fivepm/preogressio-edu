@@ -145,7 +145,7 @@
                                     data-insert-formula
                                     class="inline-flex items-center rounded-md border border-line bg-mist px-2.5 py-1 text-xs font-semibold text-heading transition-colors hover:bg-ice"
                                 >
-                                    Sisip Rumus KaTeX
+                                    Sisip Rumus
                                 </button>
                             </div>
                         @endunless
@@ -255,6 +255,17 @@
                                 data-quill-input="option-body-{{ $label }}"
                                 data-quill-placeholder="Tulis isi opsi {{ $label }}..."
                             >
+                                @unless ($isLockedByPublishedPackage)
+                                    <div class="mb-1.5 flex justify-end">
+                                        <button
+                                            type="button"
+                                            data-insert-formula
+                                            class="inline-flex items-center rounded-md border border-line bg-mist px-2.5 py-1 text-xs font-semibold text-heading transition-colors hover:bg-ice"
+                                        >
+                                            Sisip Rumus
+                                        </button>
+                                    </div>
+                                @endunless
                                 <div data-quill-editor></div>
                             </div>
                             <textarea id="option-body-{{ $label }}" name="options[{{ $label }}][body]" class="hidden">{{ $optBody }}</textarea>
@@ -377,6 +388,17 @@
                             data-quill-input="question-key-master-input"
                             data-quill-placeholder="Tulis inti kata kunci atau trik cepat menjawab soal ini..."
                         >
+                            @unless ($isLockedByPublishedPackage)
+                                <div class="mb-1.5 flex justify-end">
+                                    <button
+                                        type="button"
+                                        data-insert-formula
+                                        class="inline-flex items-center rounded-md border border-line bg-mist px-2.5 py-1 text-xs font-semibold text-heading transition-colors hover:bg-ice"
+                                    >
+                                        Sisip Rumus
+                                    </button>
+                                </div>
+                            @endunless
                             <div data-quill-editor></div>
                         </div>
                         <textarea id="question-key-master-input" name="key_master" class="hidden">{{ old('key_master', $question?->key_master) }}</textarea>
@@ -479,4 +501,110 @@
             </div>
         </x-auth.card>
     </div>
+
+    {{-- Modal Editor Rumus Visual (MathLive) seperti MS Word --}}
+    <dialog
+        id="math-formula-modal"
+        aria-labelledby="math-formula-modal-title"
+        class="math-modal m-auto w-[min(94vw,42rem)] rounded-2xl border border-line bg-card p-0 text-navy-ink shadow-xl"
+    >
+        <div class="space-y-4 p-5 sm:p-6">
+            <div class="flex items-start justify-between gap-3 border-b border-line pb-3">
+                <div>
+                    <h2 id="math-formula-modal-title" class="font-display text-base font-bold text-heading">
+                        Editor Rumus Visual
+                    </h2>
+                    <p class="mt-0.5 text-xs text-slate-muted">
+                        Klik tombol operator di bawah atau ketik langsung seperti di Microsoft Word. Gunakan tombol panah untuk berpindah kotak.
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    data-close-math-modal
+                    aria-label="Tutup editor rumus"
+                    class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line text-sm font-bold text-heading hover:bg-mist"
+                >
+                    &times;
+                </button>
+            </div>
+
+            <div class="space-y-2">
+                <p class="text-xs font-semibold text-slate-muted">Operator Cepat</p>
+                <div class="flex flex-wrap gap-1.5">
+                    @foreach ([
+                        ['label' => 'a/b (Per)', 'snippet' => '\frac{#0}{#?}'],
+                        ['label' => 'x² (Pangkat)', 'snippet' => '#0^{#?}'],
+                        ['label' => 'xₙ (Indeks)', 'snippet' => '#0_{#?}'],
+                        ['label' => '√ (Akar)', 'snippet' => '\sqrt{#0}'],
+                        ['label' => 'ⁿ√ (Akar n)', 'snippet' => '\sqrt[#?]{#0}'],
+                        ['label' => '( ) Kurung', 'snippet' => '\left(#0\right)'],
+                        ['label' => '× Kali', 'snippet' => '\times '],
+                        ['label' => '÷ Bagi', 'snippet' => '\div '],
+                        ['label' => '±', 'snippet' => '\pm '],
+                        ['label' => '≤', 'snippet' => '\le '],
+                        ['label' => '≥', 'snippet' => '\ge '],
+                        ['label' => '≠', 'snippet' => '\neq '],
+                        ['label' => '≈', 'snippet' => '\approx '],
+                        ['label' => '° Derajat', 'snippet' => '^\circ '],
+                        ['label' => 'π', 'snippet' => '\pi '],
+                        ['label' => '%', 'snippet' => '\% '],
+                    ] as $btn)
+                        <button
+                            type="button"
+                            data-math-snippet="{{ $btn['snippet'] }}"
+                            class="inline-flex min-h-9 items-center rounded-lg border border-line bg-mist px-3 py-1.5 text-xs font-semibold text-heading transition-colors hover:bg-ice"
+                        >
+                            {{ $btn['label'] }}
+                        </button>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                    <label for="math-formula-field" class="text-xs font-semibold text-navy-ink">
+                        Ketik atau susun rumus di sini
+                    </label>
+                    <button
+                        type="button"
+                        id="math-formula-clear-btn"
+                        class="text-xs font-semibold text-slate-muted underline underline-offset-2 hover:text-heading"
+                    >
+                        Bersihkan
+                    </button>
+                </div>
+                <math-field id="math-formula-field" class="progressio-math-field" virtual-keyboard-mode="manual"></math-field>
+            </div>
+
+            <div class="flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex items-center gap-2">
+                    <label for="math-formula-mode" class="text-xs font-semibold text-navy-ink">Tampilan:</label>
+                    <select
+                        id="math-formula-mode"
+                        class="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-navy-ink"
+                    >
+                        <option value="inline">Sebaris dengan teks</option>
+                        <option value="block">Baris terpisah (tengah)</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button
+                        type="button"
+                        data-close-math-modal
+                        class="inline-flex min-h-10 items-center justify-center rounded-lg border border-line px-4 py-2 text-sm font-semibold text-heading transition-colors hover:bg-mist"
+                    >
+                        Batal
+                    </button>
+                    <button
+                        type="button"
+                        id="math-formula-insert-btn"
+                        class="inline-flex min-h-10 items-center justify-center rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-navy-dark dark:bg-yellow dark:text-navy dark:hover:bg-gold-deep"
+                    >
+                        Sisipkan Rumus
+                    </button>
+                </div>
+            </div>
+        </div>
+    </dialog>
 </x-auth.layout>
