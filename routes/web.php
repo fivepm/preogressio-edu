@@ -14,6 +14,7 @@ use App\Http\Controllers\Operator\OperatorAuthController;
 use App\Http\Controllers\Operator\OperatorDashboardController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PackageCatalogController;
+use App\Http\Controllers\PaycraftWebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -76,6 +77,11 @@ Route::middleware(['auth', 'single.device'])->group(function () {
 Route::post('/logout', [LoginController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
+
+Route::prefix('webhooks/paycraft')->name('webhooks.paycraft.')->group(function () {
+    Route::post('/va', [PaycraftWebhookController::class, 'handleVa'])->name('va');
+    Route::post('/qris', [PaycraftWebhookController::class, 'handleQris'])->name('qris');
+});
 
 $adminPath = (string) config('progressio.admin.path', 'admin');
 Route::prefix($adminPath)->name('admin.')->group(function () {
