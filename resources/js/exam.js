@@ -732,6 +732,20 @@ Alpine.data('examReview', () => ({
         this.activeSubtest = this.items[0]?.subtest || 'twk';
         this.currentIndex = 0;
 
+        try {
+            const params = new URLSearchParams(window.location.search);
+            const rawNomor = Number.parseInt(params.get('nomor') || '', 10);
+            if (Number.isInteger(rawNomor) && rawNomor >= 1) {
+                const matched = this.items.find((item) => Number(item.position) === rawNomor);
+                if (matched) {
+                    this.currentIndex = matched.index;
+                    this.activeSubtest = matched.subtest || this.activeSubtest;
+                }
+            }
+        } catch {
+            // Abaikan bila URLSearchParams tidak tersedia
+        }
+
         this.$nextTick(() => {
             this.renderCurrentMath();
             attachBackdropLightDismiss(this.$refs.drawerDialog);

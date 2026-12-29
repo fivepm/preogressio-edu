@@ -17,6 +17,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExamController;
 use App\Http\Controllers\ExamMediaController;
+use App\Http\Controllers\ExamReportController;
 use App\Http\Controllers\Operator\OperatorAuthController;
 use App\Http\Controllers\Operator\OperatorDashboardController;
 use App\Http\Controllers\Operator\QuestionController;
@@ -95,6 +96,7 @@ Route::middleware(['auth', 'single.device'])->group(function () {
         Route::post('/ujian/{attempt}/aktivitas', [ExamController::class, 'recordActivity'])->name('exam.activity');
         Route::post('/ujian/{attempt}/selesai', [ExamController::class, 'finish'])->name('exam.finish');
         Route::get('/ujian/{attempt}/hasil', [ExamController::class, 'result'])->name('exam.result');
+        Route::get('/ujian/{attempt}/report', [ExamReportController::class, 'show'])->name('exam.report');
         Route::get('/ujian/{attempt}/pembahasan', [ExamController::class, 'review'])->name('exam.review');
         Route::get('/ujian/{attempt}/media/{position}/{slot}', [ExamMediaController::class, 'show'])
             ->whereNumber('position')

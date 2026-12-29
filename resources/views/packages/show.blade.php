@@ -387,7 +387,7 @@
 
                             <div class="mt-4 grid grid-cols-2 gap-3">
                                 <a
-                                    href="{{ route('exam.result', $firstFinishedAttempt) }}"
+                                    href="{{ route('exam.report', $firstFinishedAttempt) }}"
                                     class="inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-mist px-3 py-2 text-xs font-semibold text-heading transition-colors hover:bg-ice"
                                 >
                                     Detail Perolehan
