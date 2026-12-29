@@ -13,7 +13,7 @@ Asumsi: Laravel 11 atau lebih baru, MySQL, Blade. Cek versi dengan `php artisan 
 - Jangan pernah mencatat password, OTP, atau secret ke log. Jangan commit `.env`.
 
 ## Tugas 1 — Konfigurasi
-- [ ] Tambahkan ke `.env.example` (isi asli hanya di `.env`):
+- [x] Tambahkan ke `.env.example` (isi asli hanya di `.env`):
 
 ```dotenv
 TURNSTILE_SITE_KEY=1x00000000000000000000AA
@@ -34,17 +34,17 @@ MAIL_FROM_NAME="Progressio Edu"
 Key Turnstile di atas adalah key uji (selalu lolos); ganti di produksi.
 Hash bcrypt wajib diapit kutip tunggal karena mengandung `$`.
 
-- [ ] Buat `config/progressio.php` untuk semua variabel Turnstile, admin, dan operator.
+- [x] Buat `config/progressio.php` untuk semua variabel Turnstile, admin, dan operator.
 
 Selesai jika: `php artisan config:cache` jalan dan `config('progressio.admin.username')` terbaca.
 
 ## Tugas 2 — Database
-- [ ] `users`: name, email (unik), phone (unik, format 62…), gender (`L`/`P`), birth_date,
+- [x] `users`: name, email (unik), phone (unik, format 62…), gender (`L`/`P`), birth_date,
       password, email_verified_at, active_session_token (nullable).
-- [ ] `email_otps`: user_id, purpose (`verify`/`reset`), code_hash, expires_at, attempts,
+- [x] `email_otps`: user_id, purpose (`verify`/`reset`), code_hash, expires_at, attempts,
       last_sent_at; unik pada (user_id, purpose).
-- [ ] `operators`: name, username (unik), password, is_active.
-- [ ] Model, factory, dan relasi. Jika migration `users` bawaan sudah jalan di server,
+- [x] `operators`: name, username (unik), password, is_active.
+- [x] Model, factory, dan relasi. Jika migration `users` bawaan sudah jalan di server,
       buat migration baru, jangan ubah yang lama.
 
 Selesai jika: `php artisan migrate:fresh` berhasil di lokal (jangan di server).
