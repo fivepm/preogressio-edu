@@ -12,6 +12,8 @@ use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ExamController;
+use App\Http\Controllers\ExamMediaController;
 use App\Http\Controllers\Operator\OperatorAuthController;
 use App\Http\Controllers\Operator\OperatorDashboardController;
 use App\Http\Controllers\Operator\QuestionController;
@@ -73,6 +75,15 @@ Route::middleware(['auth', 'single.device'])->group(function () {
         Route::get('/paket', [PackageCatalogController::class, 'index'])->name('packages.index');
         Route::get('/paket/{package:slug}', [PackageCatalogController::class, 'show'])->name('packages.show');
         Route::post('/paket/{package:slug}/checkout', [PackageCatalogController::class, 'checkout'])->name('packages.checkout');
+        Route::post('/paket/{package:slug}/mulai', [ExamController::class, 'start'])->name('exam.start');
+
+        Route::get('/ujian/{attempt}', [ExamController::class, 'show'])->name('exam.show');
+        Route::get('/ujian/{attempt}/hasil', [ExamController::class, 'result'])->name('exam.result');
+        Route::get('/ujian/{attempt}/pembahasan', [ExamController::class, 'review'])->name('exam.review');
+        Route::get('/ujian/{attempt}/media/{position}/{slot}', [ExamMediaController::class, 'show'])
+            ->whereNumber('position')
+            ->where('slot', 'body|explanation|option-[A-E]')
+            ->name('exam.media.show');
         Route::get('/transaksi', [OrderController::class, 'index'])->name('orders.index');
         Route::get('/transaksi/{order}', [OrderController::class, 'show'])->name('orders.show');
         Route::get('/transaksi/{order}/status', [OrderController::class, 'status'])->name('orders.status');

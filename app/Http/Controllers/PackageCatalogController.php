@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Attempt;
 use App\Models\Payment;
 use App\Models\TryoutPackage;
 use App\Services\CheckoutService;
 use App\Services\EntitlementService;
+use App\Services\ExamAttemptService;
+use App\Services\ExamScoringService;
+use App\Services\PackageCompositionService;
 use App\Services\Paycraft\PaycraftException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,6 +21,9 @@ class PackageCatalogController extends Controller
     public function __construct(
         private readonly CheckoutService $checkoutService,
         private readonly EntitlementService $entitlementService,
+        private readonly ExamAttemptService $examAttemptService,
+        private readonly ExamScoringService $examScoringService,
+        private readonly PackageCompositionService $compositionService,
     ) {}
 
     public function index(Request $request): View
@@ -41,14 +48,34 @@ class PackageCatalogController extends Controller
 
     public function show(Request $request, TryoutPackage $package): View
     {
-        abort_unless($package->isPublished(), 404);
-
         $user = $request->user();
+
+        $activeAttempt = $this->examAttemptService->findActiveAttempt($user, $package);
+        if ($activeAttempt !== null && $activeAttempt->isPastGraceDeadline()) {
+            $this->examScoringService->finalize($activeAttempt);
+            $activeAttempt = null;
+        }
+
         $activeEntitlement = $user->entitlements()
             ->where('package_id', $package->id)
             ->active()
             ->latest('id')
             ->first();
+
+        $finishedAttempts = Attempt::query()
+            ->where('user_id', $user->id)
+            ->where('package_id', $package->id)
+            ->finished()
+            ->orderByDesc('number')
+            ->get();
+
+        // Izinkan peserta membuka detail jika paket terbit, atau jika peserta punya akses/pengerjaan.
+        if (! $package->isPublished() && $activeEntitlement === null && $activeAttempt === null && $finishedAttempts->isEmpty()) {
+            abort(404);
+        }
+
+        $packageSummary = $this->compositionService->summary($package);
+        $packageReady = (bool) $packageSummary['can_publish'];
 
         $enabledMethods = config('paycraft.enabled_methods', [Payment::METHOD_QRIS]);
         $vaEnabled = in_array(Payment::METHOD_VA, $enabledMethods, true);
@@ -57,7 +84,7 @@ class PackageCatalogController extends Controller
         $paymentMethods = ['va' => [], 'qris' => null];
         $paymentMethodsError = null;
 
-        if ($activeEntitlement === null && ! $package->isFree()) {
+        if ($activeEntitlement === null && $activeAttempt === null && ! $package->isFree() && $package->isPublished()) {
             try {
                 $fetched = $this->checkoutService->getPaymentMethods();
                 $paymentMethods = [
@@ -76,6 +103,11 @@ class PackageCatalogController extends Controller
         return view('packages.show', [
             'package' => $package,
             'activeEntitlement' => $activeEntitlement,
+            'activeAttempt' => $activeAttempt,
+            'finishedAttempts' => $finishedAttempts,
+            'latestFinishedAttempt' => $finishedAttempts->first(),
+            'packageReady' => $packageReady,
+            'durationMinutes' => (int) config('progressio.exam.duration_minutes', 100),
             'paymentMethods' => $paymentMethods,
             'paymentMethodsError' => $paymentMethodsError,
         ]);

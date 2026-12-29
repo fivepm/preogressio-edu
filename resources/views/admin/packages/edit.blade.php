@@ -146,6 +146,31 @@
                     @enderror
                 </div>
 
+                <div class="space-y-1.5">
+                    <label for="instructions" class="block text-sm font-semibold text-navy-ink">
+                        Petunjuk persiapan ujian (opsional)
+                    </label>
+                    <textarea
+                        id="instructions"
+                        name="instructions"
+                        rows="4"
+                        placeholder="Tuliskan arahan sebelum peserta memulai try out (jika kosong, petunjuk standar SKD ditampilkan)."
+                        class="w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-sm text-navy-ink placeholder:text-slate-muted focus:border-navy focus:outline-none dark:focus:border-yellow"
+                    >{{ old('instructions', $package->instructions) }}</textarea>
+                    @error('instructions')
+                        <p class="text-xs font-medium text-status-error-fg">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <x-auth.input
+                    name="group_url"
+                    label="Tautan Join Grup WhatsApp/Telegram (opsional)"
+                    type="url"
+                    :value="old('group_url', $package->group_url)"
+                    placeholder="https://chat.whatsapp.com/..."
+                    hint="Hanya tampil bagi peserta yang memiliki akses aktif."
+                />
+
                 <div class="flex flex-wrap items-center gap-3 pt-1">
                     <x-auth.button :full-width="false" loading-text="Menyimpan perubahan...">
                         Simpan Perubahan
