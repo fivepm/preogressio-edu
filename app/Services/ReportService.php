@@ -23,6 +23,10 @@ class ReportService
         SubMaterial::SUBTEST_TKP => 'Tes Karakteristik Pribadi',
     ];
 
+    public function __construct(
+        private readonly ReportRecommendationService $recommendationService,
+    ) {}
+
     public static function peerAverageCacheKey(int $packageId): string
     {
         return "report:peer_average:package:{$packageId}";
@@ -305,7 +309,7 @@ class ReportService
 
         $peerAverage = $this->peerAverageForPackage((int) $attempt->package_id);
 
-        return [
+        $reportData = [
             'attempt' => $attempt,
             'package' => [
                 'id' => (int) ($pkgSnapshot['id'] ?? $attempt->package_id),
@@ -363,6 +367,10 @@ class ReportService
             ],
             'peer_average' => $peerAverage,
         ];
+
+        $reportData['recommendations'] = $this->recommendationService->generate($reportData);
+
+        return $reportData;
     }
 
     /**
