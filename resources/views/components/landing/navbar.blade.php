@@ -53,20 +53,19 @@
             </button>
 
             <a
-                href="#biaya"
+                href="{{ route('register') }}"
                 data-header-cta
                 class="inline-flex min-h-11 items-center justify-center rounded-lg bg-yellow px-5 py-2.5 text-sm font-bold text-navy transition-colors hover:bg-gold-deep active:translate-y-px"
             >
                 Daftar
             </a>
-            <button
-                type="button"
-                data-open-portal-modal
+            <a
+                href="{{ route('login') }}"
                 data-header-login
                 class="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/40 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-white hover:bg-white/10 active:translate-y-px"
             >
                 Masuk
-            </button>
+            </a>
         </div>
 
         <div class="flex items-center gap-2 md:hidden">
@@ -120,64 +119,20 @@
 
             <div class="mt-3 grid grid-cols-2 gap-2.5">
                 <a
-                    href="#biaya"
+                    href="{{ route('register') }}"
                     data-mobile-nav-link
                     class="inline-flex min-h-11 items-center justify-center rounded-lg bg-navy px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-navy-dark dark:bg-yellow dark:text-navy dark:hover:bg-gold-deep"
                 >
                     Daftar
                 </a>
-                <button
-                    type="button"
-                    data-open-portal-modal
+                <a
+                    href="{{ route('login') }}"
+                    data-mobile-nav-link
                     class="inline-flex min-h-11 items-center justify-center rounded-lg border border-navy bg-transparent px-4 py-2.5 text-sm font-semibold text-heading transition-colors hover:bg-mist dark:border-line"
                 >
                     Masuk
-                </button>
+                </a>
             </div>
         </nav>
     </div>
 </header>
-
-<dialog
-    id="portal-modal"
-    aria-labelledby="portal-modal-title"
-    class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-line bg-card p-6 text-navy-ink shadow-2xl backdrop:bg-navy-dark/70"
->
-    <div class="flex items-start justify-between gap-4">
-        <h2 id="portal-modal-title" class="text-xl font-bold text-heading">
-            Portal Siswa Progressio
-        </h2>
-        <button
-            type="button"
-            data-close-portal-modal
-            aria-label="Tutup jendela"
-            class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line text-heading transition-colors hover:bg-mist"
-        >
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
-                <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/>
-            </svg>
-        </button>
-    </div>
-
-    <p class="mt-3 text-sm leading-relaxed text-slate-body">
-        Halaman masuk akun peserta dan akses tryout CAT online sedang disiapkan. Jika kamu sudah terdaftar di kelas atau ingin mendaftar batch terbaru, silakan hubungi admin lewat WhatsApp.
-    </p>
-
-    <div class="mt-6 flex flex-col gap-2.5 sm:flex-row">
-        <a
-            href="{{ $waUrl }}"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg bg-navy px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-dark dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep"
-        >
-            Hubungi Admin via WhatsApp
-        </a>
-        <button
-            type="button"
-            data-close-portal-modal
-            class="inline-flex min-h-11 items-center justify-center rounded-lg border border-line px-4 py-2.5 text-sm font-semibold text-heading transition-colors hover:bg-mist"
-        >
-            Tutup
-        </button>
-    </div>
-</dialog>

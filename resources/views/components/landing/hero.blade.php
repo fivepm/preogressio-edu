@@ -192,16 +192,15 @@
                                         </p>
 
                                         <div class="absolute inset-0 flex items-center justify-center">
-                                            <button
-                                                type="button"
-                                                data-open-portal-modal
+                                            <a
+                                                href="{{ route('login') }}"
                                                 class="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-navy px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-navy-dark dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep"
                                             >
                                                 <svg class="h-3.5 w-3.5 shrink-0 text-yellow dark:text-navy" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                                     <path fill-rule="evenodd" d="M10 2a4 4 0 0 0-4 4v2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1V6a4 4 0 0 0-4-4zm2 6V6a2 2 0 1 0-4 0v2h4z" clip-rule="evenodd"/>
                                                 </svg>
                                                 <span>Masuk untuk melihat</span>
-                                            </button>
+                                            </a>
                                         </div>
                                     </div>
                                 </div>
