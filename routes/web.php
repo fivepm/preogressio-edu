@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\OperatorManagementController;
+use App\Http\Controllers\Admin\PackageManagementController;
 use App\Http\Controllers\Auth\CompleteProfileController;
 use App\Http\Controllers\Auth\EmailOtpVerificationController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
@@ -80,6 +81,12 @@ Route::prefix($adminPath)->name('admin.')->group(function () {
         Route::post('/operators', [OperatorManagementController::class, 'store'])->name('operators.store');
         Route::patch('/operators/{operator}/toggle-active', [OperatorManagementController::class, 'toggleActive'])->name('operators.toggle');
         Route::patch('/operators/{operator}/reset-password', [OperatorManagementController::class, 'resetPassword'])->name('operators.reset-password');
+
+        Route::get('/packages', [PackageManagementController::class, 'index'])->name('packages.index');
+        Route::post('/packages', [PackageManagementController::class, 'store'])->name('packages.store');
+        Route::get('/packages/{package}/edit', [PackageManagementController::class, 'edit'])->name('packages.edit');
+        Route::put('/packages/{package}', [PackageManagementController::class, 'update'])->name('packages.update');
+        Route::delete('/packages/{package}', [PackageManagementController::class, 'destroy'])->name('packages.destroy');
     });
 });
 
