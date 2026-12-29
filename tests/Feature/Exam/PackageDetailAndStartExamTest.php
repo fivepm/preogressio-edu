@@ -33,6 +33,9 @@ class PackageDetailAndStartExamTest extends TestCase
         $response->assertSee('Join Grup');
         $response->assertSee('https://t.me/grup_skd_progressio');
         $response->assertSee('Mulai Ujian');
+        $response->assertSee('Harap dibaca terlebih dahulu');
+        $response->assertSee('Mulai Sekarang');
+        $response->assertSee('Kerjakan Tryout Untuk Mengetahui Kemampuanmu');
     }
 
     public function test_group_link_is_hidden_when_user_has_no_entitlement_or_group_url_empty(): void
@@ -141,10 +144,28 @@ class PackageDetailAndStartExamTest extends TestCase
             ->get(route('packages.show', $package))
             ->assertOk()
             ->assertSee('Ulangi Ujian')
+            ->assertSee('Perolehan Nilai Pertama')
             ->assertSee('Nilai Terbaru')
             ->assertSee('Pengerjaan #1')
+            ->assertSee('PASSING GRADE')
+            ->assertSee('NILAI AKHIR')
+            ->assertSee('Tes Wawasan Kebangsaan')
+            ->assertSee('Tes Intelegensi Umum')
+            ->assertSee('Tes Karakteristik Pribadi')
             ->assertSee('Detail Perolehan')
             ->assertSee('Pembahasan');
+
+        // Selesaikan pengerjaan kedua -> kartu & tabel Perolehan Nilai Pertama dan Terbaru keduanya tampil.
+        $second = app(ExamAttemptService::class)->startOrResume($user, $package);
+        app(ExamScoringService::class)->finalize($second);
+
+        $this->actingAsParticipant($user)
+            ->get(route('packages.show', $package))
+            ->assertOk()
+            ->assertSee('Perolehan Nilai Pertama')
+            ->assertSee('Perolehan Nilai Terbaru')
+            ->assertSee('Pengerjaan #1')
+            ->assertSee('Pengerjaan #2');
     }
 
     public function test_other_user_cannot_access_someone_elses_attempt(): void

@@ -105,6 +105,7 @@ class PackageCatalogController extends Controller
             'activeEntitlement' => $activeEntitlement,
             'activeAttempt' => $activeAttempt,
             'finishedAttempts' => $finishedAttempts,
+            'firstFinishedAttempt' => $finishedAttempts->last(),
             'latestFinishedAttempt' => $finishedAttempts->first(),
             'packageReady' => $packageReady,
             'durationMinutes' => (int) config('progressio.exam.duration_minutes', 100),

@@ -283,6 +283,16 @@ html.dark .cat-option.is-wrong {
     overflow: hidden;
 }
 
+dialog.progressio-modal:modal {
+    overscroll-behavior: contain;
+}
+
+dialog.progressio-modal::backdrop {
+    background-color: rgb(7 21 37 / 0.62);
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;
