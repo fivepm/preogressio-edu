@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\OperatorManagementController;
 use App\Http\Controllers\Admin\PackageManagementController;
+use App\Http\Controllers\Admin\TransactionManagementController;
 use App\Http\Controllers\Auth\CompleteProfileController;
 use App\Http\Controllers\Auth\EmailOtpVerificationController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
@@ -101,6 +102,12 @@ Route::prefix($adminPath)->name('admin.')->group(function () {
         Route::get('/packages/{package}/edit', [PackageManagementController::class, 'edit'])->name('packages.edit');
         Route::put('/packages/{package}', [PackageManagementController::class, 'update'])->name('packages.update');
         Route::delete('/packages/{package}', [PackageManagementController::class, 'destroy'])->name('packages.destroy');
+
+        Route::get('/transactions', [TransactionManagementController::class, 'index'])->name('transactions.index');
+        Route::get('/transactions/{order}', [TransactionManagementController::class, 'show'])->name('transactions.show');
+        Route::post('/transactions/{order}/approve-review', [TransactionManagementController::class, 'approveReview'])->name('transactions.approve-review');
+        Route::post('/entitlements/grant', [TransactionManagementController::class, 'grantEntitlement'])->name('entitlements.grant');
+        Route::patch('/entitlements/{entitlement}/revoke', [TransactionManagementController::class, 'revokeEntitlement'])->name('entitlements.revoke');
     });
 });
 
