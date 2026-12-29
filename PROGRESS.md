@@ -6,8 +6,8 @@ Aplikasi web **Progressio Edu Solutions** untuk bimbingan belajar SKD (TWK, TIU,
 - **Stack**: PHP 8.3.30, Laravel 13.49.0, `laravel/socialite` ^5.33, `symfony/html-sanitizer` ^7.4, `phpoffice/phpspreadsheet` ^5.14, Blade, Alpine.js (`alpinejs` ^3.15), MySQL (lokal/produksi), SQLite `:memory:` (PHPUnit 12.5.12), Tailwind CSS 4 (`@tailwindcss/vite` ^4.0.0), Vite 8 (`^8.0.0`), `laravel-vite-plugin` ^3.1 (Bunny Fonts: Poppins 700 & Plus Jakarta Sans 400/600/700), GSAP ^3.15.1, Quill, KaTeX, MathLive, Node v22.22.0.
 
 ## 2. Status Saat Ini
-- **Fase**: Fase 4 selesai di `main`; perbaikan bug status pembayaran kedaluwarsa/dibatalkan dan zona waktu tampilan GMT+7 (`Asia/Jakarta`) selesai di branch `fix/payment-status-and-timezone`.
-- **Branch aktif**: `fix/payment-status-and-timezone` (dibuat dari `main`, belum di-merge/push).
+- **Fase**: Fase 4 selesai + perbaikan bug status pembayaran kedaluwarsa/dibatalkan dan zona waktu tampilan GMT+7 (`Asia/Jakarta`) sudah di-merge ke `main`.
+- **Branch aktif**: `main` (branch `fix/payment-status-and-timezone` sudah di-merge ke `main` dan dihapus lokal maupun remote).
 - **Deploy & Uji**: Uji otomatis seluruhnya lulus (**128 test, 886 assertions**). Uji manual Fase 4 di desktop & HP telah diverifikasi awal pada paket lokal `try-out-skd-contoh-lokal`.
 
 ## 3. Pekerjaan Selesai
