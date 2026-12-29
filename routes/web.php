@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\OperatorManagementController;
+use App\Http\Controllers\Auth\CompleteProfileController;
 use App\Http\Controllers\Auth\EmailOtpVerificationController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DashboardController;
@@ -44,6 +46,9 @@ Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
     Route::post('/login', [LoginController::class, 'store']);
 
+    Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');
+    Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
+
     Route::get('/lupa-password', [ForgotPasswordController::class, 'create'])->name('password.request');
     Route::post('/lupa-password', [ForgotPasswordController::class, 'sendOtp'])->name('password.email');
     Route::get('/reset-password', [ForgotPasswordController::class, 'showResetForm'])->name('password.reset.form');
@@ -51,7 +56,12 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware(['auth', 'single.device'])->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/lengkapi-profil', [CompleteProfileController::class, 'show'])->name('profile.complete.show');
+    Route::post('/lengkapi-profil', [CompleteProfileController::class, 'store'])->name('profile.complete.store');
+
+    Route::middleware('profile.complete')->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    });
 });
 
 Route::post('/logout', [LoginController::class, 'destroy'])

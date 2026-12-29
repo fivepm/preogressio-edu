@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureAdminAuthenticated;
 use App\Http\Middleware\EnsureOperatorActive;
+use App\Http\Middleware\EnsureProfileComplete;
 use App\Http\Middleware\EnsureSingleDevice;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -17,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'single.device' => EnsureSingleDevice::class,
+            'profile.complete' => EnsureProfileComplete::class,
             'admin' => EnsureAdminAuthenticated::class,
             'operator.active' => EnsureOperatorActive::class,
         ]);
