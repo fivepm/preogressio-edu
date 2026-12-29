@@ -24,9 +24,14 @@ class AdminUiAndFeaturesTest extends TestCase
     {
         $session = ['admin_authenticated' => true];
 
+        config()->set('progressio.admin.name', 'Admin Utama Progressio');
+        config()->set('progressio.admin.username', 'rahasia_login_admin');
+
         $this->withSession($session)
             ->get(route('admin.operators.index'))
             ->assertOk()
+            ->assertSee('Admin Utama Progressio')
+            ->assertDontSee('rahasia_login_admin')
             ->assertSee('Tambah Operator')
             ->assertSee('Keluar Admin')
             ->assertSee('Sub Materi')

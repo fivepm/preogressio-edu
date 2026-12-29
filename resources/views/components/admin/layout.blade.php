@@ -13,7 +13,7 @@
         'og_image' => $brand['logo_path'],
     ];
 
-    $adminUsername = (string) config('progressio.admin.username', 'admin');
+    $adminName = trim((string) config('progressio.admin.name', 'Administrator')) ?: 'Administrator';
 
     $navItems = [
         [
@@ -134,7 +134,7 @@
             <div class="mt-auto border-t border-line p-3 space-y-2.5">
                 <div class="rounded-lg bg-mist px-3 py-2">
                     <p class="text-[11px] font-medium text-slate-muted">Masuk sebagai</p>
-                    <p class="truncate text-xs font-bold text-heading">{{ $adminUsername }}</p>
+                    <p class="truncate text-xs font-bold text-heading">{{ $adminName }}</p>
                 </div>
 
                 <form method="POST" action="{{ route('admin.logout') }}" data-loading-form>
@@ -205,7 +205,7 @@
                 <div class="mt-auto border-t border-line p-3 space-y-2.5">
                     <div class="rounded-lg bg-mist px-3 py-2">
                         <p class="text-[11px] font-medium text-slate-muted">Masuk sebagai</p>
-                        <p class="truncate text-xs font-bold text-heading">{{ $adminUsername }}</p>
+                        <p class="truncate text-xs font-bold text-heading">{{ $adminName }}</p>
                     </div>
 
                     <form method="POST" action="{{ route('admin.logout') }}" data-loading-form>
