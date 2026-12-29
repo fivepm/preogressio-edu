@@ -40,6 +40,7 @@ class PackageQuestionController extends Controller
 
         $availableQuery = Question::query()
             ->with(['subMaterial:id,subtest,name'])
+            ->withCount('packages')
             ->where('status', Question::STATUS_READY)
             ->whereHas('subMaterial', fn ($q) => $q->where('subtest', $activeSubtest))
             ->when($selectedIds !== [], fn ($q) => $q->whereNotIn('id', $selectedIds))
@@ -50,6 +51,7 @@ class PackageQuestionController extends Controller
                         ->orWhere('key_master', 'like', "%{$search}%");
                 });
             })
+            ->orderBy('packages_count')
             ->orderByDesc('updated_at')
             ->orderByDesc('id');
 
@@ -60,6 +62,27 @@ class PackageQuestionController extends Controller
             ->orderBy('name')
             ->get();
 
+        $availableBySubMaterial = Question::query()
+            ->where('status', Question::STATUS_READY)
+            ->whereIn('sub_material_id', $subMaterials->pluck('id'))
+            ->when($selectedIds !== [], fn ($q) => $q->whereNotIn('id', $selectedIds))
+            ->withCount('packages')
+            ->get(['id', 'sub_material_id']);
+
+        $subMaterialStats = [];
+        foreach ($subMaterials as $sm) {
+            $items = $availableBySubMaterial->where('sub_material_id', $sm->id);
+            $subMaterialStats[$sm->id] = [
+                'available' => $items->count(),
+                'unused' => $items->where('packages_count', 0)->count(),
+            ];
+        }
+
+        $remainingQuota = max(
+            0,
+            SubMaterial::REQUIRED_COUNTS[$activeSubtest] - $summary['counts'][$activeSubtest],
+        );
+
         return view('admin.packages.questions', [
             'package' => $package,
             'summary' => $summary,
@@ -67,11 +90,42 @@ class PackageQuestionController extends Controller
             'selectedQuestions' => $selectedQuestions,
             'availableQuestions' => $availableQuestions,
             'subMaterials' => $subMaterials,
+            'subMaterialStats' => $subMaterialStats,
+            'remainingQuota' => $remainingQuota,
             'filters' => [
                 'sub_material_id' => $subMaterialId,
                 'q' => $search,
             ],
         ]);
+    }
+
+    public function attachRandom(Request $request, TryoutPackage $package): RedirectResponse
+    {
+        $validated = $request->validate([
+            'subtest' => ['required', 'in:twk,tiu,tkp'],
+            'counts' => ['required', 'array'],
+            'counts.*' => ['nullable', 'integer', 'min:0', 'max:110'],
+        ], [
+            'counts.required' => 'Masukkan jumlah soal per sub materi terlebih dahulu.',
+        ]);
+
+        $subtest = (string) $validated['subtest'];
+
+        try {
+            $added = $this->compositionService->attachRandomQuestionsBySubMaterial(
+                $package,
+                $subtest,
+                $validated['counts'],
+            );
+        } catch (ValidationException $e) {
+            return redirect()
+                ->route('admin.packages.questions.edit', ['package' => $package, 'subtest' => $subtest])
+                ->with('error', collect($e->errors())->flatten()->first() ?: 'Gagal menambahkan soal acak.');
+        }
+
+        return redirect()
+            ->route('admin.packages.questions.edit', ['package' => $package, 'subtest' => $subtest])
+            ->with('status', "{$added} soal acak berhasil ditambahkan ke paket (diutamakan soal yang belum pernah masuk paket).");
     }
 
     public function attach(Request $request, TryoutPackage $package): RedirectResponse

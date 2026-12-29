@@ -48,6 +48,11 @@ class PackageManagementController extends Controller
         ]);
     }
 
+    public function create(): View
+    {
+        return view('admin.packages.create');
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validatePackage($request);

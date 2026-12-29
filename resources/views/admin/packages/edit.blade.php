@@ -1,20 +1,19 @@
-<x-auth.layout
+<x-admin.layout
     title="Ubah Paket Try Out"
+    subtitle="Perbarui detail, ambang batas, harga, masa aktif, atau status paket try out."
     description="Perbarui detail, ambang batas, harga, masa aktif, atau status paket try out."
-    max-width="max-w-3xl"
+    active="packages"
 >
     <x-slot:headerActions>
         <a
             href="{{ route('admin.packages.index') }}"
-            class="inline-flex min-h-11 items-center rounded-lg border border-line px-4 text-sm font-semibold text-heading transition-colors hover:bg-mist"
+            class="inline-flex min-h-10 items-center rounded-lg border border-line px-3.5 py-2 text-sm font-semibold text-heading transition-colors hover:bg-mist"
         >
             Kembali ke Daftar Paket
         </a>
     </x-slot:headerActions>
 
-    <div class="space-y-6">
-        <x-admin.nav active="packages" />
-
+    <div class="max-w-4xl space-y-6">
         @if ($errors->any())
             <x-auth.alert type="error">
                 <ul class="list-disc space-y-1 pl-5 text-xs">
@@ -186,4 +185,4 @@
             </form>
         </x-auth.card>
     </div>
-</x-auth.layout>
+</x-admin.layout>

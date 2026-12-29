@@ -187,6 +187,118 @@ class PackageCompositionService
         return $added;
     }
 
+    /**
+     * Pilih soal siap pakai secara acak per sub materi, dengan prioritas utama
+     * soal yang belum pernah masuk ke paket mana pun lalu yang paling sedikit masuk ke paket.
+     *
+     * @param  array<int|string, int|string|null>  $countsBySubMaterial
+     */
+    public function attachRandomQuestionsBySubMaterial(
+        TryoutPackage $package,
+        string $subtest,
+        array $countsBySubMaterial,
+    ): int {
+        $this->assertDraft($package);
+
+        if (! isset(SubMaterial::POSITION_RANGES[$subtest])) {
+            throw ValidationException::withMessages([
+                'subtest' => 'Subtes tidak valid.',
+            ]);
+        }
+
+        $requested = [];
+        foreach ($countsBySubMaterial as $subMaterialId => $rawCount) {
+            $count = (int) $rawCount;
+            if ($count > 0) {
+                $requested[(int) $subMaterialId] = $count;
+            }
+        }
+
+        if ($requested === []) {
+            throw ValidationException::withMessages([
+                'counts' => 'Masukkan minimal 1 jumlah soal pada salah satu sub materi.',
+            ]);
+        }
+
+        $existingCount = $package->questions()
+            ->whereHas('subMaterial', fn ($q) => $q->where('subtest', $subtest))
+            ->count();
+        $required = SubMaterial::REQUIRED_COUNTS[$subtest];
+        $remainingQuota = max(0, $required - $existingCount);
+        $totalRequested = array_sum($requested);
+
+        if ($totalRequested > $remainingQuota) {
+            $label = SubMaterial::labelForSubtest($subtest);
+            throw ValidationException::withMessages([
+                'counts' => "Total soal yang diminta ({$totalRequested}) melebihi sisa kuota {$label} ({$remainingQuota} soal).",
+            ]);
+        }
+
+        $subMaterials = SubMaterial::query()
+            ->where('subtest', $subtest)
+            ->whereIn('id', array_keys($requested))
+            ->get()
+            ->keyBy('id');
+
+        foreach (array_keys($requested) as $subMaterialId) {
+            if (! $subMaterials->has($subMaterialId)) {
+                throw ValidationException::withMessages([
+                    'counts' => 'Terdapat sub materi yang tidak sesuai dengan subtes aktif.',
+                ]);
+            }
+        }
+
+        $selectedIdsInPackage = $package->questions()->pluck('questions.id')->all();
+        $pickedIds = [];
+
+        foreach ($requested as $subMaterialId => $count) {
+            $subMaterial = $subMaterials->get($subMaterialId);
+
+            $candidates = Question::query()
+                ->where('status', Question::STATUS_READY)
+                ->where('sub_material_id', $subMaterialId)
+                ->when($selectedIdsInPackage !== [], fn ($q) => $q->whereNotIn('id', $selectedIdsInPackage))
+                ->withCount('packages')
+                ->get(['id', 'sub_material_id']);
+
+            if ($candidates->count() < $count) {
+                throw ValidationException::withMessages([
+                    'counts' => "Sub materi {$subMaterial->name} hanya memiliki {$candidates->count()} soal Siap Dipakai yang belum masuk paket ini (diminta {$count}).",
+                ]);
+            }
+
+            $picked = $candidates
+                ->groupBy('packages_count')
+                ->sortKeys()
+                ->flatMap(fn ($group) => $group->shuffle())
+                ->take($count)
+                ->pluck('id')
+                ->map(fn ($id) => (int) $id)
+                ->all();
+
+            array_push($pickedIds, ...$picked);
+        }
+
+        $added = $this->attachQuestions($package, $pickedIds);
+
+        if ($added > 0) {
+            AuditLog::record(
+                actorType: 'admin',
+                actorIdentifier: (string) config('progressio.admin.username', 'admin'),
+                action: 'package.questions_random_attached',
+                targetType: 'tryout_package',
+                targetId: $package->id,
+                metadata: [
+                    'subtest' => $subtest,
+                    'requested_by_sub_material' => $requested,
+                    'added_count' => $added,
+                ],
+            );
+        }
+
+        return $added;
+    }
+
     public function detachQuestion(TryoutPackage $package, Question $question): void
     {
         $this->assertDraft($package);

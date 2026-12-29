@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\Admin\EntitlementManagementController;
 use App\Http\Controllers\Admin\OperatorManagementController;
 use App\Http\Controllers\Admin\PackageManagementController;
 use App\Http\Controllers\Admin\PackageQuestionController;
+use App\Http\Controllers\Admin\SubMaterialManagementController;
 use App\Http\Controllers\Admin\TransactionManagementController;
 use App\Http\Controllers\Auth\CompleteProfileController;
 use App\Http\Controllers\Auth\EmailOtpVerificationController;
@@ -117,6 +119,7 @@ Route::prefix($adminPath)->name('admin.')->group(function () {
         Route::patch('/operators/{operator}/reset-password', [OperatorManagementController::class, 'resetPassword'])->name('operators.reset-password');
 
         Route::get('/packages', [PackageManagementController::class, 'index'])->name('packages.index');
+        Route::get('/packages/create', [PackageManagementController::class, 'create'])->name('packages.create');
         Route::post('/packages', [PackageManagementController::class, 'store'])->name('packages.store');
         Route::get('/packages/{package}/edit', [PackageManagementController::class, 'edit'])->name('packages.edit');
         Route::put('/packages/{package}', [PackageManagementController::class, 'update'])->name('packages.update');
@@ -124,16 +127,24 @@ Route::prefix($adminPath)->name('admin.')->group(function () {
 
         Route::get('/packages/{package}/questions', [PackageQuestionController::class, 'edit'])->name('packages.questions.edit');
         Route::post('/packages/{package}/questions', [PackageQuestionController::class, 'attach'])->name('packages.questions.attach');
+        Route::post('/packages/{package}/questions/random', [PackageQuestionController::class, 'attachRandom'])->name('packages.questions.random');
         Route::delete('/packages/{package}/questions/{question}', [PackageQuestionController::class, 'detach'])->name('packages.questions.detach');
         Route::put('/packages/{package}/questions/reorder', [PackageQuestionController::class, 'reorder'])->name('packages.questions.reorder');
         Route::post('/packages/{package}/publish', [PackageQuestionController::class, 'publish'])->name('packages.publish');
         Route::post('/packages/{package}/unpublish', [PackageQuestionController::class, 'unpublish'])->name('packages.unpublish');
 
+        Route::get('/sub-materials', [SubMaterialManagementController::class, 'index'])->name('sub-materials.index');
+        Route::post('/sub-materials', [SubMaterialManagementController::class, 'store'])->name('sub-materials.store');
+        Route::put('/sub-materials/{subMaterial}', [SubMaterialManagementController::class, 'update'])->name('sub-materials.update');
+        Route::delete('/sub-materials/{subMaterial}', [SubMaterialManagementController::class, 'destroy'])->name('sub-materials.destroy');
+
         Route::get('/transactions', [TransactionManagementController::class, 'index'])->name('transactions.index');
         Route::get('/transactions/{order}', [TransactionManagementController::class, 'show'])->name('transactions.show');
         Route::post('/transactions/{order}/approve-review', [TransactionManagementController::class, 'approveReview'])->name('transactions.approve-review');
-        Route::post('/entitlements/grant', [TransactionManagementController::class, 'grantEntitlement'])->name('entitlements.grant');
-        Route::patch('/entitlements/{entitlement}/revoke', [TransactionManagementController::class, 'revokeEntitlement'])->name('entitlements.revoke');
+
+        Route::get('/entitlements', [EntitlementManagementController::class, 'index'])->name('entitlements.index');
+        Route::post('/entitlements/grant', [EntitlementManagementController::class, 'grant'])->name('entitlements.grant');
+        Route::patch('/entitlements/{entitlement}/revoke', [EntitlementManagementController::class, 'revoke'])->name('entitlements.revoke');
     });
 });
 

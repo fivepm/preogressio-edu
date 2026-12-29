@@ -192,7 +192,7 @@ class ExpiryAndAdminTransactionTest extends TestCase
                 'access_days' => 14,
                 'note' => 'Akses beasiswa',
             ])
-            ->assertRedirect(route('admin.transactions.index'))
+            ->assertRedirect(route('admin.entitlements.index'))
             ->assertSessionHas('status');
 
         $entitlement = Entitlement::query()->first();
@@ -210,7 +210,7 @@ class ExpiryAndAdminTransactionTest extends TestCase
             ->patch(route('admin.entitlements.revoke', $entitlement), [
                 'note' => 'Refund selesai',
             ])
-            ->assertRedirect(route('admin.transactions.index'))
+            ->assertRedirect(route('admin.entitlements.index'))
             ->assertSessionHas('status');
 
         $entitlement->refresh();

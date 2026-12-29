@@ -41,20 +41,11 @@ class TransactionManagementController extends Controller
                 });
             })
             ->latest('id')
-            ->limit(100)
-            ->get();
-
-        $packages = TryoutPackage::query()->orderBy('name')->get();
-        $recentEntitlements = Entitlement::query()
-            ->with(['user', 'package'])
-            ->latest('id')
-            ->limit(30)
-            ->get();
+            ->paginate(25)
+            ->withQueryString();
 
         return view('admin.transactions.index', [
             'orders' => $orders,
-            'packages' => $packages,
-            'recentEntitlements' => $recentEntitlements,
             'filters' => [
                 'status' => $status,
                 'method' => $method,

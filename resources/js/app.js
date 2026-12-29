@@ -849,6 +849,166 @@ function initQrisDownload() {
     });
 }
 
+function initAdminUi() {
+    // Mobile sidebar drawer
+    const drawer = document.getElementById('admin-mobile-drawer');
+    const drawerOpenBtn = document.querySelector('[data-admin-drawer-open]');
+    const drawerCloseBtn = drawer?.querySelector('[data-admin-drawer-close]');
+
+    if (drawer && drawerOpenBtn) {
+        const openDrawer = () => {
+            if (!drawer.open) {
+                drawer.showModal();
+                drawerOpenBtn.setAttribute('aria-expanded', 'true');
+            }
+        };
+
+        const closeDrawer = () => {
+            if (drawer.open) {
+                drawer.close();
+            }
+        };
+
+        drawerOpenBtn.addEventListener('click', openDrawer);
+        drawerCloseBtn?.addEventListener('click', closeDrawer);
+        drawer.addEventListener('close', () => {
+            drawerOpenBtn.setAttribute('aria-expanded', 'false');
+        });
+        drawer.addEventListener('click', (event) => {
+            const rect = drawer.getBoundingClientRect();
+            const isOutside =
+                event.clientX < rect.left ||
+                event.clientX > rect.right ||
+                event.clientY < rect.top ||
+                event.clientY > rect.bottom;
+            if (isOutside) {
+                closeDrawer();
+            }
+        });
+    }
+
+    // Generic modal dialogs with light-dismiss fallback
+    document.querySelectorAll('[data-modal-open]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const targetId = btn.dataset.modalOpen;
+            const dialog = targetId ? document.getElementById(targetId) : null;
+            if (dialog && typeof dialog.showModal === 'function' && !dialog.open) {
+                dialog.showModal();
+            }
+        });
+    });
+
+    document.querySelectorAll('dialog.progressio-modal').forEach((dialog) => {
+        dialog.querySelectorAll('[data-modal-close]').forEach((closeBtn) => {
+            closeBtn.addEventListener('click', () => {
+                if (dialog.open) dialog.close();
+            });
+        });
+
+        if (!('closedBy' in HTMLDialogElement.prototype) && dialog.getAttribute('closedby') === 'any') {
+            let pressedOutside = false;
+            const isOutside = (e) => {
+                const r = dialog.getBoundingClientRect();
+                return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+            };
+            dialog.addEventListener('pointerdown', (e) => {
+                pressedOutside = isOutside(e);
+            });
+            dialog.addEventListener('pointerup', (e) => {
+                if (pressedOutside && isOutside(e) && dialog.open) {
+                    dialog.close();
+                }
+            });
+        }
+
+        if (dialog.dataset.autoOpen === 'true' && !dialog.open) {
+            dialog.showModal();
+        }
+    });
+
+    // Dynamic Reset Password Operator modal
+    const resetModal = document.getElementById('modal-reset-operator-password');
+    if (resetModal) {
+        const form = resetModal.querySelector('form');
+        const labelEl = resetModal.querySelector('[data-reset-operator-label]');
+        document.querySelectorAll('[data-reset-operator-btn]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                if (form && btn.dataset.action) {
+                    form.action = btn.dataset.action;
+                }
+                if (labelEl) {
+                    labelEl.textContent = btn.dataset.operatorLabel || '';
+                }
+                if (!resetModal.open) resetModal.showModal();
+            });
+        });
+    }
+
+    // Dynamic Edit Sub Material modal
+    const editSubModal = document.getElementById('modal-edit-sub-material');
+    if (editSubModal) {
+        const form = editSubModal.querySelector('form');
+        const nameInput = editSubModal.querySelector('[name="name"]');
+        const subtestSelect = editSubModal.querySelector('[name="subtest"]');
+        const lockNote = editSubModal.querySelector('[data-subtest-lock-note]');
+        const hiddenSubtest = editSubModal.querySelector('[data-subtest-hidden]');
+
+        document.querySelectorAll('[data-edit-submaterial-btn]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                if (form && btn.dataset.action) {
+                    form.action = btn.dataset.action;
+                }
+                if (nameInput) {
+                    nameInput.value = btn.dataset.name || '';
+                }
+                const subtestVal = btn.dataset.subtest || 'twk';
+                const questionCount = Number(btn.dataset.questionsCount || '0');
+                if (subtestSelect) {
+                    subtestSelect.value = subtestVal;
+                    subtestSelect.disabled = questionCount > 0;
+                }
+                if (hiddenSubtest) {
+                    hiddenSubtest.value = subtestVal;
+                    hiddenSubtest.disabled = questionCount === 0;
+                }
+                if (lockNote) {
+                    lockNote.classList.toggle('hidden', questionCount === 0);
+                }
+                if (!editSubModal.open) editSubModal.showModal();
+            });
+        });
+    }
+
+    // Random Question Picker live sum calculator
+    document.querySelectorAll('[data-random-question-form]').forEach((form) => {
+        const inputs = Array.from(form.querySelectorAll('[data-random-count-input]'));
+        const totalEl = form.querySelector('[data-random-total]');
+        const warningEl = form.querySelector('[data-random-warning]');
+        const submitBtn = form.querySelector('[data-random-submit]');
+        const remainingQuota = Number(form.dataset.remainingQuota || '0');
+
+        const updateTotal = () => {
+            let sum = 0;
+            inputs.forEach((input) => {
+                const val = Number.parseInt(input.value || '0', 10);
+                if (!Number.isNaN(val) && val > 0) sum += val;
+            });
+
+            if (totalEl) totalEl.textContent = String(sum);
+            const exceeds = sum > remainingQuota;
+            if (warningEl) {
+                warningEl.classList.toggle('hidden', !exceeds);
+            }
+            if (submitBtn) {
+                submitBtn.disabled = sum <= 0 || exceeds;
+            }
+        };
+
+        inputs.forEach((input) => input.addEventListener('input', updateTotal));
+        updateTotal();
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     initThemeToggle();
     initStickyHeader();
@@ -863,4 +1023,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initCopyButtons();
     initPaymentStatusPolling();
     initQrisDownload();
+    initAdminUi();
 });
