@@ -77,7 +77,7 @@ class OperatorQuestionEditorTest extends TestCase
         $operator = Operator::factory()->create();
         $subMaterial = SubMaterial::query()->where('subtest', SubMaterial::SUBTEST_TWK)->firstOrFail();
 
-        // Gagal jika belum lengkap
+        // Gagal jika belum lengkap (KEY MASTER opsional sehingga tidak memicu error)
         $this->actingAs($operator, 'operator')
             ->post("/{$this->operatorPath}/soal", [
                 'sub_material_id' => $subMaterial->id,
@@ -91,9 +91,10 @@ class OperatorQuestionEditorTest extends TestCase
                     'E' => ['body' => 'Opsi E'],
                 ],
             ])
-            ->assertSessionHasErrors(['correct_option', 'explanation', 'key_master']);
+            ->assertSessionHasErrors(['correct_option', 'explanation'])
+            ->assertSessionDoesntHaveErrors(['key_master']);
 
-        // Berhasil jika lengkap
+        // Berhasil jika lengkap walau KEY MASTER dikosongkan
         $this->actingAs($operator, 'operator')
             ->post("/{$this->operatorPath}/soal", [
                 'sub_material_id' => $subMaterial->id,
@@ -101,7 +102,7 @@ class OperatorQuestionEditorTest extends TestCase
                 'body' => '<p>Soal TWK lengkap</p>',
                 'correct_option' => 'C',
                 'explanation' => '<p>Penjelasan rinci</p>',
-                'key_master' => '<p>Kata kunci cepat</p>',
+                'key_master' => '',
                 'options' => [
                     'A' => ['body' => 'Opsi A'],
                     'B' => ['body' => 'Opsi B'],
@@ -114,6 +115,7 @@ class OperatorQuestionEditorTest extends TestCase
 
         $question = Question::query()->with('options')->firstOrFail();
         $this->assertSame(Question::STATUS_READY, $question->status);
+        $this->assertNull($question->key_master);
         $this->assertSame(1, $question->options->where('is_correct', true)->count());
         $this->assertSame('C', $question->options->firstWhere('is_correct', true)?->label);
     }

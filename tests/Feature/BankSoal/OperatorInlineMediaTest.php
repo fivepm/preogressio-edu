@@ -130,4 +130,40 @@ class OperatorInlineMediaTest extends TestCase
         $this->actingAsParticipant($owner)->get($expInlineUrl)->assertOk();
         $this->actingAsParticipant($intruder)->get($expInlineUrl)->assertForbidden();
     }
+
+    public function test_ready_question_accepts_image_only_options_and_empty_key_master(): void
+    {
+        Storage::fake(QuestionMediaService::DISK);
+
+        $operator = Operator::factory()->create();
+        $subMaterial = SubMaterial::query()->where('subtest', SubMaterial::SUBTEST_TIU)->firstOrFail();
+        $mediaService = app(QuestionMediaService::class);
+        $inlinePath = $mediaService->store(UploadedFile::fake()->image('opsi-figural.png', 120, 80), QuestionMediaService::INLINE_FOLDER);
+        $inlineUrl = QuestionMediaService::inlineUrlForPath($inlinePath);
+        $imageOnlyHtml = '<p><img src="'.$inlineUrl.'"></p>';
+
+        $this->actingAs($operator, 'operator')
+            ->post("/{$this->operatorPath}/soal", [
+                'sub_material_id' => $subMaterial->id,
+                'status' => Question::STATUS_READY,
+                'body' => $imageOnlyHtml,
+                'correct_option' => 'B',
+                'explanation' => $imageOnlyHtml,
+                'key_master' => '',
+                'options' => [
+                    'A' => ['body' => $imageOnlyHtml],
+                    'B' => ['body' => $imageOnlyHtml],
+                    'C' => ['body' => $imageOnlyHtml],
+                    'D' => ['body' => $imageOnlyHtml],
+                    'E' => ['body' => $imageOnlyHtml],
+                ],
+            ])
+            ->assertSessionHasNoErrors();
+
+        $question = Question::query()->with('options')->firstOrFail();
+        $this->assertSame(Question::STATUS_READY, $question->status);
+        $this->assertNull($question->key_master);
+        $this->assertStringContainsString($inlineUrl, (string) $question->body);
+        $this->assertStringContainsString($inlineUrl, (string) $question->options->firstWhere('label', 'B')?->body);
+    }
 }

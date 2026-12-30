@@ -457,10 +457,6 @@ class QuestionService
             $errors['explanation'] = 'Pembahasan (teks atau gambar) wajib diisi untuk status Siap Dipakai.';
         }
 
-        if ($prepared['key_master'] === null) {
-            $errors['key_master'] = 'KEY MASTER wajib diisi untuk status Siap Dipakai.';
-        }
-
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);
         }

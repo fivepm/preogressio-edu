@@ -246,16 +246,19 @@ function initQuestionForm() {
             }
         });
 
+        const getEditorHtml = (editor) => {
+            const plain = editor.getText().trim();
+            const hasMedia = Boolean(editor.root.querySelector('img'));
+            return (plain === '' && !hasMedia) ? '' : editor.root.innerHTML;
+        };
+
         const syncToInput = () => {
-            const html = quill.root.innerHTML;
-            const plain = quill.getText().trim();
-            const hasMedia = Boolean(quill.root.querySelector('img'));
-            hiddenInput.value = (plain === '' && !hasMedia) ? '' : html;
+            hiddenInput.value = getEditorHtml(quill);
             updateLivePreview();
         };
 
         quill.on('text-change', syncToInput);
-        editors.set(inputId, { quill, hiddenInput });
+        editors.set(inputId, { quill, hiddenInput, getEditorHtml });
 
         const insertFormulaBtn = wrapper.querySelector('[data-insert-formula]');
         insertFormulaBtn?.addEventListener('click', () => {
@@ -284,10 +287,11 @@ function initQuestionForm() {
                 if (!file) return;
 
                 event.preventDefault();
+                event.stopImmediatePropagation();
                 const range = quill.getSelection();
                 const index = range ? range.index : lastSelectionIndex;
                 uploadAndInsertInlineImage(file, { quill, index, syncToInput, button: insertImageBtn });
-            });
+            }, true);
         }
     });
 
@@ -443,10 +447,22 @@ function initQuestionForm() {
         }
 
         const kmHtml = document.getElementById('question-key-master-input')?.value || '';
+        const kmCard = previewRoot.querySelector('[data-preview-key-master-card]');
+        const expGrid = previewRoot.querySelector('[data-preview-explanation-grid]');
         const kmTarget = previewRoot.querySelector('[data-preview-key-master]');
+        const hasKeyMaster = kmHtml.trim() !== '';
+
+        if (kmCard) {
+            kmCard.classList.toggle('hidden', !hasKeyMaster);
+        }
+        if (expGrid) {
+            expGrid.classList.toggle('lg:grid-cols-2', hasKeyMaster);
+        }
         if (kmTarget) {
-            kmTarget.innerHTML = kmHtml || '<p class="text-slate-muted italic">KEY MASTER belum diisi.</p>';
-            renderMath(kmTarget);
+            kmTarget.innerHTML = hasKeyMaster ? kmHtml : '';
+            if (hasKeyMaster) {
+                renderMath(kmTarget);
+            }
         }
     }
 
@@ -456,9 +472,8 @@ function initQuestionForm() {
     });
 
     form.addEventListener('submit', () => {
-        editors.forEach(({ quill, hiddenInput }) => {
-            const plain = quill.getText().trim();
-            hiddenInput.value = plain === '' ? '' : quill.root.innerHTML;
+        editors.forEach(({ quill, hiddenInput, getEditorHtml }) => {
+            hiddenInput.value = getEditorHtml(quill);
         });
     });
 

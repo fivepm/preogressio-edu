@@ -335,7 +335,7 @@
             {{-- Pembahasan & KEY MASTER --}}
             <x-auth.card
                 title="Pembahasan dan KEY MASTER"
-                subtitle="Pembahasan lengkap untuk dipelajari peserta setelah ujian, dan KEY MASTER sebagai inti jawaban cepat khas Progressio."
+                subtitle="Pembahasan lengkap untuk dipelajari peserta setelah ujian, dan KEY MASTER (opsional) sebagai inti jawaban cepat khas Progressio."
             >
                 <div class="space-y-5">
                     <div class="space-y-2">
@@ -410,7 +410,7 @@
 
                     <div class="space-y-2">
                         <label for="question-key-master-input" class="block text-sm font-semibold text-navy-ink">
-                            KEY MASTER (Jawaban Cepat Progressio)
+                            KEY MASTER (Jawaban Cepat Progressio, opsional)
                         </label>
                         <div
                             class="progressio-quill progressio-quill--compact"
@@ -523,14 +523,14 @@
                         @endforeach
                     </div>
 
-                    <div class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+                    <div data-preview-explanation-grid class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
                         <div class="rounded-xl border p-4" style="border-color: var(--border-line); background-color: var(--surface-mist);">
                             <p class="font-display text-xs font-bold" style="color: var(--fg-heading);">Pembahasan</p>
                             <div data-preview-explanation class="question-prose mt-2 text-sm" style="color: var(--fg-body);"></div>
                             <img data-preview-explanation-image alt="Pratinjau gambar pembahasan" class="mt-3 hidden max-h-48 rounded-lg border object-contain" style="border-color: var(--border-line);">
                         </div>
 
-                        <div class="rounded-xl border p-4" style="border-color: #F4A93C; background-color: var(--surface-cream);">
+                        <div data-preview-key-master-card class="rounded-xl border p-4" style="border-color: #F4A93C; background-color: var(--surface-cream);">
                             <p class="font-display text-xs font-bold" style="color: var(--fg-heading);">KEY MASTER</p>
                             <div data-preview-key-master class="question-prose mt-2 text-sm" style="color: var(--fg-ink);"></div>
                         </div>

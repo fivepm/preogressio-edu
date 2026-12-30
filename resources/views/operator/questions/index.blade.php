@@ -441,7 +441,7 @@
                 </fieldset>
 
                 <p class="rounded-xl border border-line bg-mist px-3.5 py-2.5 text-xs text-slate-body">
-                    Soal yang isiannya belum lengkap (teks/opsi/kunci/poin TKP/pembahasan/KEY MASTER) akan otomatis dilewati dan tetap pada status semula.
+                    Soal yang isiannya belum lengkap (teks/opsi/kunci/poin TKP/pembahasan) akan otomatis dilewati dan tetap pada status semula.
                 </p>
 
                 <div class="flex flex-wrap items-center justify-end gap-2.5 border-t border-line pt-4">
