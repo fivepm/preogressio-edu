@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\Admin\DashboardBannerManagementController;
 use App\Http\Controllers\Admin\EntitlementManagementController;
 use App\Http\Controllers\Admin\OperatorManagementController;
 use App\Http\Controllers\Admin\PackageManagementController;
@@ -14,6 +15,7 @@ use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\DashboardBannerMediaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExamController;
 use App\Http\Controllers\ExamMediaController;
@@ -158,6 +160,13 @@ Route::prefix($adminPath)->name('admin.')->group(function () {
         Route::patch('/promo-codes/{promoCode}/toggle-active', [PromoCodeManagementController::class, 'toggleActive'])->name('promo-codes.toggle');
         Route::delete('/promo-codes/{promoCode}', [PromoCodeManagementController::class, 'destroy'])->name('promo-codes.destroy');
 
+        Route::get('/banners', [DashboardBannerManagementController::class, 'index'])->name('banners.index');
+        Route::post('/banners', [DashboardBannerManagementController::class, 'store'])->name('banners.store');
+        Route::get('/banners/{banner}/edit', [DashboardBannerManagementController::class, 'edit'])->name('banners.edit');
+        Route::put('/banners/{banner}', [DashboardBannerManagementController::class, 'update'])->name('banners.update');
+        Route::patch('/banners/{banner}/toggle-active', [DashboardBannerManagementController::class, 'toggleActive'])->name('banners.toggle');
+        Route::delete('/banners/{banner}', [DashboardBannerManagementController::class, 'destroy'])->name('banners.destroy');
+
         Route::get('/transactions', [TransactionManagementController::class, 'index'])->name('transactions.index');
         Route::get('/transactions/{order}', [TransactionManagementController::class, 'show'])->name('transactions.show');
         Route::post('/transactions/{order}/approve-review', [TransactionManagementController::class, 'approveReview'])->name('transactions.approve-review');
@@ -170,6 +179,9 @@ Route::prefix($adminPath)->name('admin.')->group(function () {
 
 Route::get('/media/paket/{package}/thumbnail', [PackageThumbnailController::class, 'show'])
     ->name('packages.thumbnail');
+
+Route::get('/media/banner/{banner}', [DashboardBannerMediaController::class, 'show'])
+    ->name('dashboard-banners.image');
 
 Route::get('/media/soal/inline/{filename}', [QuestionMediaController::class, 'showInline'])
     ->where('filename', '[A-Za-z0-9\-]+\.(jpg|png|webp)')

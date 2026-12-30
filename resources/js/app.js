@@ -1406,6 +1406,104 @@ function initAdminUi() {
     }
 }
 
+function initDashboardBannerCarousel() {
+    const carousels = Array.from(document.querySelectorAll('[data-dashboard-banner-carousel]'));
+    if (carousels.length === 0) return;
+
+    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    carousels.forEach((carousel) => {
+        const track = carousel.querySelector('[data-banner-track]');
+        const slides = Array.from(carousel.querySelectorAll('[data-banner-slide]'));
+        const prevBtn = carousel.querySelector('[data-banner-prev]');
+        const nextBtn = carousel.querySelector('[data-banner-next]');
+        const dots = Array.from(carousel.querySelectorAll('[data-banner-dot]'));
+
+        if (!track || slides.length <= 1) return;
+
+        const intervalMs = Math.max(2500, parseInt(carousel.dataset.bannerInterval || '5000', 10) || 5000);
+        let currentIndex = 0;
+        let timerId = null;
+
+        const render = (index) => {
+            currentIndex = (index + slides.length) % slides.length;
+            track.style.transform = `translate3d(-${currentIndex * 100}%, 0, 0)`;
+
+            slides.forEach((slide, idx) => {
+                slide.setAttribute('aria-hidden', String(idx !== currentIndex));
+            });
+
+            dots.forEach((dot, idx) => {
+                const active = idx === currentIndex;
+                dot.setAttribute('aria-current', String(active));
+                dot.classList.toggle('w-6', active);
+                dot.classList.toggle('bg-yellow', active);
+                dot.classList.toggle('w-2', !active);
+                dot.classList.toggle('bg-white/70', !active);
+            });
+        };
+
+        const stopAuto = () => {
+            if (timerId !== null) {
+                window.clearInterval(timerId);
+                timerId = null;
+            }
+        };
+
+        const startAuto = () => {
+            if (prefersReducedMotion) return;
+            stopAuto();
+            timerId = window.setInterval(() => {
+                render(currentIndex + 1);
+            }, intervalMs);
+        };
+
+        prevBtn?.addEventListener('click', () => {
+            render(currentIndex - 1);
+            startAuto();
+        });
+
+        nextBtn?.addEventListener('click', () => {
+            render(currentIndex + 1);
+            startAuto();
+        });
+
+        dots.forEach((dot, idx) => {
+            dot.addEventListener('click', () => {
+                render(idx);
+                startAuto();
+            });
+        });
+
+        carousel.addEventListener('mouseenter', stopAuto);
+        carousel.addEventListener('mouseleave', startAuto);
+        carousel.addEventListener('focusin', stopAuto);
+        carousel.addEventListener('focusout', startAuto);
+
+        // Dukungan swipe layar sentuh di perangkat mobile
+        let touchStartX = null;
+        carousel.addEventListener('touchstart', (event) => {
+            touchStartX = event.touches[0]?.clientX ?? null;
+            stopAuto();
+        }, { passive: true });
+
+        carousel.addEventListener('touchend', (event) => {
+            if (touchStartX === null) return;
+            const endX = event.changedTouches[0]?.clientX ?? touchStartX;
+            const deltaX = endX - touchStartX;
+            touchStartX = null;
+
+            if (Math.abs(deltaX) > 40) {
+                render(deltaX < 0 ? currentIndex + 1 : currentIndex - 1);
+            }
+            startAuto();
+        }, { passive: true });
+
+        render(0);
+        startAuto();
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     initThemeToggle();
     initStickyHeader();
@@ -1413,6 +1511,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initPortalModal();
     initCatDemo();
     initHeroCarousel();
+    initDashboardBannerCarousel();
     initFaqAccordion();
     initScrollAnimations();
     initFormLoadingStates();
