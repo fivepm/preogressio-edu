@@ -59,6 +59,7 @@
                         <th scope="col">Komposisi Soal</th>
                         <th scope="col">Order / Akses</th>
                         <th scope="col">Status</th>
+                        <th scope="col">Penjualan</th>
                         <th scope="col" class="text-right">Aksi</th>
                     </tr>
                 </thead>
@@ -135,6 +136,22 @@
                                 @endif
                             </td>
                             <td class="whitespace-nowrap">
+                                @if ($package->isOpenForSale())
+                                    <span class="inline-flex items-center rounded-md border border-status-success-border bg-status-success-bg px-2.5 py-0.5 text-xs font-semibold text-status-success-fg">
+                                        Dijual
+                                    </span>
+                                @elseif ($package->isClosedForSale())
+                                    <span class="inline-flex items-center rounded-md border border-status-warning-border bg-status-warning-bg px-2.5 py-0.5 text-xs font-semibold text-status-warning-fg">
+                                        Ditutup
+                                    </span>
+                                    <p class="mt-1 text-[11px] text-slate-muted">Hanya pembeli lama</p>
+                                @else
+                                    <span class="inline-flex items-center rounded-md border border-line bg-mist px-2.5 py-0.5 text-xs font-semibold text-slate-muted">
+                                        Ditutup
+                                    </span>
+                                @endif
+                            </td>
+                            <td class="whitespace-nowrap">
                                 <div class="flex items-center justify-end gap-1.5">
                                     <a
                                         href="{{ route('admin.packages.questions.edit', $package) }}"
@@ -142,6 +159,21 @@
                                     >
                                         Susun Soal
                                     </a>
+
+                                    @if ($package->isPublished())
+                                        <form method="POST" action="{{ route('admin.packages.toggle-sale', $package) }}" data-loading-form>
+                                            @csrf
+                                            @method('PATCH')
+                                            <button
+                                                type="submit"
+                                                data-submit-button
+                                                data-loading-text="Memproses..."
+                                                class="inline-flex min-h-9 items-center justify-center rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors {{ $package->isOpenForSale() ? 'border-status-warning-border bg-status-warning-bg text-status-warning-fg hover:opacity-90' : 'border-status-success-border bg-status-success-bg text-status-success-fg hover:opacity-90' }}"
+                                            >
+                                                <span data-button-label>{{ $package->isOpenForSale() ? 'Tutup Paket' : 'Buka Kembali' }}</span>
+                                            </button>
+                                        </form>
+                                    @endif
 
                                     <a
                                         href="{{ route('admin.packages.edit', $package) }}"

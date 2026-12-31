@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'discount_amount',
     'access_days',
     'status',
+    'is_open_for_sale',
 ])]
 class TryoutPackage extends Model
 {
@@ -62,6 +63,12 @@ class TryoutPackage extends Model
                 $package->passing_tkp = $defaults['passing_tkp'];
             }
         });
+
+        static::saving(function (self $package): void {
+            if ($package->status !== self::STATUS_PUBLISHED) {
+                $package->is_open_for_sale = false;
+            }
+        });
     }
 
     /**
@@ -84,6 +91,7 @@ class TryoutPackage extends Model
             'price' => 'integer',
             'discount_amount' => 'integer',
             'access_days' => 'integer',
+            'is_open_for_sale' => 'boolean',
         ];
     }
 
@@ -94,6 +102,18 @@ class TryoutPackage extends Model
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_PUBLISHED);
+    }
+
+    /**
+     * Paket terbit yang masih dibuka untuk pembelian/pendaftaran peserta baru.
+     *
+     * @param  Builder<TryoutPackage>  $query
+     * @return Builder<TryoutPackage>
+     */
+    public function scopeOpenForSale(Builder $query): Builder
+    {
+        return $query->where('status', self::STATUS_PUBLISHED)
+            ->where('is_open_for_sale', true);
     }
 
     /**
@@ -160,6 +180,16 @@ class TryoutPackage extends Model
     public function isPublished(): bool
     {
         return $this->status === self::STATUS_PUBLISHED;
+    }
+
+    public function isOpenForSale(): bool
+    {
+        return $this->isPublished() && (bool) ($this->is_open_for_sale ?? true);
+    }
+
+    public function isClosedForSale(): bool
+    {
+        return $this->isPublished() && ! $this->isOpenForSale();
     }
 
     public function typeLabel(): string

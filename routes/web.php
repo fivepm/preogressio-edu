@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\DashboardBannerManagementController;
 use App\Http\Controllers\Admin\EntitlementManagementController;
 use App\Http\Controllers\Admin\OperatorManagementController;
 use App\Http\Controllers\Admin\PackageManagementController;
+use App\Http\Controllers\Admin\PackagePdfExportController;
 use App\Http\Controllers\Admin\PackageQuestionController;
 use App\Http\Controllers\Admin\PromoCodeManagementController;
 use App\Http\Controllers\Admin\SubMaterialManagementController;
@@ -138,6 +139,7 @@ Route::prefix($adminPath)->name('admin.')->group(function () {
         Route::post('/packages', [PackageManagementController::class, 'store'])->name('packages.store');
         Route::get('/packages/{package}/edit', [PackageManagementController::class, 'edit'])->name('packages.edit');
         Route::put('/packages/{package}', [PackageManagementController::class, 'update'])->name('packages.update');
+        Route::patch('/packages/{package}/toggle-sale', [PackageManagementController::class, 'toggleSale'])->name('packages.toggle-sale');
         Route::delete('/packages/{package}', [PackageManagementController::class, 'destroy'])->name('packages.destroy');
 
         Route::get('/packages/{package}/questions', [PackageQuestionController::class, 'edit'])->name('packages.questions.edit');
@@ -147,6 +149,9 @@ Route::prefix($adminPath)->name('admin.')->group(function () {
         Route::put('/packages/{package}/questions/reorder', [PackageQuestionController::class, 'reorder'])->name('packages.questions.reorder');
         Route::post('/packages/{package}/publish', [PackageQuestionController::class, 'publish'])->name('packages.publish');
         Route::post('/packages/{package}/unpublish', [PackageQuestionController::class, 'unpublish'])->name('packages.unpublish');
+
+        Route::get('/export-pdf', [PackagePdfExportController::class, 'index'])->name('package-exports.index');
+        Route::get('/export-pdf/{package}', [PackagePdfExportController::class, 'show'])->name('package-exports.show');
 
         Route::get('/sub-materials', [SubMaterialManagementController::class, 'index'])->name('sub-materials.index');
         Route::post('/sub-materials', [SubMaterialManagementController::class, 'store'])->name('sub-materials.store');

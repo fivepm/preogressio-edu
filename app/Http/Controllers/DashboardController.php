@@ -24,7 +24,7 @@ class DashboardController extends Controller
             ->get();
 
         $recommendedPackages = TryoutPackage::query()
-            ->published()
+            ->openForSale()
             ->when($activePackageIds !== [], fn ($q) => $q->whereNotIn('id', $activePackageIds))
             ->orderByDesc('discount_amount')
             ->orderBy('price')

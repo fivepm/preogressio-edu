@@ -419,6 +419,7 @@ class PackageCompositionService
 
         $package->update([
             'status' => TryoutPackage::STATUS_PUBLISHED,
+            'is_open_for_sale' => true,
         ]);
 
         AuditLog::record(
@@ -435,6 +436,7 @@ class PackageCompositionService
     {
         $package->update([
             'status' => TryoutPackage::STATUS_DRAFT,
+            'is_open_for_sale' => false,
         ]);
 
         AuditLog::record(

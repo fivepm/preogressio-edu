@@ -43,7 +43,7 @@ class PackageCatalogController extends Controller
             ->all();
 
         $packages = TryoutPackage::query()
-            ->published()
+            ->openForSale()
             ->when($activePackageIds !== [], fn ($q) => $q->whereNotIn('id', $activePackageIds))
             ->orderBy('price')
             ->orderBy('name')
@@ -96,8 +96,8 @@ class PackageCatalogController extends Controller
             ->orderByDesc('number')
             ->get();
 
-        // Izinkan peserta membuka detail jika paket terbit, atau jika peserta punya akses/pengerjaan.
-        if (! $package->isPublished() && $activeEntitlement === null && $activeAttempt === null && $finishedAttempts->isEmpty()) {
+        // Izinkan peserta membuka detail jika paket masih dibuka untuk pembelian, atau jika peserta sudah punya akses/pengerjaan.
+        if (! $package->isOpenForSale() && $activeEntitlement === null && $activeAttempt === null && $finishedAttempts->isEmpty()) {
             abort(404);
         }
 
@@ -111,7 +111,7 @@ class PackageCatalogController extends Controller
         $paymentMethods = ['va' => [], 'qris' => null];
         $paymentMethodsError = null;
 
-        if ($activeEntitlement === null && $activeAttempt === null && ! $package->isFree() && $package->isPublished()) {
+        if ($activeEntitlement === null && $activeAttempt === null && ! $package->isFree() && $package->isOpenForSale()) {
             try {
                 $fetched = $this->checkoutService->getPaymentMethods();
                 $paymentMethods = [
@@ -143,7 +143,7 @@ class PackageCatalogController extends Controller
 
     public function checkPromo(Request $request, TryoutPackage $package): JsonResponse
     {
-        abort_unless($package->isPublished(), 404);
+        abort_unless($package->isOpenForSale(), 404);
 
         $user = $request->user();
         $code = (string) $request->input('promo_code', '');
@@ -179,7 +179,7 @@ class PackageCatalogController extends Controller
 
     public function checkout(Request $request, TryoutPackage $package): RedirectResponse
     {
-        abort_unless($package->isPublished(), 404);
+        abort_unless($package->isOpenForSale(), 404);
 
         $user = $request->user();
 

@@ -29,6 +29,14 @@
             'icon' => 'package',
         ],
         [
+            'key' => 'package-exports',
+            'label' => 'Export PDF',
+            'href' => \Illuminate\Support\Facades\Route::has('admin.package-exports.index')
+                ? route('admin.package-exports.index')
+                : '#',
+            'icon' => 'printer',
+        ],
+        [
             'key' => 'sub-materials',
             'label' => 'Sub Materi',
             'href' => \Illuminate\Support\Facades\Route::has('admin.sub-materials.index')
@@ -120,6 +128,13 @@
                                 <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
                                     <path stroke-linecap="round" stroke-linejoin="round" d="m3.3 7 8.7 5 8.7-5M12 22V12"/>
+                                </svg>
+                                @break
+                            @case('printer')
+                                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <polyline points="6 9 6 2 18 2 18 9"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                                    <rect width="12" height="8" x="6" y="14"/>
                                 </svg>
                                 @break
                             @case('layers')

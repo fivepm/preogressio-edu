@@ -373,6 +373,7 @@ class PaymentPageAndHistoryTest extends TestCase
         $this->assertFalse($user->hasActiveEntitlement($package));
 
         // Pastikan tampilan waktu transaksi dikonversi dari UTC (GMT+0) ke WIB (GMT+7)
+        $futureExpiryUtc = now('UTC')->addDay()->setTime(14, 15, 0);
         $utcOrder = Order::query()->create([
             'user_id' => $user->id,
             'package_id' => $package->id,
@@ -381,10 +382,10 @@ class PaymentPageAndHistoryTest extends TestCase
             'admin_fee' => 1000,
             'grand_total' => 51000,
             'status' => Order::STATUS_PENDING,
-            'expires_at' => \Carbon\Carbon::create(2026, 12, 30, 14, 15, 0, 'UTC'),
+            'expires_at' => $futureExpiryUtc,
         ]);
         $utcOrder->forceFill([
-            'created_at' => \Carbon\Carbon::create(2026, 12, 30, 13, 45, 0, 'UTC'),
+            'created_at' => $futureExpiryUtc->copy()->setTime(13, 45, 0),
         ])->save();
 
         $this->actingAs($user)

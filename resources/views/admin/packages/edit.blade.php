@@ -64,7 +64,7 @@
                     />
                 </div>
 
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                     <x-auth.select name="type" label="Jenis ujian" required>
                         <option value="cpns" @selected(old('type', $package->type) === 'cpns')>CPNS</option>
                         <option value="kedinasan" @selected(old('type', $package->type) === 'kedinasan')>Sekolah Kedinasan</option>
@@ -73,6 +73,11 @@
                     <x-auth.select name="status" label="Status" required>
                         <option value="draft" @selected(old('status', $package->status) === 'draft')>Draft</option>
                         <option value="published" @selected(old('status', $package->status) === 'published')>Terbit</option>
+                    </x-auth.select>
+
+                    <x-auth.select name="is_open_for_sale" label="Akses Pembelian Baru" required>
+                        <option value="1" @selected((string) old('is_open_for_sale', ($package->is_open_for_sale ?? true) ? '1' : '0') === '1')>Dibuka di Katalog</option>
+                        <option value="0" @selected((string) old('is_open_for_sale', ($package->is_open_for_sale ?? true) ? '1' : '0') === '0')>Ditutup (hanya pembeli lama)</option>
                     </x-auth.select>
                 </div>
 

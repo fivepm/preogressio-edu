@@ -85,6 +85,7 @@ class PackageManagementController extends Controller
             'discount_amount' => $validated['discount_amount'] ?? 0,
             'access_days' => $validated['access_days'],
             'status' => $validated['status'],
+            'is_open_for_sale' => $request->boolean('is_open_for_sale', true),
         ]);
 
         AuditLog::record(
@@ -143,6 +144,7 @@ class PackageManagementController extends Controller
             'price',
             'access_days',
             'status',
+            'is_open_for_sale',
         ]);
         $slug = $this->generateUniqueSlug($validated['slug'] ?: $validated['name'], $package->id);
         $oldThumbnail = $package->thumbnail;
@@ -176,6 +178,9 @@ class PackageManagementController extends Controller
             'discount_amount' => $validated['discount_amount'] ?? 0,
             'access_days' => $validated['access_days'],
             'status' => $validated['status'],
+            'is_open_for_sale' => $request->has('is_open_for_sale')
+                ? $request->boolean('is_open_for_sale')
+                : ($package->is_open_for_sale ?? true),
         ]);
 
         if ($shouldDeleteOld) {
@@ -200,6 +205,7 @@ class PackageManagementController extends Controller
                     'price',
                     'access_days',
                     'status',
+                    'is_open_for_sale',
                 ]),
             ],
         );
@@ -207,6 +213,40 @@ class PackageManagementController extends Controller
         return redirect()
             ->route('admin.packages.index')
             ->with('status', "Paket {$package->name} berhasil diperbarui.");
+    }
+
+    public function toggleSale(TryoutPackage $package): RedirectResponse
+    {
+        if (! $package->isPublished()) {
+            return redirect()
+                ->route('admin.packages.index')
+                ->with('error', 'Hanya paket berstatus Terbit yang dapat ditutup atau dibuka kembali penjualannya.');
+        }
+
+        $nextState = ! $package->isOpenForSale();
+        $package->update([
+            'is_open_for_sale' => $nextState,
+        ]);
+
+        AuditLog::record(
+            actorType: 'admin',
+            actorIdentifier: (string) config('progressio.admin.username', 'admin'),
+            action: $nextState ? 'package.sale_reopened' : 'package.sale_closed',
+            targetType: 'tryout_package',
+            targetId: $package->id,
+            metadata: [
+                'name' => $package->name,
+                'is_open_for_sale' => $nextState,
+            ],
+        );
+
+        $message = $nextState
+            ? "Paket {$package->name} dibuka kembali untuk pembelian peserta baru."
+            : "Paket {$package->name} ditutup untuk pembeli baru. Peserta yang sudah membeli tetap dapat mengaksesnya.";
+
+        return redirect()
+            ->route('admin.packages.index')
+            ->with('status', $message);
     }
 
     public function destroy(TryoutPackage $package): RedirectResponse
@@ -280,6 +320,7 @@ class PackageManagementController extends Controller
             'discount_amount' => ['nullable', 'integer', 'min:0', 'lte:price'],
             'access_days' => ['nullable', 'integer', 'min:1', 'max:3650'],
             'status' => ['required', Rule::in([TryoutPackage::STATUS_DRAFT, TryoutPackage::STATUS_PUBLISHED])],
+            'is_open_for_sale' => ['nullable', 'boolean'],
         ], [
             'name.required' => 'Nama paket wajib diisi.',
             'slug.alpha_dash' => 'Slug hanya boleh berisi huruf, angka, tanda hubung, dan garis bawah.',

@@ -53,9 +53,9 @@ class CheckoutService
         ?PromoCode $promo = null,
         int $promoDiscount = 0,
     ): Order {
-        if (! $package->isPublished()) {
+        if (! $package->isOpenForSale()) {
             throw ValidationException::withMessages([
-                'package' => 'Paket belum tersedia untuk dibeli.',
+                'package' => 'Paket ini sedang tidak dibuka untuk pembelian baru.',
             ]);
         }
 
