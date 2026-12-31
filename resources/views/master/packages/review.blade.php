@@ -3,64 +3,51 @@
         'items' => $reviewItems,
         'subtestCounts' => $subtestCounts,
     ];
+    $activeKey = $package->type === \App\Models\TryoutPackage::TYPE_KEDINASAN ? 'packages-kedinasan' : 'packages-cpns';
 @endphp
 
 <x-master.layout
     title="Pembahasan: {{ $package->name }}"
+    subtitle="{{ $package->typeLabel() }} · Total {{ count($reviewItems) }} soal (TWK {{ $subtestCounts['twk'] }}, TIU {{ $subtestCounts['tiu'] }}, TKP {{ $subtestCounts['tkp'] }}) · Ambang Batas {{ $package->passing_twk }}/{{ $package->passing_tiu }}/{{ $package->passing_tkp }}"
     description="Pembahasan lengkap TWK, TIU, TKP dan KEY MASTER untuk paket {{ $package->name }}."
-    max-width="max-w-7xl"
+    :active="$activeKey"
 >
     @push('head')
         @vite(['resources/css/exam.css', 'resources/js/exam.js'])
     @endpush
 
+    <x-slot:headerActions>
+        <a
+            href="{{ route('master.packages.index') }}"
+            class="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-line px-3.5 py-2 text-sm font-semibold text-heading transition-colors hover:bg-mist"
+        >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/>
+            </svg>
+            <span>Kembali ke Daftar Paket</span>
+        </a>
+    </x-slot:headerActions>
+
     <script type="application/json" id="master-review-state">@json($reviewPayload)</script>
 
     <div x-data="masterReview" class="space-y-5">
-        {{-- Kartu Ringkasan Paket --}}
-        <section class="rounded-2xl border border-line bg-card p-4 shadow-xs sm:p-6">
-            <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                <div class="min-w-0 flex-1">
-                    <a
-                        href="{{ route('master.packages.index') }}"
-                        class="inline-flex items-center gap-1.5 text-sm font-semibold text-heading transition-colors hover:opacity-80"
-                    >
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/>
-                        </svg>
-                        Kembali ke Daftar Paket
-                    </a>
-
-                    <h1 class="mt-2 truncate font-display text-lg font-bold text-heading sm:text-xl">
-                        Pembahasan: {{ $package->name }}
-                    </h1>
-                    <div class="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-body tabular-nums">
-                        <span class="font-semibold text-navy-ink">{{ $package->typeLabel() }}</span>
-                        <span class="text-slate-muted">|</span>
-                        <span>Total {{ count($reviewItems) }} soal (TWK {{ $subtestCounts['twk'] }}, TIU {{ $subtestCounts['tiu'] }}, TKP {{ $subtestCounts['tkp'] }})</span>
-                        <span class="text-slate-muted">|</span>
-                        <span>Ambang Batas: TWK {{ $package->passing_twk }} · TIU {{ $package->passing_tiu }} · TKP {{ $package->passing_tkp }}</span>
-                    </div>
-                </div>
-
-                <div class="flex shrink-0 items-center lg:hidden">
-                    <button
-                        type="button"
-                        @click="openDrawer()"
-                        aria-label="Buka daftar soal"
-                        class="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-line bg-mist px-3.5 text-xs font-semibold text-heading transition-colors hover:bg-ice"
-                    >
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <rect x="3" y="3" width="7" height="7" rx="1"/>
-                            <rect x="14" y="3" width="7" height="7" rx="1"/>
-                            <rect x="3" y="14" width="7" height="7" rx="1"/>
-                            <rect x="14" y="14" width="7" height="7" rx="1"/>
-                        </svg>
-                        <span>Daftar Soal</span>
-                    </button>
-                </div>
-            </div>
-        </section>
+        {{-- Tombol Laci Daftar Soal (Mobile) --}}
+        <div class="flex items-center justify-end lg:hidden">
+            <button
+                type="button"
+                @click="openDrawer()"
+                aria-label="Buka daftar soal"
+                class="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-line bg-card px-3.5 text-xs font-semibold text-heading shadow-xs transition-colors hover:bg-mist"
+            >
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="7" rx="1"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1"/>
+                </svg>
+                <span>Daftar Soal</span>
+            </button>
+        </div>
 
         @if (empty($reviewItems))
             <x-auth.card title="Belum Ada Soal di Paket Ini">

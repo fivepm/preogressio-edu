@@ -1,18 +1,18 @@
+@php
+    $activeKey = match ($filters['type'] ?? '') {
+        'cpns' => 'packages-cpns',
+        'kedinasan' => 'packages-kedinasan',
+        default => 'packages',
+    };
+@endphp
+
 <x-master.layout
-    title="Daftar Pembahasan Paket Try Out"
+    title="Pembahasan Paket Try Out"
+    subtitle="Pilih paket try out yang sudah terbit untuk meninjau soal, kunci jawaban, poin TKP, pembahasan, dan KEY MASTER."
     description="Pilih paket try out terbit untuk membuka pembahasan lengkap beserta kunci jawaban dan KEY MASTER."
-    max-width="max-w-6xl"
+    :active="$activeKey"
 >
     <div class="space-y-6">
-        <div class="space-y-1">
-            <h1 class="font-display text-2xl font-bold text-heading sm:text-3xl">
-                Pembahasan Paket Try Out
-            </h1>
-            <p class="text-sm text-slate-body">
-                Pilih paket try out yang sudah terbit untuk meninjau soal, kunci jawaban, poin TKP, pembahasan, dan KEY MASTER.
-            </p>
-        </div>
-
         {{-- Filter Pencarian --}}
         <form
             method="GET"
