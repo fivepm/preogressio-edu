@@ -19,6 +19,10 @@ return [
         'path' => trim((string) (env('OPERATOR_PATH') ?: 'operator'), '/'),
     ],
 
+    'master' => [
+        'path' => trim((string) (env('MASTER_PATH') ?: 'master'), '/'),
+    ],
+
     'exam' => [
         'duration_minutes' => 100,
         'deadline_grace_seconds' => 5,

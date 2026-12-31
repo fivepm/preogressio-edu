@@ -955,6 +955,24 @@ function initAdminUi() {
         });
     }
 
+    // Dynamic Reset Password Master modal
+    const resetMasterModal = document.getElementById('modal-reset-master-password');
+    if (resetMasterModal) {
+        const form = resetMasterModal.querySelector('form');
+        const labelEl = resetMasterModal.querySelector('[data-reset-master-label]');
+        document.querySelectorAll('[data-reset-master-btn]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                if (form && btn.dataset.action) {
+                    form.action = btn.dataset.action;
+                }
+                if (labelEl) {
+                    labelEl.textContent = btn.dataset.masterLabel || '';
+                }
+                if (!resetMasterModal.open) resetMasterModal.showModal();
+            });
+        });
+    }
+
     // Dynamic Edit Sub Material modal
     const editSubModal = document.getElementById('modal-edit-sub-material');
     if (editSubModal) {

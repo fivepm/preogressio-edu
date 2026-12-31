@@ -873,5 +873,123 @@ Alpine.data('examReview', () => ({
     },
 }));
 
+Alpine.data('masterReview', () => ({
+    items: [],
+    activeSubtest: 'twk',
+    currentIndex: 0,
+
+    init() {
+        const stateEl = document.getElementById('master-review-state');
+        if (!stateEl) return;
+
+        let payload = {};
+        try {
+            payload = JSON.parse(stateEl.textContent || '{}');
+        } catch {
+            payload = {};
+        }
+
+        this.items = Array.isArray(payload.items) ? payload.items : [];
+
+        const params = new URLSearchParams(window.location.search);
+        const requestedNomor = parseInt(params.get('nomor') || '', 10);
+        if (Number.isFinite(requestedNomor) && requestedNomor > 0) {
+            const found = this.items.find((item) => Number(item.position) === requestedNomor);
+            if (found) {
+                this.currentIndex = found.index;
+                this.activeSubtest = found.subtest || 'twk';
+            }
+        } else if (this.items.length > 0) {
+            this.activeSubtest = this.items[0].subtest || 'twk';
+        }
+
+        this.$nextTick(() => {
+            this.renderCurrentMath();
+        });
+    },
+
+    get currentItem() {
+        return this.items[this.currentIndex] || null;
+    },
+
+    get subtestItems() {
+        return this.items.filter((item) => item.subtest === this.activeSubtest);
+    },
+
+    get hasPrev() {
+        return this.currentIndex > 0;
+    },
+
+    get hasNext() {
+        return this.currentIndex < this.items.length - 1;
+    },
+
+    onSubtestChange(subtest) {
+        if (!subtest) return;
+        this.activeSubtest = subtest;
+        const target = this.subtestItems[0] || null;
+        if (target) {
+            this.currentIndex = target.index;
+        }
+        this.$nextTick(() => {
+            this.renderCurrentMath();
+        });
+    },
+
+    goTo(index) {
+        if (this.items.length === 0) return;
+        const clamped = Math.max(0, Math.min(index, this.items.length - 1));
+        this.currentIndex = clamped;
+        const target = this.items[clamped];
+        if (target?.subtest) {
+            this.activeSubtest = target.subtest;
+        }
+        this.closeDrawer();
+        this.$nextTick(() => {
+            this.renderCurrentMath();
+            this.$refs.reviewStage?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    },
+
+    prevQuestion() {
+        if (this.hasPrev) {
+            this.goTo(this.currentIndex - 1);
+        }
+    },
+
+    nextQuestion() {
+        if (this.hasNext) {
+            this.goTo(this.currentIndex + 1);
+        }
+    },
+
+    correctOptionSummary(item) {
+        if (!item) return '';
+        if (item.is_tkp) {
+            const best = (item.options || []).find((opt) => opt.tkp_point === 5);
+            return best ? `Opsi terbaik (Poin 5): ${best.label}` : '';
+        }
+        return item.correct_option ? `Kunci jawaban: ${item.correct_option}` : '';
+    },
+
+    renderCurrentMath() {
+        renderMathIn(this.$refs.reviewStage);
+    },
+
+    openDrawer() {
+        const dialog = this.$refs.drawerDialog;
+        if (dialog && !dialog.open) {
+            dialog.showModal();
+        }
+    },
+
+    closeDrawer() {
+        const dialog = this.$refs.drawerDialog;
+        if (dialog && dialog.open) {
+            dialog.close();
+        }
+    },
+}));
+
 window.Alpine = Alpine;
 Alpine.start();

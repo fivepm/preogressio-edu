@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\DashboardBannerManagementController;
 use App\Http\Controllers\Admin\EntitlementManagementController;
+use App\Http\Controllers\Admin\MasterManagementController;
 use App\Http\Controllers\Admin\OperatorManagementController;
 use App\Http\Controllers\Admin\PackageManagementController;
 use App\Http\Controllers\Admin\PackagePdfExportController;
@@ -21,6 +22,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExamController;
 use App\Http\Controllers\ExamMediaController;
 use App\Http\Controllers\ExamReportController;
+use App\Http\Controllers\Master\MasterAuthController;
+use App\Http\Controllers\Master\MasterPackageReviewController;
 use App\Http\Controllers\Operator\OperatorAuthController;
 use App\Http\Controllers\Operator\OperatorDashboardController;
 use App\Http\Controllers\Operator\QuestionController;
@@ -134,6 +137,11 @@ Route::prefix($adminPath)->name('admin.')->group(function () {
         Route::patch('/operators/{operator}/toggle-active', [OperatorManagementController::class, 'toggleActive'])->name('operators.toggle');
         Route::patch('/operators/{operator}/reset-password', [OperatorManagementController::class, 'resetPassword'])->name('operators.reset-password');
 
+        Route::get('/masters', [MasterManagementController::class, 'index'])->name('masters.index');
+        Route::post('/masters', [MasterManagementController::class, 'store'])->name('masters.store');
+        Route::patch('/masters/{master}/toggle-active', [MasterManagementController::class, 'toggleActive'])->name('masters.toggle');
+        Route::patch('/masters/{master}/reset-password', [MasterManagementController::class, 'resetPassword'])->name('masters.reset-password');
+
         Route::get('/packages', [PackageManagementController::class, 'index'])->name('packages.index');
         Route::get('/packages/create', [PackageManagementController::class, 'create'])->name('packages.create');
         Route::post('/packages', [PackageManagementController::class, 'store'])->name('packages.store');
@@ -224,5 +232,17 @@ Route::prefix($operatorPath)->name('operator.')->group(function () {
         Route::patch('/soal/{question}/siap-dipakai', [QuestionController::class, 'markReady'])->name('questions.mark-ready');
         Route::patch('/soal/{question}/arsipkan', [QuestionController::class, 'archive'])->name('questions.archive');
         Route::delete('/soal/{question}', [QuestionController::class, 'destroy'])->name('questions.destroy');
+    });
+});
+
+$masterPath = (string) config('progressio.master.path', 'master');
+Route::prefix($masterPath)->name('master.')->group(function () {
+    Route::get('/login', [MasterAuthController::class, 'create'])->name('login');
+    Route::post('/login', [MasterAuthController::class, 'store'])->name('login.store');
+
+    Route::middleware('master.active')->group(function () {
+        Route::get('/', [MasterPackageReviewController::class, 'index'])->name('packages.index');
+        Route::get('/paket/{package:slug}/pembahasan', [MasterPackageReviewController::class, 'show'])->name('packages.review');
+        Route::post('/logout', [MasterAuthController::class, 'destroy'])->name('logout');
     });
 });

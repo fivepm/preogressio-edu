@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Attempt;
 use App\Models\AttemptMediaReference;
 use App\Models\Entitlement;
+use App\Models\Master;
 use App\Models\Operator;
 use App\Models\Question;
 use App\Models\QuestionOption;
@@ -63,6 +64,11 @@ class QuestionMediaController extends Controller
 
         $operator = Auth::guard('operator')->user();
         if ($operator instanceof Operator && $operator->is_active) {
+            return true;
+        }
+
+        $master = Auth::guard('master')->user();
+        if ($master instanceof Master && $master->is_active) {
             return true;
         }
 
@@ -143,6 +149,11 @@ class QuestionMediaController extends Controller
 
         $operator = Auth::guard('operator')->user();
         if ($operator instanceof Operator && $operator->is_active) {
+            return true;
+        }
+
+        $master = Auth::guard('master')->user();
+        if ($master instanceof Master && $master->is_active) {
             return true;
         }
 

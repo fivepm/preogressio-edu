@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureAdminAuthenticated;
+use App\Http\Middleware\EnsureMasterActive;
 use App\Http\Middleware\EnsureOperatorActive;
 use App\Http\Middleware\EnsureProfileComplete;
 use App\Http\Middleware\EnsureSingleDevice;
@@ -25,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'profile.complete' => EnsureProfileComplete::class,
             'admin' => EnsureAdminAuthenticated::class,
             'operator.active' => EnsureOperatorActive::class,
+            'master.active' => EnsureMasterActive::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

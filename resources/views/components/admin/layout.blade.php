@@ -23,6 +23,14 @@
             'icon' => 'users',
         ],
         [
+            'key' => 'masters',
+            'label' => 'Akun Master',
+            'href' => \Illuminate\Support\Facades\Route::has('admin.masters.index')
+                ? route('admin.masters.index')
+                : '#',
+            'icon' => 'award',
+        ],
+        [
             'key' => 'packages',
             'label' => 'Paket Try Out',
             'href' => route('admin.packages.index'),
@@ -122,6 +130,12 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
                                     <circle cx="9" cy="7" r="4"/>
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+                                </svg>
+                                @break
+                            @case('award')
+                                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <circle cx="12" cy="8" r="6"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>
                                 </svg>
                                 @break
                             @case('package')

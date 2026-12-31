@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Master;
 use App\Models\Operator;
 use App\Models\User;
 
@@ -48,6 +49,11 @@ return [
             'driver' => 'session',
             'provider' => 'operators',
         ],
+
+        'master' => [
+            'driver' => 'session',
+            'provider' => 'masters',
+        ],
     ],
 
     /*
@@ -76,6 +82,11 @@ return [
         'operators' => [
             'driver' => 'eloquent',
             'model' => Operator::class,
+        ],
+
+        'masters' => [
+            'driver' => 'eloquent',
+            'model' => Master::class,
         ],
 
         // 'users' => [
