@@ -11,6 +11,7 @@ use App\Services\CheckoutService;
 use App\Services\EntitlementService;
 use App\Services\Paycraft\PaycraftException;
 use App\Services\PromoCodeService;
+use App\Services\VideoAccessService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,6 +26,7 @@ class BundleCatalogController extends Controller
         private readonly CheckoutService $checkoutService,
         private readonly EntitlementService $entitlementService,
         private readonly PromoCodeService $promoCodeService,
+        private readonly VideoAccessService $videoAccessService,
     ) {}
 
     public function index(Request $request): View
@@ -140,6 +142,9 @@ class BundleCatalogController extends Controller
             }
         }
 
+        $accessibleVideos = $this->videoAccessService->accessibleVideosForBundle($user, $bundle);
+        $videoProgressMap = $this->videoAccessService->progressMapForUser($user, $accessibleVideos);
+
         return view('bundles.show', [
             'bundle' => $bundle,
             'packageProgress' => $packageProgress,
@@ -150,6 +155,8 @@ class BundleCatalogController extends Controller
             'totalPackages' => $totalPackages,
             'paymentMethods' => $paymentMethods,
             'paymentMethodsError' => $paymentMethodsError,
+            'accessibleVideos' => $accessibleVideos,
+            'videoProgressMap' => $videoProgressMap,
         ]);
     }
 

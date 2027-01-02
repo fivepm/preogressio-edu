@@ -2,6 +2,7 @@
 
 namespace App\Services\Paycraft;
 
+use App\Models\OfflineClass;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\WebhookLog;
@@ -176,6 +177,22 @@ class PaycraftWebhookProcessor
                     }
                 }
 
+                // Khusus Kelas Offline: pembayaran terlambat saat kuota sudah penuh ditandai needs_review.
+                if ($lockedOrder->isClassOrder() && ! $lockedOrder->isPaid()) {
+                    $offlineClass = OfflineClass::query()
+                        ->whereKey($lockedOrder->offline_class_id)
+                        ->lockForUpdate()
+                        ->first();
+
+                    if ($offlineClass !== null && $offlineClass->occupiedSeatsCount(excludeOrderId: $lockedOrder->id) >= $offlineClass->quota) {
+                        $lockedOrder->update([
+                            'status' => Order::STATUS_NEEDS_REVIEW,
+                        ]);
+
+                        return 'late_class_quota_full_needs_review';
+                    }
+                }
+
                 // Pembayaran sukses yang datang terlambat (setelah expired) tetap diproses untuk paket reguler/bundling.
                 if (! $lockedOrder->isPaid()) {
                     $lockedOrder->update([
@@ -221,6 +238,22 @@ class PaycraftWebhookProcessor
                 'http_status' => 202,
                 'status' => 'needs_review',
                 'message' => 'Pembayaran Try Out Akbar diterima setelah pendaftaran ditutup; ditandai needs_review.',
+            ];
+        }
+
+        if ($resultStatus === 'late_class_quota_full_needs_review') {
+            if ($log !== null) {
+                $log->update([
+                    'status' => WebhookLog::STATUS_NEEDS_REVIEW,
+                    'note' => 'Pembayaran Kelas Offline diterima terlambat saat kuota sudah penuh; ditandai needs_review.',
+                    'processed_at' => now(),
+                ]);
+            }
+
+            return [
+                'http_status' => 202,
+                'status' => 'needs_review',
+                'message' => 'Pembayaran Kelas Offline diterima saat kuota penuh; ditandai needs_review.',
             ];
         }
 

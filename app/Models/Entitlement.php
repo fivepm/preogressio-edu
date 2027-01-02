@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'order_id',
     'bundle_id',
     'tryout_akbar_id',
+    'offline_class_id',
     'starts_at',
     'ends_at',
     'revoked_at',
@@ -92,6 +93,14 @@ class Entitlement extends Model
     public function tryoutAkbar(): BelongsTo
     {
         return $this->belongsTo(TryoutAkbar::class, 'tryout_akbar_id');
+    }
+
+    /**
+     * @return BelongsTo<OfflineClass, $this>
+     */
+    public function offlineClass(): BelongsTo
+    {
+        return $this->belongsTo(OfflineClass::class, 'offline_class_id');
     }
 
     public function isActive(): bool

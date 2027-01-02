@@ -42,6 +42,13 @@
                 : '#',
         ],
         [
+            'key' => 'classes',
+            'label' => 'Kelas Offline',
+            'href' => \Illuminate\Support\Facades\Route::has('classes.index')
+                ? route('classes.index')
+                : '#',
+        ],
+        [
             'key' => 'my-packages',
             'label' => 'Paket Try Out Saya',
             'href' => route('packages.mine'),
@@ -161,10 +168,23 @@
                                 >
                                     <svg class="h-4 w-4 shrink-0 text-slate-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/>
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h8M8 11h8M8 15h5"/>
                                     </svg>
                                     <span>Transaksi</span>
                                 </a>
+
+                                @if (\Illuminate\Support\Facades\Route::has('classes.mine'))
+                                    <a
+                                        href="{{ route('classes.mine') }}"
+                                        role="menuitem"
+                                        class="flex min-h-10 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors {{ $active === 'my-classes' ? 'bg-ice text-heading' : 'text-navy-ink hover:bg-mist' }}"
+                                    >
+                                        <svg class="h-4 w-4 shrink-0 text-slate-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                                            <circle cx="9" cy="7" r="4"/>
+                                        </svg>
+                                        <span>Kelas Saya</span>
+                                    </a>
+                                @endif
                             </div>
 
                             <div class="border-t border-line p-1.5">
