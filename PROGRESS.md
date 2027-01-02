@@ -6,8 +6,8 @@ Aplikasi web **Progressio Edu Solutions** untuk bimbingan belajar SKD (TWK, TIU,
 - **Stack**: PHP 8.3.30, Laravel 13.49.0, `laravel/socialite` ^5.33, `symfony/html-sanitizer` ^7.4, `phpoffice/phpspreadsheet` ^5.14, Blade, Alpine.js (`alpinejs` ^3.15), MySQL (lokal/produksi), SQLite `:memory:` (PHPUnit 12.5.12), Tailwind CSS 4 (`@tailwindcss/vite` ^4.0.0), Vite 8 (`^8.0.0`), `laravel-vite-plugin` ^3.1 (Bunny Fonts: Poppins 700 & Plus Jakarta Sans 400/600/700), GSAP ^3.15.1, Quill, KaTeX, MathLive, Node v22.22.0.
 
 ## 2. Status Saat Ini
-- **Fase**: Fase 6 (Bundling / Paket Belajar, Try Out Akbar, Leaderboard, dan Uji Beban 300 Peserta) selesai di branch `fitur/fase-6-akbar` (belum di-merge/push).
-- **Branch aktif**: `fitur/fase-6-akbar` (dibuat dari `main`).
+- **Fase**: Fase 6 (Bundling / Paket Belajar, Try Out Akbar, Leaderboard, dan Uji Beban 300 Peserta) selesai dan sudah di-merge ke `main`.
+- **Branch aktif**: `main` (branch `fitur/fase-6-akbar` sudah di-merge ke `main` dan dihapus lokal maupun remote).
 - **Deploy & Uji**: Uji otomatis seluruhnya lulus (**183 test, 1521 assertions**). Seluruh 4 migration Fase 6 (`2027_01_03_000001`..`2027_01_03_000004`) sudah dijalankan di MySQL lokal. Uji beban 300 peserta serentak sudah dijalankan di server & MySQL lokal (data uji sudah dibersihkan).
 
 ## 3. Pekerjaan Selesai
