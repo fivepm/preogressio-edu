@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'package_id',
     'bundle_id',
     'tryout_akbar_id',
+    'offline_class_id',
     'promo_code_id',
     'promo_code',
     'ref_client',
@@ -33,6 +34,8 @@ class Order extends Model
     public const ITEM_TYPE_BUNDLE = 'bundle';
 
     public const ITEM_TYPE_AKBAR = 'akbar';
+
+    public const ITEM_TYPE_CLASS = 'class';
 
     public const STATUS_PENDING = 'pending';
 
@@ -103,6 +106,14 @@ class Order extends Model
     }
 
     /**
+     * @return BelongsTo<OfflineClass, $this>
+     */
+    public function offlineClass(): BelongsTo
+    {
+        return $this->belongsTo(OfflineClass::class, 'offline_class_id');
+    }
+
+    /**
      * @return HasOne<Payment, $this>
      */
     public function payment(): HasOne
@@ -132,6 +143,10 @@ class Order extends Model
             return (string) $this->item_type;
         }
 
+        if ($this->offline_class_id !== null) {
+            return self::ITEM_TYPE_CLASS;
+        }
+
         if ($this->tryout_akbar_id !== null) {
             return self::ITEM_TYPE_AKBAR;
         }
@@ -158,11 +173,17 @@ class Order extends Model
         return $this->resolvedItemType() === self::ITEM_TYPE_AKBAR;
     }
 
+    public function isClassOrder(): bool
+    {
+        return $this->resolvedItemType() === self::ITEM_TYPE_CLASS;
+    }
+
     public function itemName(): string
     {
         return match ($this->resolvedItemType()) {
             self::ITEM_TYPE_BUNDLE => $this->bundle?->name ?? 'Paket Belajar',
             self::ITEM_TYPE_AKBAR => $this->tryoutAkbar?->name ?? 'Try Out Akbar',
+            self::ITEM_TYPE_CLASS => $this->offlineClass?->name ?? 'Kelas Offline',
             default => $this->package?->name ?? 'Paket Try Out',
         };
     }
@@ -172,6 +193,7 @@ class Order extends Model
         return match ($this->resolvedItemType()) {
             self::ITEM_TYPE_BUNDLE => 'Paket Belajar',
             self::ITEM_TYPE_AKBAR => 'Try Out Akbar',
+            self::ITEM_TYPE_CLASS => 'Kelas Offline',
             default => 'Paket Try Out',
         };
     }

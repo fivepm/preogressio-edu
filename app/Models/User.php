@@ -72,6 +72,22 @@ class User extends Authenticatable
         return $this->hasMany(Attempt::class);
     }
 
+    /**
+     * @return HasMany<ClassEnrollment, $this>
+     */
+    public function classEnrollments(): HasMany
+    {
+        return $this->hasMany(ClassEnrollment::class);
+    }
+
+    /**
+     * @return HasMany<VideoProgress, $this>
+     */
+    public function videoProgress(): HasMany
+    {
+        return $this->hasMany(VideoProgress::class);
+    }
+
     public function hasActiveEntitlement(TryoutPackage|int $package): bool
     {
         $packageId = $package instanceof TryoutPackage ? $package->id : $package;
@@ -98,6 +114,16 @@ class User extends Authenticatable
 
         return $this->entitlements()
             ->where('tryout_akbar_id', $akbarId)
+            ->active()
+            ->exists();
+    }
+
+    public function hasActiveClassEnrollment(OfflineClass|int $offlineClass): bool
+    {
+        $classId = $offlineClass instanceof OfflineClass ? $offlineClass->id : $offlineClass;
+
+        return $this->classEnrollments()
+            ->where('offline_class_id', $classId)
             ->active()
             ->exists();
     }

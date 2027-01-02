@@ -148,6 +148,29 @@ class TryoutPackage extends Model
     }
 
     /**
+     * @return BelongsToMany<OfflineClass, $this>
+     */
+    public function offlineClasses(): BelongsToMany
+    {
+        return $this->belongsToMany(OfflineClass::class, 'offline_class_package', 'package_id', 'offline_class_id')
+            ->withPivot('position')
+            ->withTimestamps();
+    }
+
+    /**
+     * @return BelongsToMany<Video, $this>
+     */
+    public function videos(): BelongsToMany
+    {
+        return $this->belongsToMany(Video::class, 'video_package', 'package_id', 'video_id')
+            ->withPivot('sort_order')
+            ->withTimestamps()
+            ->orderBy('video_package.sort_order')
+            ->orderBy('videos.sort_order')
+            ->orderBy('videos.id');
+    }
+
+    /**
      * @return BelongsToMany<Question, $this>
      */
     public function questions(): BelongsToMany

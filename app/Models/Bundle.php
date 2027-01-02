@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Route;
     'name',
     'slug',
     'description',
+    'group_url',
     'thumbnail',
     'price',
     'discount_amount',
@@ -76,6 +77,19 @@ class Bundle extends Model
             ->withPivot('position')
             ->withTimestamps()
             ->orderBy('bundle_package.position');
+    }
+
+    /**
+     * @return BelongsToMany<Video, $this>
+     */
+    public function videos(): BelongsToMany
+    {
+        return $this->belongsToMany(Video::class, 'video_bundle', 'bundle_id', 'video_id')
+            ->withPivot('sort_order')
+            ->withTimestamps()
+            ->orderBy('video_bundle.sort_order')
+            ->orderBy('videos.sort_order')
+            ->orderBy('videos.id');
     }
 
     /**

@@ -6,11 +6,13 @@ Aplikasi web **Progressio Edu Solutions** untuk bimbingan belajar SKD (TWK, TIU,
 - **Stack**: PHP 8.3.30, Laravel 13.49.0, `laravel/socialite` ^5.33, `symfony/html-sanitizer` ^7.4, `phpoffice/phpspreadsheet` ^5.14, Blade, Alpine.js (`alpinejs` ^3.15), MySQL (lokal/produksi), SQLite `:memory:` (PHPUnit 12.5.12), Tailwind CSS 4 (`@tailwindcss/vite` ^4.0.0), Vite 8 (`^8.0.0`), `laravel-vite-plugin` ^3.1 (Bunny Fonts: Poppins 700 & Plus Jakarta Sans 400/600/700), GSAP ^3.15.1, Quill, KaTeX, MathLive, Node v22.22.0.
 
 ## 2. Status Saat Ini
-- **Fase**: Fase 6 (Bundling / Paket Belajar, Try Out Akbar, Leaderboard, dan Uji Beban 300 Peserta) selesai dan sudah di-merge ke `main`.
-- **Branch aktif**: `main` (branch `fitur/fase-6-akbar` sudah di-merge ke `main` dan dihapus lokal maupun remote).
-- **Deploy & Uji**: Uji otomatis seluruhnya lulus (**183 test, 1521 assertions**). Seluruh 4 migration Fase 6 (`2027_01_03_000001`..`2027_01_03_000004`) sudah dijalankan di MySQL lokal. Uji beban 300 peserta serentak sudah dijalankan di server & MySQL lokal (data uji sudah dibersihkan).
+- **Fase**: Fase 7 (Video Pembelajaran Bunny Stream, Grup Diskusi, dan Kelas Offline) sedang dikerjakan di branch `fitur/fase-7-video-kelas` (Tugas 1 selesai).
+- **Branch aktif**: `fitur/fase-7-video-kelas` (dibuat dari `main` pasca merge Fase 6 `a0794b4`).
+- **Deploy & Uji**: Uji otomatis seluruhnya lulus (**185 test, 1541 assertions**). Seluruh 3 migration Fase 7 (`2027_01_04_000001`..`2027_01_04_000003`) sudah dijalankan di MySQL lokal.
 
 ## 3. Pekerjaan Selesai
+- **Fase 7 — Video Pembelajaran, Grup Diskusi & Kelas Offline (`fitur/fase-7-video-kelas`)**:
+  - **Tugas 1 (Database & Sinkronisasi PRD)**: Menyelaraskan `PRD.md` (bagian 3.7, 3.10, 3.11, 4, 8) dengan daftar tugas Fase 7; menambahkan 3 migration baru (`offline_classes`, `offline_class_package`, `class_enrollments`, `videos`, `video_package`, `video_bundle`, `video_offline_class`, `video_progress`, kolom `offline_class_id` di `orders` & `entitlements`, serta `group_url` di `bundles`) tanpa mengubah data lama; menambahkan model `Video`, `VideoProgress`, `OfflineClass`, `ClassEnrollment` serta relasi pada `Order`, `Entitlement`, `Bundle`, `TryoutPackage`, dan `User`.
 - **Fase 6 — Bundling (Paket Belajar), Try Out Akbar, Leaderboard & Uji Beban (`fitur/fase-6-akbar`)**:
   - **Tugas 1 (Analisis Voucher & Sinkronisasi PRD)**: Menganalisis sistem kode promo/voucher yang sudah ada (`promo_codes`, `PromoCode`, `PromoCodeService`) dan menyelaraskan `PRD.md` (bagian 3.5, 3.6, 3.12, 4, 8) dengan daftar tugas Fase 6.
   - **Tugas 2 (Database & Hak Akses)** (`243bbbd`): Migration baru `bundles`, `bundle_package`, `tryout_akbars`, `is_akbar_only` di `tryout_packages`, penyesuaian `orders` (`item_type`, `package_id` nullable, `bundle_id`, `tryout_akbar_id`), penyesuaian unique index `entitlements` menjadi `(order_id, package_id)` + `bundle_id`/`tryout_akbar_id`; model `Bundle` & `TryoutAkbar`; `EntitlementService::grantAllFromOrder()` dengan proteksi akses lama lebih panjang tidak dipersingkat; serta `PromoCodeService::withValidatedPromoLock()` (`Cache::lock` + `lockForUpdate`) untuk mencegah kuota voucher terlampaui saat dipakai bersamaan.
