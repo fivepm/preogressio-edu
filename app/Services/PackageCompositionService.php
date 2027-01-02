@@ -136,6 +136,28 @@ class PackageCompositionService
                     ]);
                 }
 
+                if ($package->isAkbarOnly()) {
+                    $usedInOtherPackage = $question->packages()
+                        ->where('tryout_packages.id', '!=', $package->id)
+                        ->exists();
+
+                    if ($usedInOtherPackage) {
+                        throw ValidationException::withMessages([
+                            'question_ids' => "Soal #{$id} sudah dipakai di paket lain sehingga tidak boleh dipakai di Try Out Akbar.",
+                        ]);
+                    }
+                } else {
+                    $usedInAkbarPackage = $question->packages()
+                        ->where('tryout_packages.is_akbar_only', true)
+                        ->exists();
+
+                    if ($usedInAkbarPackage) {
+                        throw ValidationException::withMessages([
+                            'question_ids' => "Soal #{$id} sudah dipakai di Try Out Akbar sehingga tidak boleh dipakai di paket lain.",
+                        ]);
+                    }
+                }
+
                 if (in_array($id, $existingIds, true)) {
                     continue;
                 }
@@ -258,6 +280,11 @@ class PackageCompositionService
                 ->where('status', Question::STATUS_READY)
                 ->where('sub_material_id', $subMaterialId)
                 ->when($selectedIdsInPackage !== [], fn ($q) => $q->whereNotIn('id', $selectedIdsInPackage))
+                ->when(
+                    $package->isAkbarOnly(),
+                    fn ($q) => $q->whereDoesntHave('packages', fn ($pq) => $pq->where('tryout_packages.id', '!=', $package->id)),
+                    fn ($q) => $q->whereDoesntHave('packages', fn ($pq) => $pq->where('tryout_packages.is_akbar_only', true)),
+                )
                 ->withCount('packages')
                 ->get(['id', 'sub_material_id']);
 

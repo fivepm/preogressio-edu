@@ -41,7 +41,7 @@ class QuestionMediaController extends Controller
 
     public function show(Request $request, Question $question, string $slot): BinaryFileResponse
     {
-        if (! $this->canAccess($request, $question)) {
+        if (! $this->canAccess($request, $question, $slot)) {
             abort(403, 'Anda tidak memiliki izin untuk mengakses gambar soal ini.');
         }
 
@@ -141,7 +141,7 @@ class QuestionMediaController extends Controller
             ->exists();
     }
 
-    private function canAccess(Request $request, Question $question): bool
+    private function canAccess(Request $request, Question $question, string $slot = 'body'): bool
     {
         if ($request->session()->get('admin_authenticated') === true) {
             return true;
@@ -162,17 +162,28 @@ class QuestionMediaController extends Controller
             return false;
         }
 
-        $publishedPackageIds = $question->packages()
+        $publishedPackages = $question->packages()
+            ->with('tryoutAkbar')
             ->where('tryout_packages.status', TryoutPackage::STATUS_PUBLISHED)
-            ->pluck('tryout_packages.id');
+            ->get();
 
-        if ($publishedPackageIds->isEmpty()) {
+        if ($publishedPackages->isEmpty()) {
             return false;
+        }
+
+        if ($slot === 'explanation') {
+            $publishedPackages = $publishedPackages->filter(
+                fn (TryoutPackage $pkg): bool => $pkg->tryoutAkbar === null || $pkg->tryoutAkbar->isResultsUnlocked()
+            );
+
+            if ($publishedPackages->isEmpty()) {
+                return false;
+            }
         }
 
         return Entitlement::query()
             ->where('user_id', $user->id)
-            ->whereIn('package_id', $publishedPackageIds)
+            ->whereIn('package_id', $publishedPackages->pluck('id'))
             ->active()
             ->exists();
     }

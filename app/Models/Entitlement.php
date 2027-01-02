@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'package_id',
     'source',
     'order_id',
+    'bundle_id',
+    'tryout_akbar_id',
     'starts_at',
     'ends_at',
     'revoked_at',
@@ -74,6 +76,22 @@ class Entitlement extends Model
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
+    }
+
+    /**
+     * @return BelongsTo<Bundle, $this>
+     */
+    public function bundle(): BelongsTo
+    {
+        return $this->belongsTo(Bundle::class, 'bundle_id');
+    }
+
+    /**
+     * @return BelongsTo<TryoutAkbar, $this>
+     */
+    public function tryoutAkbar(): BelongsTo
+    {
+        return $this->belongsTo(TryoutAkbar::class, 'tryout_akbar_id');
     }
 
     public function isActive(): bool

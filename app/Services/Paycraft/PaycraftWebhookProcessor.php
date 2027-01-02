@@ -164,7 +164,19 @@ class PaycraftWebhookProcessor
             }
 
             if (in_array($providerStatus, $paidStatuses, true)) {
-                // Pembayaran sukses yang datang terlambat (setelah expired) tetap diproses.
+                // Khusus Try Out Akbar: pembayaran yang masuk setelah batas pendaftaran ditutup ditandai needs_review.
+                if ($lockedOrder->isAkbarOrder() && ! $lockedOrder->isPaid()) {
+                    $akbar = $lockedOrder->tryoutAkbar()->first();
+                    if ($akbar !== null && now()->gte($akbar->registrationClosesAt())) {
+                        $lockedOrder->update([
+                            'status' => Order::STATUS_NEEDS_REVIEW,
+                        ]);
+
+                        return 'late_akbar_needs_review';
+                    }
+                }
+
+                // Pembayaran sukses yang datang terlambat (setelah expired) tetap diproses untuk paket reguler/bundling.
                 if (! $lockedOrder->isPaid()) {
                     $lockedOrder->update([
                         'status' => Order::STATUS_PAID,
@@ -195,6 +207,22 @@ class PaycraftWebhookProcessor
 
             return 'unchanged';
         });
+
+        if ($resultStatus === 'late_akbar_needs_review') {
+            if ($log !== null) {
+                $log->update([
+                    'status' => WebhookLog::STATUS_NEEDS_REVIEW,
+                    'note' => 'Pembayaran Try Out Akbar diterima setelah pendaftaran ditutup; ditandai needs_review.',
+                    'processed_at' => now(),
+                ]);
+            }
+
+            return [
+                'http_status' => 202,
+                'status' => 'needs_review',
+                'message' => 'Pembayaran Try Out Akbar diterima setelah pendaftaran ditutup; ditandai needs_review.',
+            ];
+        }
 
         if ($log !== null) {
             $log->update([

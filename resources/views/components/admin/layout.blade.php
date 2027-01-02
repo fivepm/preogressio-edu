@@ -37,6 +37,22 @@
             'icon' => 'package',
         ],
         [
+            'key' => 'bundles',
+            'label' => 'Paket Belajar',
+            'href' => \Illuminate\Support\Facades\Route::has('admin.bundles.index')
+                ? route('admin.bundles.index')
+                : '#',
+            'icon' => 'layers',
+        ],
+        [
+            'key' => 'akbars',
+            'label' => 'Try Out Akbar',
+            'href' => \Illuminate\Support\Facades\Route::has('admin.akbars.index')
+                ? route('admin.akbars.index')
+                : '#',
+            'icon' => 'award',
+        ],
+        [
             'key' => 'package-exports',
             'label' => 'Export PDF',
             'href' => \Illuminate\Support\Facades\Route::has('admin.package-exports.index')

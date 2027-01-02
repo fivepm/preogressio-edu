@@ -300,11 +300,17 @@ class ExamController extends Controller
             $elapsedSeconds = max(0, (int) $attempt->started_at->diffInSeconds($attempt->finished_at, false));
         }
 
+        $attempt->load('package.tryoutAkbar');
+        $akbar = $attempt->package?->tryoutAkbar;
+        $resultsUnlocked = $akbar === null || $akbar->isResultsUnlocked();
+
         return view('exam.result', [
             'attempt' => $attempt,
             'pkgSnapshot' => $pkgSnapshot,
             'breakdown' => $breakdown,
             'elapsedSeconds' => $elapsedSeconds,
+            'akbar' => $akbar,
+            'resultsUnlocked' => $resultsUnlocked,
         ]);
     }
 
@@ -320,7 +326,11 @@ class ExamController extends Controller
             }
         }
 
-        $attempt->load('package');
+        $attempt->load('package.tryoutAkbar');
+        $akbar = $attempt->package?->tryoutAkbar;
+        if ($akbar !== null && ! $akbar->isResultsUnlocked()) {
+            abort(403, 'Pembahasan dan KEY MASTER Try Out Akbar baru dapat dibuka setelah jadwal selesai.');
+        }
         $answersByQuestion = $attempt->answers()->get()->keyBy('question_id');
 
         $reviewItems = [];

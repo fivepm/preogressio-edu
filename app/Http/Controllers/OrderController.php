@@ -21,7 +21,7 @@ class OrderController extends Controller
     {
         $orders = $request->user()
             ->orders()
-            ->with(['package', 'payment'])
+            ->with(['package', 'bundle', 'tryoutAkbar', 'payment'])
             ->latest('id')
             ->get();
 
@@ -38,11 +38,11 @@ class OrderController extends Controller
     ): View {
         abort_if($order->user_id !== $request->user()->id, 403);
 
-        $order->load(['package', 'payment', 'entitlement']);
+        $order->load(['package', 'bundle', 'tryoutAkbar', 'payment', 'entitlement', 'entitlements']);
 
         if ($order->isPending() && $order->expires_at !== null && $order->expires_at->isPast()) {
             $this->expireIfOverdue($order, $paycraft, $processor);
-            $order->refresh()->load(['package', 'payment', 'entitlement']);
+            $order->refresh()->load(['package', 'bundle', 'tryoutAkbar', 'payment', 'entitlement', 'entitlements']);
         }
 
         return view('orders.show', [
@@ -87,7 +87,7 @@ class OrderController extends Controller
             'is_paid' => $order->isPaid(),
             'paid_at' => $order->paid_at?->copy()->timezone($displayTz)->toIso8601String(),
             'expires_at' => $order->expires_at?->copy()->timezone($displayTz)->toIso8601String(),
-            'has_entitlement' => $order->entitlement !== null && $order->entitlement->isActive(),
+            'has_entitlement' => $order->entitlements()->active()->exists(),
             'checked_at' => now()->timezone($displayTz)->format('H:i:s').' WIB',
         ]);
     }

@@ -82,6 +82,26 @@ class User extends Authenticatable
             ->exists();
     }
 
+    public function hasActiveBundleEntitlement(Bundle|int $bundle): bool
+    {
+        $bundleId = $bundle instanceof Bundle ? $bundle->id : $bundle;
+
+        return $this->entitlements()
+            ->where('bundle_id', $bundleId)
+            ->active()
+            ->exists();
+    }
+
+    public function hasActiveAkbarEntitlement(TryoutAkbar|int $akbar): bool
+    {
+        $akbarId = $akbar instanceof TryoutAkbar ? $akbar->id : $akbar;
+
+        return $this->entitlements()
+            ->where('tryout_akbar_id', $akbarId)
+            ->active()
+            ->exists();
+    }
+
     public function hasCompletedProfile(): bool
     {
         return is_string($this->phone)

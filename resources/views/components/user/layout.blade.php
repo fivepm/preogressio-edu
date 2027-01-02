@@ -28,6 +28,20 @@
             'href' => route('packages.index'),
         ],
         [
+            'key' => 'bundles',
+            'label' => 'Paket Belajar',
+            'href' => \Illuminate\Support\Facades\Route::has('bundles.index')
+                ? route('bundles.index')
+                : '#',
+        ],
+        [
+            'key' => 'akbar',
+            'label' => 'Try Out Akbar',
+            'href' => \Illuminate\Support\Facades\Route::has('akbar.index')
+                ? route('akbar.index')
+                : '#',
+        ],
+        [
             'key' => 'my-packages',
             'label' => 'Paket Try Out Saya',
             'href' => route('packages.mine'),

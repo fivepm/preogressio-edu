@@ -5,11 +5,15 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable([
     'user_id',
+    'item_type',
     'package_id',
+    'bundle_id',
+    'tryout_akbar_id',
     'promo_code_id',
     'promo_code',
     'ref_client',
@@ -24,6 +28,12 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 ])]
 class Order extends Model
 {
+    public const ITEM_TYPE_PACKAGE = 'package';
+
+    public const ITEM_TYPE_BUNDLE = 'bundle';
+
+    public const ITEM_TYPE_AKBAR = 'akbar';
+
     public const STATUS_PENDING = 'pending';
 
     public const STATUS_PAID = 'paid';
@@ -77,6 +87,22 @@ class Order extends Model
     }
 
     /**
+     * @return BelongsTo<Bundle, $this>
+     */
+    public function bundle(): BelongsTo
+    {
+        return $this->belongsTo(Bundle::class, 'bundle_id');
+    }
+
+    /**
+     * @return BelongsTo<TryoutAkbar, $this>
+     */
+    public function tryoutAkbar(): BelongsTo
+    {
+        return $this->belongsTo(TryoutAkbar::class, 'tryout_akbar_id');
+    }
+
+    /**
      * @return HasOne<Payment, $this>
      */
     public function payment(): HasOne
@@ -90,6 +116,64 @@ class Order extends Model
     public function entitlement(): HasOne
     {
         return $this->hasOne(Entitlement::class);
+    }
+
+    /**
+     * @return HasMany<Entitlement, $this>
+     */
+    public function entitlements(): HasMany
+    {
+        return $this->hasMany(Entitlement::class);
+    }
+
+    public function resolvedItemType(): string
+    {
+        if (filled($this->item_type)) {
+            return (string) $this->item_type;
+        }
+
+        if ($this->tryout_akbar_id !== null) {
+            return self::ITEM_TYPE_AKBAR;
+        }
+
+        if ($this->bundle_id !== null) {
+            return self::ITEM_TYPE_BUNDLE;
+        }
+
+        return self::ITEM_TYPE_PACKAGE;
+    }
+
+    public function isPackageOrder(): bool
+    {
+        return $this->resolvedItemType() === self::ITEM_TYPE_PACKAGE;
+    }
+
+    public function isBundleOrder(): bool
+    {
+        return $this->resolvedItemType() === self::ITEM_TYPE_BUNDLE;
+    }
+
+    public function isAkbarOrder(): bool
+    {
+        return $this->resolvedItemType() === self::ITEM_TYPE_AKBAR;
+    }
+
+    public function itemName(): string
+    {
+        return match ($this->resolvedItemType()) {
+            self::ITEM_TYPE_BUNDLE => $this->bundle?->name ?? 'Paket Belajar',
+            self::ITEM_TYPE_AKBAR => $this->tryoutAkbar?->name ?? 'Try Out Akbar',
+            default => $this->package?->name ?? 'Paket Try Out',
+        };
+    }
+
+    public function itemTypeLabel(): string
+    {
+        return match ($this->resolvedItemType()) {
+            self::ITEM_TYPE_BUNDLE => 'Paket Belajar',
+            self::ITEM_TYPE_AKBAR => 'Try Out Akbar',
+            default => 'Paket Try Out',
+        };
     }
 
     public function isPending(): bool

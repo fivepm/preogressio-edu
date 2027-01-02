@@ -61,12 +61,39 @@ class ExamAttemptService
                 throw new AuthorizationException('Kamu tidak memiliki akses aktif untuk memulai paket try out ini.');
             }
 
+            $akbar = $package->isAkbarOnly() ? $package->tryoutAkbar()->first() : null;
+            if ($akbar !== null) {
+                if (! $akbar->isPublished()) {
+                    throw new AuthorizationException('Try Out Akbar belum dibuka.');
+                }
+                if ($akbar->hasNotStarted($now)) {
+                    throw new AuthorizationException('Jadwal Try Out Akbar belum dimulai.');
+                }
+                if ($akbar->hasEnded($now)) {
+                    throw new AuthorizationException('Jadwal Try Out Akbar sudah berakhir.');
+                }
+
+                $alreadyFinished = Attempt::query()
+                    ->where('user_id', $user->id)
+                    ->where('package_id', $package->id)
+                    ->finished()
+                    ->exists();
+
+                if ($alreadyFinished) {
+                    throw new AuthorizationException('Try Out Akbar hanya dapat dikerjakan satu kali.');
+                }
+            }
+
             $snapshot = $this->snapshotService->buildForPackage($package);
             $durationMinutes = (int) ($snapshot['package']['duration_minutes'] ?? config('progressio.exam.duration_minutes', 100));
+            $deadlineAt = $now->copy()->addMinutes($durationMinutes);
+            if ($akbar !== null && $deadlineAt->gt($akbar->ends_at)) {
+                $deadlineAt = $akbar->ends_at->copy();
+            }
             $firstQuestionId = (int) ($snapshot['questions'][0]['question_id'] ?? 0) ?: null;
 
             try {
-                return DB::transaction(function () use ($user, $package, $snapshot, $durationMinutes, $firstQuestionId, $now): Attempt {
+                return DB::transaction(function () use ($user, $package, $snapshot, $deadlineAt, $firstQuestionId, $now): Attempt {
                     $activeLocked = Attempt::query()
                         ->where('user_id', $user->id)
                         ->where('package_id', $package->id)
@@ -108,7 +135,7 @@ class ExamAttemptService
                         'status' => Attempt::STATUS_IN_PROGRESS,
                         'active_lock_key' => Attempt::activeLockKeyFor($user->id, $package->id),
                         'started_at' => $now,
-                        'deadline_at' => $now->copy()->addMinutes($durationMinutes),
+                        'deadline_at' => $deadlineAt,
                         'active_question_id' => $firstQuestionId,
                         'last_activity_at' => $now,
                         'snapshot' => $snapshot,

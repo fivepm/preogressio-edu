@@ -112,6 +112,7 @@ class ExamScoringService
 
         if ($finished->number === 1) {
             ReportService::forgetPeerAverageCache((int) $finished->package_id);
+            LeaderboardService::forgetPackageCache((int) $finished->package_id);
         }
 
         return $finished;

@@ -28,6 +28,12 @@ class ExamReportController extends Controller
             }
         }
 
+        $attempt->load('package.tryoutAkbar');
+        $akbar = $attempt->package?->tryoutAkbar;
+        if ($akbar !== null && ! $akbar->isResultsUnlocked()) {
+            abort(403, 'Report Try Out Akbar baru dapat dibuka setelah jadwal selesai.');
+        }
+
         // Report hanya berasal dari pengerjaan pertama (number = 1) tiap paket.
         if ($attempt->number !== 1) {
             $firstAttempt = Attempt::query()

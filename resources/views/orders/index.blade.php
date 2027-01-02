@@ -41,7 +41,7 @@
                             <div class="space-y-1">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <h2 class="font-display text-base font-bold text-heading">
-                                        {{ $order->package->name }}
+                                        {{ $order->itemName() }}
                                     </h2>
                                     <span class="inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold {{ $badgeClass }}">
                                         {{ $order->statusLabel() }}

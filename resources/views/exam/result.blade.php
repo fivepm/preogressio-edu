@@ -120,8 +120,18 @@
             </div>
 
             {{-- Tombol Aksi --}}
+            @if (! ($resultsUnlocked ?? true) && isset($akbar))
+                <div class="mt-6 rounded-xl border border-gold bg-cream p-4 text-sm text-navy-ink">
+                    <p class="font-semibold text-heading">Pembahasan, KEY MASTER, dan Report masih dikunci</p>
+                    <p class="mt-1 text-xs text-slate-body">
+                        Akan terbuka otomatis setelah jadwal Try Out Akbar selesai pada
+                        <strong class="tabular-nums">{{ $akbar->ends_at->copy()->timezone(config('progressio.display_timezone', 'Asia/Jakarta'))->translatedFormat('d M Y, H:i') }} WIB</strong>.
+                    </p>
+                </div>
+            @endif
+
             <div class="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-5">
-                @if ($attempt->number === 1)
+                @if (($resultsUnlocked ?? true) && $attempt->number === 1)
                     <a
                         href="{{ route('exam.report', $attempt) }}"
                         class="inline-flex min-h-11 items-center justify-center rounded-lg bg-navy px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-dark dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep"
@@ -130,14 +140,23 @@
                     </a>
                 @endif
 
-                <a
-                    href="{{ route('exam.review', $attempt) }}"
-                    class="inline-flex min-h-11 items-center justify-center rounded-lg {{ $attempt->number === 1 ? 'border border-line bg-mist text-heading hover:bg-ice' : 'bg-navy text-white hover:bg-navy-dark dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep' }} px-5 py-2.5 text-sm font-semibold transition-colors"
-                >
-                    Lihat Pembahasan dan KEY MASTER
-                </a>
+                @if ($resultsUnlocked ?? true)
+                    <a
+                        href="{{ route('exam.review', $attempt) }}"
+                        class="inline-flex min-h-11 items-center justify-center rounded-lg {{ $attempt->number === 1 ? 'border border-line bg-mist text-heading hover:bg-ice' : 'bg-navy text-white hover:bg-navy-dark dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep' }} px-5 py-2.5 text-sm font-semibold transition-colors"
+                    >
+                        Lihat Pembahasan dan KEY MASTER
+                    </a>
+                @endif
 
-                @if ($attempt->package)
+                @if (isset($akbar) && $akbar !== null && \Illuminate\Support\Facades\Route::has('akbar.show'))
+                    <a
+                        href="{{ route('akbar.show', $akbar) }}"
+                        class="inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-heading transition-colors hover:bg-mist"
+                    >
+                        Kembali ke Try Out Akbar
+                    </a>
+                @elseif ($attempt->package)
                     <a
                         href="{{ route('packages.show', $attempt->package) }}"
                         class="inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-heading transition-colors hover:bg-mist"
