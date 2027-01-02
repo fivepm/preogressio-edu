@@ -115,6 +115,22 @@
                     ></div>
                 </div>
             </div>
+
+            @if ($hasBundleEntitlement && filled($bundle->group_url))
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4">
+                    <p class="text-sm font-semibold text-navy-ink">
+                        Bergabung ke grup diskusi peserta paket belajar ini
+                    </p>
+                    <a
+                        href="{{ $bundle->group_url }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-navy px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-navy-dark dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep"
+                    >
+                        Join Grup
+                    </a>
+                </div>
+            @endif
         </section>
 
         <section class="space-y-3">

@@ -192,6 +192,7 @@ class BundleManagementController extends Controller
         $request->merge([
             'name' => trim((string) $request->input('name')),
             'slug' => $rawSlug !== '' ? Str::slug($rawSlug) : ($bundle?->slug ?? $this->generateUniqueSlug((string) $request->input('name'))),
+            'group_url' => trim((string) $request->input('group_url')) ?: null,
             'access_days' => ($rawAccessDays === '' || $rawAccessDays === null) ? null : $rawAccessDays,
             'discount_amount' => ($rawDiscount === '' || $rawDiscount === null) ? 0 : $rawDiscount,
         ]);
@@ -206,6 +207,7 @@ class BundleManagementController extends Controller
                 Rule::unique('bundles', 'slug')->ignore($bundle?->id),
             ],
             'description' => ['nullable', 'string', 'max:2000'],
+            'group_url' => ['nullable', 'url:https', 'max:500'],
             'price' => ['required', 'integer', 'min:0', 'max:100000000'],
             'discount_amount' => ['nullable', 'integer', 'min:0', 'lte:price'],
             'access_days' => ['nullable', 'integer', 'min:1', 'max:3650'],
@@ -220,6 +222,7 @@ class BundleManagementController extends Controller
             'discount_amount.lte' => 'Potongan harga tidak boleh melebihi harga bundling.',
             'package_ids.required' => 'Pilih minimal 2 paket try out untuk dimasukkan ke dalam bundling.',
             'package_ids.min' => 'Pilih minimal 2 paket try out untuk dimasukkan ke dalam bundling.',
+            'group_url.url' => 'Tautan grup harus berupa URL valid yang diawali https://.',
         ]);
 
         $packageIds = array_values(array_unique(array_map('intval', $validated['package_ids'])));

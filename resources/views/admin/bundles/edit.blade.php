@@ -51,6 +51,14 @@
                 @enderror
             </div>
 
+            <x-auth.input
+                name="group_url"
+                type="url"
+                label="Tautan Grup Diskusi (opsional, khusus https://)"
+                placeholder="https://chat.whatsapp.com/... atau https://t.me/..."
+                :value="old('group_url', $bundle->group_url)"
+            />
+
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-4">
                 <x-auth.input
                     name="price"
