@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\Admin\BundleManagementController;
 use App\Http\Controllers\Admin\DashboardBannerManagementController;
 use App\Http\Controllers\Admin\EntitlementManagementController;
 use App\Http\Controllers\Admin\MasterManagementController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\BundleCatalogController;
 use App\Http\Controllers\DashboardBannerMediaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExamController;
@@ -91,6 +93,10 @@ Route::middleware(['auth', 'single.device'])->group(function () {
         Route::delete('/profil/foto', [ProfileController::class, 'destroyPhoto'])->name('profile.photo.destroy');
         Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
         Route::get('/paket', [PackageCatalogController::class, 'index'])->name('packages.index');
+        Route::get('/paket-belajar', [BundleCatalogController::class, 'index'])->name('bundles.index');
+        Route::get('/paket-belajar/{bundle:slug}', [BundleCatalogController::class, 'show'])->name('bundles.show');
+        Route::post('/paket-belajar/{bundle:slug}/cek-promo', [BundleCatalogController::class, 'checkPromo'])->name('bundles.promo.check');
+        Route::post('/paket-belajar/{bundle:slug}/checkout', [BundleCatalogController::class, 'checkout'])->name('bundles.checkout');
         Route::get('/paket-saya', [PackageCatalogController::class, 'myPackages'])->name('packages.mine');
         Route::get('/paket/{package:slug}', [PackageCatalogController::class, 'show'])->name('packages.show');
         Route::post('/paket/{package:slug}/cek-promo', [PackageCatalogController::class, 'checkPromo'])->name('packages.promo.check');
@@ -149,6 +155,14 @@ Route::prefix($adminPath)->name('admin.')->group(function () {
         Route::put('/packages/{package}', [PackageManagementController::class, 'update'])->name('packages.update');
         Route::patch('/packages/{package}/toggle-sale', [PackageManagementController::class, 'toggleSale'])->name('packages.toggle-sale');
         Route::delete('/packages/{package}', [PackageManagementController::class, 'destroy'])->name('packages.destroy');
+
+        Route::get('/bundles', [BundleManagementController::class, 'index'])->name('bundles.index');
+        Route::get('/bundles/create', [BundleManagementController::class, 'create'])->name('bundles.create');
+        Route::post('/bundles', [BundleManagementController::class, 'store'])->name('bundles.store');
+        Route::get('/bundles/{bundle}/edit', [BundleManagementController::class, 'edit'])->name('bundles.edit');
+        Route::put('/bundles/{bundle}', [BundleManagementController::class, 'update'])->name('bundles.update');
+        Route::patch('/bundles/{bundle}/toggle-sale', [BundleManagementController::class, 'toggleSale'])->name('bundles.toggle-sale');
+        Route::delete('/bundles/{bundle}', [BundleManagementController::class, 'destroy'])->name('bundles.destroy');
 
         Route::get('/packages/{package}/questions', [PackageQuestionController::class, 'edit'])->name('packages.questions.edit');
         Route::post('/packages/{package}/questions', [PackageQuestionController::class, 'attach'])->name('packages.questions.attach');

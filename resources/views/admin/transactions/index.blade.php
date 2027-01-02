@@ -84,7 +84,8 @@
                                 <p class="text-xs text-slate-muted">{{ $order->user->email }}</p>
                             </td>
                             <td class="text-navy-ink">
-                                {{ $order->package->name }}
+                                {{ $order->itemName() }}
+                                <p class="text-[11px] text-slate-muted">{{ $order->itemTypeLabel() }}</p>
                             </td>
                             <td class="whitespace-nowrap text-xs font-medium text-slate-body">
                                 {{ $order->payment?->methodLabel() ?? '-' }}

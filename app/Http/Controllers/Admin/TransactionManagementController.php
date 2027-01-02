@@ -28,7 +28,7 @@ class TransactionManagementController extends Controller
         $search = trim((string) $request->query('q', ''));
 
         $orders = Order::query()
-            ->with(['user', 'package', 'payment', 'entitlement'])
+            ->with(['user', 'package', 'bundle', 'tryoutAkbar', 'payment', 'entitlement'])
             ->when($status !== '', fn ($q) => $q->where('status', $status))
             ->when($method !== '', fn ($q) => $q->whereHas('payment', fn ($pq) => $pq->where('method', $method)))
             ->when($search !== '', function ($q) use ($search) {
@@ -56,7 +56,7 @@ class TransactionManagementController extends Controller
 
     public function show(Order $order): View
     {
-        $order->load(['user', 'package', 'payment', 'entitlement']);
+        $order->load(['user', 'package', 'bundle', 'tryoutAkbar', 'payment', 'entitlement', 'entitlements.package']);
 
         $webhookLogs = WebhookLog::query()
             ->where(function ($q) use ($order) {

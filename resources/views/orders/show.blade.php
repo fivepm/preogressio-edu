@@ -26,6 +26,12 @@
                 $qrisSvg = null;
             }
         }
+        $itemReturnUrl = match (true) {
+            $order->isBundleOrder() && $order->bundle !== null => route('bundles.show', $order->bundle),
+            $order->isAkbarOrder() && $order->tryoutAkbar !== null && \Illuminate\Support\Facades\Route::has('akbar.show') => route('akbar.show', $order->tryoutAkbar),
+            $order->package !== null => route('packages.show', $order->package),
+            default => route('packages.index'),
+        };
     @endphp
 
     <div
@@ -36,7 +42,7 @@
         @endif
     >
         <x-auth.card
-            title="Pembayaran {{ $order->package->name }}"
+            title="Pembayaran {{ $order->itemName() }}"
             subtitle="Kode order: {{ $order->ref_client }}"
         >
             @if (session('status'))
@@ -94,24 +100,24 @@
                     </p>
                     <div>
                         <a
-                            href="{{ route('packages.show', $order->package) }}"
+                            href="{{ $itemReturnUrl }}"
                             class="inline-flex min-h-10 items-center justify-center rounded-lg bg-navy px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-navy-dark dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep"
                         >
-                            Kembali ke Halaman Paket
+                            Kembali ke Halaman {{ $order->itemTypeLabel() }}
                         </a>
                     </div>
                 </div>
             @elseif ($order->isCancelled())
                 <div class="mb-5 space-y-3 rounded-xl border border-status-error-border bg-status-error-bg p-4 text-sm text-status-error-fg">
                     <p class="font-medium">
-                        Pembelian ini telah dibatalkan. Kamu dapat memilih metode pembayaran lain untuk membeli paket ini kembali.
+                        Pembelian ini telah dibatalkan. Kamu dapat memilih metode pembayaran lain untuk membeli item ini kembali.
                     </p>
                     <div>
                         <a
-                            href="{{ route('packages.show', $order->package) }}"
+                            href="{{ $itemReturnUrl }}"
                             class="inline-flex min-h-10 items-center justify-center rounded-lg bg-navy px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-navy-dark dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep"
                         >
-                            Kembali ke Halaman Paket
+                            Kembali ke Halaman {{ $order->itemTypeLabel() }}
                         </a>
                     </div>
                 </div>
@@ -184,7 +190,7 @@
                                     type="button"
                                     data-download-qris
                                     data-qris-brand="{{ config('landing.brand.name', 'Progressio Edu Solutions') }}"
-                                    data-qris-package="{{ $order->package->name }}"
+                                    data-qris-package="{{ $order->itemName() }}"
                                     data-qris-total="Rp {{ number_format($order->grand_total, 0, ',', '.') }}"
                                     data-qris-ref="{{ $order->ref_client }}"
                                     data-qris-expires="{{ $order->expires_at ? $order->expires_at->copy()->timezone($displayTz)->translatedFormat('d M Y, H:i').' WIB' : '-' }}"

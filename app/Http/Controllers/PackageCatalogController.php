@@ -233,24 +233,32 @@ class PackageCatalogController extends Controller
             $promoDiscount = $promoResult['discount'];
 
             if ($promoResult['final_amount'] === 0) {
-                DB::transaction(function () use ($user, $package, $promo, $promoDiscount): void {
-                    $order = Order::query()->create([
-                        'user_id' => $user->id,
-                        'package_id' => $package->id,
-                        'promo_code_id' => $promo->id,
-                        'promo_code' => $promo->code,
-                        'ref_client' => 'PRG-PRM-'.$user->id.'-'.$package->id.'-'.now()->format('ymdHis').'-'.strtoupper(Str::random(4)),
-                        'original_amount' => $package->effectivePrice(),
-                        'promo_discount' => $promoDiscount,
-                        'amount' => 0,
-                        'admin_fee' => 0,
-                        'grand_total' => 0,
-                        'status' => Order::STATUS_PAID,
-                        'paid_at' => now(),
-                    ]);
+                $this->promoCodeService->withValidatedPromoLock(
+                    rawCode: $rawPromoCode,
+                    user: $user,
+                    scope: PromoCode::SCOPE_TRYOUT_PACKAGE,
+                    baseAmount: $package->effectivePrice(),
+                    package: $package,
+                    callback: function (array $lockedResult) use ($user, $package): void {
+                        $order = Order::query()->create([
+                            'user_id' => $user->id,
+                            'item_type' => Order::ITEM_TYPE_PACKAGE,
+                            'package_id' => $package->id,
+                            'promo_code_id' => $lockedResult['promo']->id,
+                            'promo_code' => $lockedResult['promo']->code,
+                            'ref_client' => 'PRG-PRM-'.$user->id.'-'.$package->id.'-'.now()->format('ymdHis').'-'.strtoupper(Str::random(4)),
+                            'original_amount' => $package->effectivePrice(),
+                            'promo_discount' => $lockedResult['discount'],
+                            'amount' => 0,
+                            'admin_fee' => 0,
+                            'grand_total' => 0,
+                            'status' => Order::STATUS_PAID,
+                            'paid_at' => now(),
+                        ]);
 
-                    $this->entitlementService->grantFromOrder($order);
-                });
+                        $this->entitlementService->grantFromOrder($order);
+                    },
+                );
 
                 return redirect()
                     ->route('packages.show', $package)

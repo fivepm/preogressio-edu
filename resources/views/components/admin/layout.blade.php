@@ -37,6 +37,14 @@
             'icon' => 'package',
         ],
         [
+            'key' => 'bundles',
+            'label' => 'Paket Belajar',
+            'href' => \Illuminate\Support\Facades\Route::has('admin.bundles.index')
+                ? route('admin.bundles.index')
+                : '#',
+            'icon' => 'layers',
+        ],
+        [
             'key' => 'package-exports',
             'label' => 'Export PDF',
             'href' => \Illuminate\Support\Facades\Route::has('admin.package-exports.index')

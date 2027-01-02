@@ -21,7 +21,7 @@
             <div class="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                 <div class="space-y-2 rounded-xl border border-line bg-mist p-4">
                     <p><span class="text-slate-muted">Peserta:</span> <strong class="text-navy-ink">{{ $order->user->name }}</strong> ({{ $order->user->email }})</p>
-                    <p><span class="text-slate-muted">Paket:</span> <strong class="text-navy-ink">{{ $order->package->name }}</strong></p>
+                    <p><span class="text-slate-muted">Item ({{ $order->itemTypeLabel() }}):</span> <strong class="text-navy-ink">{{ $order->itemName() }}</strong></p>
                     <p class="tabular-nums"><span class="text-slate-muted">Harga / Admin / Total:</span> <strong class="text-navy-ink">Rp {{ number_format($order->amount, 0, ',', '.') }} / Rp {{ number_format($order->admin_fee, 0, ',', '.') }} / Rp {{ number_format($order->grand_total, 0, ',', '.') }}</strong></p>
                 </div>
 
