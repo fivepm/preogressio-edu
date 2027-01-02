@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\PackageQuestionController;
 use App\Http\Controllers\Admin\PromoCodeManagementController;
 use App\Http\Controllers\Admin\SubMaterialManagementController;
 use App\Http\Controllers\Admin\TransactionManagementController;
+use App\Http\Controllers\Admin\TryoutAkbarManagementController;
 use App\Http\Controllers\Auth\CompleteProfileController;
 use App\Http\Controllers\Auth\EmailOtpVerificationController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
@@ -163,6 +164,14 @@ Route::prefix($adminPath)->name('admin.')->group(function () {
         Route::put('/bundles/{bundle}', [BundleManagementController::class, 'update'])->name('bundles.update');
         Route::patch('/bundles/{bundle}/toggle-sale', [BundleManagementController::class, 'toggleSale'])->name('bundles.toggle-sale');
         Route::delete('/bundles/{bundle}', [BundleManagementController::class, 'destroy'])->name('bundles.destroy');
+
+        Route::get('/akbars', [TryoutAkbarManagementController::class, 'index'])->name('akbars.index');
+        Route::get('/akbars/create', [TryoutAkbarManagementController::class, 'create'])->name('akbars.create');
+        Route::post('/akbars', [TryoutAkbarManagementController::class, 'store'])->name('akbars.store');
+        Route::get('/akbars/{akbar}', [TryoutAkbarManagementController::class, 'show'])->name('akbars.show');
+        Route::get('/akbars/{akbar}/edit', [TryoutAkbarManagementController::class, 'edit'])->name('akbars.edit');
+        Route::put('/akbars/{akbar}', [TryoutAkbarManagementController::class, 'update'])->name('akbars.update');
+        Route::delete('/akbars/{akbar}', [TryoutAkbarManagementController::class, 'destroy'])->name('akbars.destroy');
 
         Route::get('/packages/{package}/questions', [PackageQuestionController::class, 'edit'])->name('packages.questions.edit');
         Route::post('/packages/{package}/questions', [PackageQuestionController::class, 'attach'])->name('packages.questions.attach');
