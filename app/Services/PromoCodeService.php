@@ -6,10 +6,46 @@ use App\Models\Order;
 use App\Models\PromoCode;
 use App\Models\TryoutPackage;
 use App\Models\User;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class PromoCodeService
 {
+    /**
+     * Menjalankan validasi kuota promo (dengan lock baris DB + Cache::lock) dan callback pembuatan order secara atomik.
+     *
+     * @template T
+     *
+     * @param  callable(array{promo: PromoCode, discount: int, final_amount: int}): T  $callback
+     * @return T
+     */
+    public function withValidatedPromoLock(
+        string $rawCode,
+        User $user,
+        string $scope,
+        int $baseAmount,
+        callable $callback,
+        ?TryoutPackage $package = null,
+    ): mixed {
+        $normalized = strtoupper(trim($rawCode));
+        $lockKey = 'promo:apply:'.sha1($normalized);
+
+        return Cache::lock($lockKey, 10)->block(5, function () use ($rawCode, $user, $scope, $baseAmount, $callback, $package) {
+            return DB::transaction(function () use ($rawCode, $user, $scope, $baseAmount, $callback, $package) {
+                $result = $this->validateAndCalculate(
+                    rawCode: $rawCode,
+                    user: $user,
+                    scope: $scope,
+                    baseAmount: $baseAmount,
+                    package: $package,
+                    lockForUpdate: true,
+                );
+
+                return $callback($result);
+            });
+        });
+    }
     /**
      * @return array{promo: PromoCode, discount: int, final_amount: int}
      */
@@ -19,6 +55,7 @@ class PromoCodeService
         string $scope,
         int $baseAmount,
         ?TryoutPackage $package = null,
+        bool $lockForUpdate = false,
     ): array {
         $code = strtoupper(trim($rawCode));
         if ($code === '') {
@@ -27,10 +64,15 @@ class PromoCodeService
             ]);
         }
 
-        $promo = PromoCode::query()
+        $query = PromoCode::query()
             ->with('targetPackage:id,name')
-            ->where('code', $code)
-            ->first();
+            ->where('code', $code);
+
+        if ($lockForUpdate) {
+            $query->lockForUpdate();
+        }
+
+        $promo = $query->first();
 
         if (! $promo) {
             throw ValidationException::withMessages([

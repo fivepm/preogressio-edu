@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable([
     'name',
@@ -24,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'access_days',
     'status',
     'is_open_for_sale',
+    'is_akbar_only',
 ])]
 class TryoutPackage extends Model
 {
@@ -92,6 +94,7 @@ class TryoutPackage extends Model
             'discount_amount' => 'integer',
             'access_days' => 'integer',
             'is_open_for_sale' => 'boolean',
+            'is_akbar_only' => 'boolean',
         ];
     }
 
@@ -113,7 +116,35 @@ class TryoutPackage extends Model
     public function scopeOpenForSale(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_PUBLISHED)
-            ->where('is_open_for_sale', true);
+            ->where('is_open_for_sale', true)
+            ->where('is_akbar_only', false);
+    }
+
+    /**
+     * @param  Builder<TryoutPackage>  $query
+     * @return Builder<TryoutPackage>
+     */
+    public function scopeRegular(Builder $query): Builder
+    {
+        return $query->where('is_akbar_only', false);
+    }
+
+    /**
+     * @return HasOne<TryoutAkbar, $this>
+     */
+    public function tryoutAkbar(): HasOne
+    {
+        return $this->hasOne(TryoutAkbar::class, 'package_id');
+    }
+
+    /**
+     * @return BelongsToMany<Bundle, $this>
+     */
+    public function bundles(): BelongsToMany
+    {
+        return $this->belongsToMany(Bundle::class, 'bundle_package', 'package_id', 'bundle_id')
+            ->withPivot('position')
+            ->withTimestamps();
     }
 
     /**
@@ -184,7 +215,12 @@ class TryoutPackage extends Model
 
     public function isOpenForSale(): bool
     {
-        return $this->isPublished() && (bool) ($this->is_open_for_sale ?? true);
+        return $this->isPublished() && (bool) ($this->is_open_for_sale ?? true) && ! $this->isAkbarOnly();
+    }
+
+    public function isAkbarOnly(): bool
+    {
+        return (bool) ($this->is_akbar_only ?? false);
     }
 
     public function isClosedForSale(): bool
