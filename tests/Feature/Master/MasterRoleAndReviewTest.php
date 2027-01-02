@@ -2,10 +2,13 @@
 
 namespace Tests\Feature\Master;
 
+use App\Models\AttemptAnswer;
 use App\Models\Master;
 use App\Models\Operator;
 use App\Models\TryoutPackage;
 use App\Models\User;
+use App\Services\ExamAttemptService;
+use App\Services\ExamScoringService;
 use App\Services\QuestionMediaService;
 use Database\Seeders\SubMaterialSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -179,5 +182,120 @@ class MasterRoleAndReviewTest extends TestCase
         ])->assertSessionHasErrors('username');
 
         $this->assertGuest('master');
+    }
+
+    public function test_master_can_view_participant_results_report_and_all_answers_review(): void
+    {
+        Storage::fake(QuestionMediaService::DISK);
+
+        $master = Master::factory()->create([
+            'username' => 'mentor_report',
+            'password' => 'Master1234',
+            'is_active' => true,
+        ]);
+
+        $package = $this->createReadyPublishedPackage();
+        $package->update(['name' => 'Paket Analisis Master']);
+
+        // Lampirkan gambar soal pada soal #1 sebelum snapshot dibuat
+        $mediaService = app(QuestionMediaService::class);
+        $bodyImagePath = $mediaService->store(UploadedFile::fake()->image('snap-1.png', 100, 100), 'questions');
+        $firstQuestion = $package->questions()->wherePivot('position', 1)->firstOrFail();
+        $firstQuestion->update(['image' => $bodyImagePath]);
+
+        $participant = $this->createVerifiedParticipant();
+        $participant->update([
+            'name' => 'Siti Nurhaliza',
+            'email' => 'siti.peserta@example.com',
+        ]);
+        $this->grantActiveEntitlement($participant, $package);
+
+        $attempt = app(ExamAttemptService::class)->startOrResume($participant, $package);
+        $snapshotQuestions = $attempt->snapshotQuestions();
+
+        // Soal #1 dijawab benar (kunci A), soal #2 dijawab salah (kunci B, dipilih A) + ragu-ragu, sisanya kosong
+        AttemptAnswer::query()
+            ->where('attempt_id', $attempt->id)
+            ->where('question_id', $snapshotQuestions[0]['question_id'])
+            ->update([
+                'option' => 'A',
+                'is_doubt' => false,
+                'seconds_spent' => 45,
+                'client_seq' => 1,
+            ]);
+        AttemptAnswer::query()
+            ->where('attempt_id', $attempt->id)
+            ->where('question_id', $snapshotQuestions[1]['question_id'])
+            ->update([
+                'option' => 'A',
+                'is_doubt' => true,
+                'seconds_spent' => 115,
+                'client_seq' => 2,
+            ]);
+
+        // Saat ujian masih berjalan, Master belum boleh membuka report/review (404)
+        $this->actingAs($master, 'master')
+            ->get(route('master.results.report', $attempt))
+            ->assertNotFound();
+
+        $this->actingAs($master, 'master')
+            ->get(route('master.results.review', $attempt))
+            ->assertNotFound();
+
+        // Selesaikan ujian
+        $attempt = app(ExamScoringService::class)->finalize($attempt);
+
+        // Peserta biasa tidak boleh mengakses halaman hasil peserta Master
+        auth('master')->logout();
+        $this->actingAsParticipant($participant)
+            ->get(route('master.results.index'))
+            ->assertRedirect(route('master.login'));
+        auth('web')->logout();
+
+        // Master melihat daftar hasil peserta & filter pencarian
+        $this->actingAs($master, 'master')
+            ->get(route('master.results.index', ['q' => 'Siti', 'package_id' => $package->id]))
+            ->assertOk()
+            ->assertSee('Hasil Peserta Try Out')
+            ->assertSee('Siti Nurhaliza')
+            ->assertSee('siti.peserta@example.com')
+            ->assertSee('Paket Analisis Master')
+            ->assertSee('Report Detail')
+            ->assertSee('Jawaban');
+
+        // Master membuka Report Detail peserta (identik dengan report user + info peserta & link ke review Master)
+        $this->actingAs($master, 'master')
+            ->get(route('master.results.report', $attempt))
+            ->assertOk()
+            ->assertSee('Siti Nurhaliza')
+            ->assertSee('Paket Analisis Master')
+            ->assertSee('Lihat Semua Jawaban &amp; Pembahasan', false)
+            ->assertSee(route('master.results.review', $attempt), false);
+
+        // Master membuka halaman Jawaban & Pembahasan peserta (memuat jawaban benar, salah, ragu-ragu, kosong)
+        $reviewResponse = $this->actingAs($master, 'master')
+            ->get(route('master.results.review', $attempt))
+            ->assertOk()
+            ->assertSee('Jawaban &amp; Pembahasan: Paket Analisis Master', false)
+            ->assertSee('Siti Nurhaliza')
+            ->assertSee('KEY MASTER rahasia soal 1.')
+            ->assertSee('Lihat Report Detail');
+
+        // Pastikan payload JSON memuat status benar, salah, ragu-ragu, kosong, dan route media Master
+        $reviewHtml = $reviewResponse->getContent();
+        $this->assertStringContainsString('"selected_option":"A"', $reviewHtml);
+        $this->assertStringContainsString('"is_correct":true', $reviewHtml);
+        $this->assertStringContainsString('"is_wrong":true', $reviewHtml);
+        $this->assertStringContainsString('"is_doubt":true', $reviewHtml);
+        $this->assertStringContainsString('"is_empty":true', $reviewHtml);
+        $this->assertStringContainsString(
+            str_replace('/', '\\/', route('master.results.media', [$attempt, 1, 'body'])),
+            $reviewHtml
+        );
+
+        // Master dapat mengakses gambar snapshot dari attempt selesai
+        $this->actingAs($master, 'master')
+            ->get(route('master.results.media', [$attempt, 1, 'body']))
+            ->assertOk();
     }
 }

@@ -105,6 +105,19 @@
                         @endforeach
                     </div>
                 </details>
+
+                {{-- Hasil Peserta --}}
+                <a
+                    href="{{ route('master.results.index') }}"
+                    @if ($active === 'results') aria-current="page" @endif
+                    class="flex min-h-11 items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-semibold transition-colors {{ $active === 'results' ? 'bg-navy text-white dark:bg-yellow dark:text-navy' : 'text-heading hover:bg-mist' }}"
+                >
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m19 9-5 5-4-4-3 3"/>
+                    </svg>
+                    <span>Hasil Peserta</span>
+                </a>
             </nav>
 
             <div class="mt-auto space-y-2.5 border-t border-line p-3">
@@ -189,6 +202,14 @@
                             @endforeach
                         </div>
                     </details>
+
+                    <a
+                        href="{{ route('master.results.index') }}"
+                        @if ($active === 'results') aria-current="page" @endif
+                        class="flex min-h-11 items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-semibold transition-colors {{ $active === 'results' ? 'bg-navy text-white dark:bg-yellow dark:text-navy' : 'text-heading hover:bg-mist' }}"
+                    >
+                        <span>Hasil Peserta</span>
+                    </a>
                 </nav>
 
                 <div class="mt-auto space-y-2.5 border-t border-line p-3">

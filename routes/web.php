@@ -32,6 +32,7 @@ use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\OfflineClassController;
 use App\Http\Controllers\Master\MasterAuthController;
 use App\Http\Controllers\Master\MasterPackageReviewController;
+use App\Http\Controllers\Master\MasterParticipantResultController;
 use App\Http\Controllers\Operator\OperatorAuthController;
 use App\Http\Controllers\Operator\OperatorDashboardController;
 use App\Http\Controllers\Operator\QuestionController;
@@ -310,6 +311,13 @@ Route::prefix($masterPath)->name('master.')->group(function () {
     Route::middleware('master.active')->group(function () {
         Route::get('/', [MasterPackageReviewController::class, 'index'])->name('packages.index');
         Route::get('/paket/{package:slug}/pembahasan', [MasterPackageReviewController::class, 'show'])->name('packages.review');
+        Route::get('/hasil-peserta', [MasterParticipantResultController::class, 'index'])->name('results.index');
+        Route::get('/hasil-peserta/{attempt}/report', [MasterParticipantResultController::class, 'report'])->name('results.report');
+        Route::get('/hasil-peserta/{attempt}/jawaban', [MasterParticipantResultController::class, 'review'])->name('results.review');
+        Route::get('/hasil-peserta/{attempt}/media/{position}/{slot}', [MasterParticipantResultController::class, 'media'])
+            ->whereNumber('position')
+            ->where('slot', 'body|explanation|option-[A-E]')
+            ->name('results.media');
         Route::post('/logout', [MasterAuthController::class, 'destroy'])->name('logout');
     });
 });

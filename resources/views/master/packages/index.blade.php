@@ -115,12 +115,18 @@
                                 @endif
                             </div>
 
-                            <div class="mt-auto pt-4">
+                            <div class="mt-auto flex flex-col gap-2 pt-4">
                                 <a
                                     href="{{ route('master.packages.review', $package) }}"
                                     class="inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-navy-dark dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep"
                                 >
                                     Buka Pembahasan
+                                </a>
+                                <a
+                                    href="{{ route('master.results.index', ['package_id' => $package->id]) }}"
+                                    class="inline-flex min-h-9 w-full items-center justify-center rounded-lg border border-line px-4 py-1.5 text-xs font-semibold text-heading transition-colors hover:bg-mist"
+                                >
+                                    Lihat Hasil Peserta
                                 </a>
                             </div>
                         </div>
