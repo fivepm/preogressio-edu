@@ -6,6 +6,7 @@ use App\Models\Bundle;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\PromoCode;
+use App\Models\TryoutAkbar;
 use App\Models\TryoutPackage;
 use App\Models\User;
 use App\Services\Paycraft\PaycraftClient;
@@ -296,6 +297,155 @@ class CheckoutService
                 rawCode: $promo->code,
                 user: $user,
                 scope: PromoCode::SCOPE_BUNDLE,
+                baseAmount: $originalAmount,
+                callback: fn () => $persist(),
+            );
+        }
+
+        return DB::transaction($persist);
+    }
+
+    /**
+     * Membuat atau menggunakan ulang order pending untuk Try Out Akbar.
+     * Batas pendaftaran dicek di server (105 menit sebelum jadwal selesai) dan expires_at dipotong agar tidak melewatinya.
+     */
+    public function createOrReuseAkbarOrder(
+        User $user,
+        TryoutAkbar $akbar,
+        string $method,
+        ?string $bankCode = null,
+        ?PromoCode $promo = null,
+        int $promoDiscount = 0,
+    ): Order {
+        if (! $akbar->isRegistrationOpen()) {
+            throw ValidationException::withMessages([
+                'akbar' => 'Pendaftaran Try Out Akbar ini sudah ditutup.',
+            ]);
+        }
+
+        if ($user->hasActiveAkbarEntitlement($akbar)) {
+            throw ValidationException::withMessages([
+                'akbar' => 'Kamu sudah terdaftar pada Try Out Akbar ini.',
+            ]);
+        }
+
+        $normalizedMethod = strtolower(trim($method));
+        $normalizedBankCode = $normalizedMethod === Payment::METHOD_VA && $bankCode !== null
+            ? strtoupper(trim($bankCode))
+            : null;
+
+        $originalAmount = $akbar->effectivePrice();
+        $appliedDiscount = $promo !== null ? min($originalAmount, max(0, $promoDiscount)) : 0;
+        $amount = max(0, $originalAmount - $appliedDiscount);
+        $registrationClosesAt = $akbar->registrationClosesAt();
+
+        $existingOrder = Order::query()
+            ->with(['tryoutAkbar', 'payment'])
+            ->where('user_id', $user->id)
+            ->where('item_type', Order::ITEM_TYPE_AKBAR)
+            ->where('tryout_akbar_id', $akbar->id)
+            ->where('status', Order::STATUS_PENDING)
+            ->where('amount', $amount)
+            ->when(
+                $promo === null,
+                fn ($q) => $q->whereNull('promo_code_id'),
+                fn ($q) => $q->where('promo_code_id', $promo->id),
+            )
+            ->where(function ($query) {
+                $query->whereNull('expires_at')->orWhere('expires_at', '>', now());
+            })
+            ->whereHas('payment', function ($query) use ($normalizedMethod, $normalizedBankCode) {
+                $query->where('method', $normalizedMethod);
+                if ($normalizedMethod === Payment::METHOD_VA) {
+                    $query->where('bank_code', $normalizedBankCode);
+                }
+            })
+            ->latest('id')
+            ->first();
+
+        if ($existingOrder !== null) {
+            if ($existingOrder->expires_at === null || $existingOrder->expires_at->gt($registrationClosesAt)) {
+                $existingOrder->update(['expires_at' => $registrationClosesAt]);
+            }
+
+            return $existingOrder;
+        }
+
+        $prefix = $normalizedMethod === Payment::METHOD_VA ? 'VA' : 'QR';
+        $refClient = "PRG-AKB-{$prefix}-{$user->id}-{$akbar->id}-".now()->format('ymdHis').'-'.strtoupper(Str::random(4));
+
+        $provider = $this->createPaycraftInvoice(
+            method: $normalizedMethod,
+            bankCode: $normalizedBankCode,
+            refClient: $refClient,
+            amount: $amount,
+            note: "Pendaftaran {$akbar->name}",
+        );
+
+        $adminFee = $provider['admin_fee'] ?? 0;
+        $grandTotal = $provider['grand_total'] ?? ($amount + $adminFee);
+        $expiresAt = $this->resolveExpiresAt($provider['expired_at'], $normalizedMethod);
+        if ($expiresAt->gt($registrationClosesAt)) {
+            $expiresAt = $registrationClosesAt->copy();
+        }
+
+        $persist = function () use (
+            $user,
+            $akbar,
+            $promo,
+            $refClient,
+            $originalAmount,
+            $appliedDiscount,
+            $amount,
+            $adminFee,
+            $grandTotal,
+            $expiresAt,
+            $normalizedMethod,
+            $normalizedBankCode,
+            $provider,
+        ): Order {
+            if (! $akbar->isRegistrationOpen()) {
+                throw ValidationException::withMessages([
+                    'akbar' => 'Pendaftaran Try Out Akbar ini sudah ditutup.',
+                ]);
+            }
+
+            $order = Order::query()->create([
+                'user_id' => $user->id,
+                'item_type' => Order::ITEM_TYPE_AKBAR,
+                'package_id' => null,
+                'tryout_akbar_id' => $akbar->id,
+                'promo_code_id' => $promo?->id,
+                'promo_code' => $promo?->code,
+                'ref_client' => $refClient,
+                'original_amount' => $originalAmount,
+                'promo_discount' => $appliedDiscount,
+                'amount' => $amount,
+                'admin_fee' => $adminFee,
+                'grand_total' => $grandTotal,
+                'status' => Order::STATUS_PENDING,
+                'expires_at' => $expiresAt,
+            ]);
+
+            $order->payment()->create([
+                'method' => $normalizedMethod,
+                'bank_code' => $normalizedBankCode,
+                'ref' => $provider['ref'],
+                'va_number' => $provider['va_number'],
+                'qris_data' => $provider['qris_data'],
+                'checkout_url' => $provider['checkout_url'],
+                'provider_status' => $provider['status'] ?? 'pending',
+                'raw_response' => $provider['raw'],
+            ]);
+
+            return $order->load(['tryoutAkbar', 'payment']);
+        };
+
+        if ($promo !== null) {
+            return $this->promoCodeService->withValidatedPromoLock(
+                rawCode: $promo->code,
+                user: $user,
+                scope: PromoCode::SCOPE_TRYOUT_AKBAR,
                 baseAmount: $originalAmount,
                 callback: fn () => $persist(),
             );

@@ -35,6 +35,13 @@
                 : '#',
         ],
         [
+            'key' => 'akbar',
+            'label' => 'Try Out Akbar',
+            'href' => \Illuminate\Support\Facades\Route::has('akbar.index')
+                ? route('akbar.index')
+                : '#',
+        ],
+        [
             'key' => 'my-packages',
             'label' => 'Paket Try Out Saya',
             'href' => route('packages.mine'),

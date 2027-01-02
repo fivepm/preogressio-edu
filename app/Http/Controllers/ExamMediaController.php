@@ -22,9 +22,16 @@ class ExamMediaController extends Controller
             abort(403, 'Anda tidak memiliki izin mengakses media ujian ini.');
         }
 
-        // Gambar pembahasan tidak boleh diakses sebelum ujian selesai.
-        if ($slot === 'explanation' && ! $attempt->isFinished()) {
-            abort(403, 'Media pembahasan hanya dapat dilihat setelah ujian selesai.');
+        // Gambar pembahasan tidak boleh diakses sebelum ujian selesai (atau sebelum jadwal Akbar selesai).
+        if ($slot === 'explanation') {
+            if (! $attempt->isFinished()) {
+                abort(403, 'Media pembahasan hanya dapat dilihat setelah ujian selesai.');
+            }
+
+            $akbar = $attempt->package()->with('tryoutAkbar')->first()?->tryoutAkbar;
+            if ($akbar !== null && ! $akbar->isResultsUnlocked()) {
+                abort(403, 'Media pembahasan Try Out Akbar hanya dapat dilihat setelah jadwal selesai.');
+            }
         }
 
         $path = $this->snapshotService->resolveMediaPathFromSnapshot($attempt, $position, $slot);

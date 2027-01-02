@@ -37,6 +37,7 @@ use App\Http\Controllers\PackageThumbnailController;
 use App\Http\Controllers\PaycraftWebhookController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionMediaController;
+use App\Http\Controllers\TryoutAkbarController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -98,6 +99,10 @@ Route::middleware(['auth', 'single.device'])->group(function () {
         Route::get('/paket-belajar/{bundle:slug}', [BundleCatalogController::class, 'show'])->name('bundles.show');
         Route::post('/paket-belajar/{bundle:slug}/cek-promo', [BundleCatalogController::class, 'checkPromo'])->name('bundles.promo.check');
         Route::post('/paket-belajar/{bundle:slug}/checkout', [BundleCatalogController::class, 'checkout'])->name('bundles.checkout');
+        Route::get('/tryout-akbar', [TryoutAkbarController::class, 'index'])->name('akbar.index');
+        Route::get('/tryout-akbar/{akbar:slug}', [TryoutAkbarController::class, 'show'])->name('akbar.show');
+        Route::post('/tryout-akbar/{akbar:slug}/cek-promo', [TryoutAkbarController::class, 'checkPromo'])->name('akbar.promo.check');
+        Route::post('/tryout-akbar/{akbar:slug}/checkout', [TryoutAkbarController::class, 'checkout'])->name('akbar.checkout');
         Route::get('/paket-saya', [PackageCatalogController::class, 'myPackages'])->name('packages.mine');
         Route::get('/paket/{package:slug}', [PackageCatalogController::class, 'show'])->name('packages.show');
         Route::post('/paket/{package:slug}/cek-promo', [PackageCatalogController::class, 'checkPromo'])->name('packages.promo.check');
