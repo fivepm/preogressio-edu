@@ -14,6 +14,7 @@ export default defineConfig({
                 'resources/css/exam.css',
                 'resources/js/exam.js',
                 'resources/js/video-upload.js',
+                'resources/js/video-player.js',
             ],
             refresh: true,
             fonts: [

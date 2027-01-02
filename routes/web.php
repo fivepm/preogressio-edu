@@ -41,6 +41,7 @@ use App\Http\Controllers\PaycraftWebhookController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionMediaController;
 use App\Http\Controllers\TryoutAkbarController;
+use App\Http\Controllers\VideoController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -129,6 +130,9 @@ Route::middleware(['auth', 'single.device'])->group(function () {
         Route::get('/transaksi/{order}', [OrderController::class, 'show'])->name('orders.show');
         Route::get('/transaksi/{order}/status', [OrderController::class, 'status'])->name('orders.status');
         Route::post('/transaksi/{order}/batal', [OrderController::class, 'cancel'])->name('orders.cancel');
+
+        Route::get('/video/{video}', [VideoController::class, 'show'])->name('videos.show');
+        Route::post('/video/{video}/progres', [VideoController::class, 'saveProgress'])->name('videos.progress.store');
     });
 });
 

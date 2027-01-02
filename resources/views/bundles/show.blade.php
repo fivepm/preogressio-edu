@@ -189,6 +189,16 @@
                 @endforeach
             </div>
         </section>
+
+        @if (isset($accessibleVideos) && $accessibleVideos->isNotEmpty())
+            <x-video-list
+                :videos="$accessibleVideos"
+                :progress-map="$videoProgressMap"
+                source="bundling"
+                :ref-slug="$bundle->slug"
+                title="Video Pembelajaran Bundling"
+            />
+        @endif
     </div>
 
     {{-- Modal Checkout Bundling --}}

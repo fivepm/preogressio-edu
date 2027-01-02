@@ -14,6 +14,7 @@ use App\Services\ExamScoringService;
 use App\Services\PackageCompositionService;
 use App\Services\Paycraft\PaycraftException;
 use App\Services\PromoCodeService;
+use App\Services\VideoAccessService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,6 +33,7 @@ class PackageCatalogController extends Controller
         private readonly ExamScoringService $examScoringService,
         private readonly PackageCompositionService $compositionService,
         private readonly PromoCodeService $promoCodeService,
+        private readonly VideoAccessService $videoAccessService,
     ) {}
 
     public function index(Request $request): View
@@ -127,6 +129,9 @@ class PackageCatalogController extends Controller
             }
         }
 
+        $accessibleVideos = $this->videoAccessService->accessibleVideosForPackage($user, $package);
+        $videoProgressMap = $this->videoAccessService->progressMapForUser($user, $accessibleVideos);
+
         return view('packages.show', [
             'package' => $package,
             'activeEntitlement' => $activeEntitlement,
@@ -138,6 +143,8 @@ class PackageCatalogController extends Controller
             'durationMinutes' => (int) config('progressio.exam.duration_minutes', 100),
             'paymentMethods' => $paymentMethods,
             'paymentMethodsError' => $paymentMethodsError,
+            'accessibleVideos' => $accessibleVideos,
+            'videoProgressMap' => $videoProgressMap,
         ]);
     }
 

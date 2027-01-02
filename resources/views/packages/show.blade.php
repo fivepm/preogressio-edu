@@ -266,6 +266,18 @@
                                 </div>
                             </div>
                         </div>
+
+                        @if (isset($accessibleVideos) && $accessibleVideos->isNotEmpty())
+                            <div class="pt-4">
+                                <x-video-list
+                                    :videos="$accessibleVideos"
+                                    :progress-map="$videoProgressMap"
+                                    source="paket"
+                                    :ref-slug="$package->slug"
+                                    title="Video Pembelajaran Paket"
+                                />
+                            </div>
+                        @endif
                     </div>
 
                     {{-- Tabel Perolehan Nilai Pertama & Terbaru (muncul saat sudah pernah selesai) --}}
