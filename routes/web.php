@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\PromoCodeManagementController;
 use App\Http\Controllers\Admin\SubMaterialManagementController;
 use App\Http\Controllers\Admin\TransactionManagementController;
 use App\Http\Controllers\Admin\TryoutAkbarManagementController;
+use App\Http\Controllers\Admin\VideoManagementController;
 use App\Http\Controllers\Auth\CompleteProfileController;
 use App\Http\Controllers\Auth\EmailOtpVerificationController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BundleCatalogController;
+use App\Http\Controllers\BunnyWebhookController;
 use App\Http\Controllers\DashboardBannerMediaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExamController;
@@ -139,6 +141,9 @@ Route::prefix('webhooks/paycraft')->name('webhooks.paycraft.')->group(function (
     Route::post('/qris', [PaycraftWebhookController::class, 'handleQris'])->name('qris');
 });
 
+Route::post('/webhooks/bunny/stream', [BunnyWebhookController::class, 'handleStream'])
+    ->name('webhooks.bunny.stream');
+
 $adminPath = (string) config('progressio.admin.path', 'admin');
 Route::prefix($adminPath)->name('admin.')->group(function () {
     Route::get('/login', [AdminAuthController::class, 'create'])->name('login');
@@ -180,6 +185,15 @@ Route::prefix($adminPath)->name('admin.')->group(function () {
         Route::get('/akbars/{akbar}/edit', [TryoutAkbarManagementController::class, 'edit'])->name('akbars.edit');
         Route::put('/akbars/{akbar}', [TryoutAkbarManagementController::class, 'update'])->name('akbars.update');
         Route::delete('/akbars/{akbar}', [TryoutAkbarManagementController::class, 'destroy'])->name('akbars.destroy');
+
+        Route::get('/videos', [VideoManagementController::class, 'index'])->name('videos.index');
+        Route::get('/videos/create', [VideoManagementController::class, 'create'])->name('videos.create');
+        Route::post('/videos/init-upload', [VideoManagementController::class, 'initUpload'])->name('videos.init-upload');
+        Route::post('/videos/{video}/upload-signature', [VideoManagementController::class, 'uploadSignature'])->name('videos.upload-signature');
+        Route::post('/videos/{video}/sync-status', [VideoManagementController::class, 'syncStatus'])->name('videos.sync-status');
+        Route::get('/videos/{video}/edit', [VideoManagementController::class, 'edit'])->name('videos.edit');
+        Route::put('/videos/{video}', [VideoManagementController::class, 'update'])->name('videos.update');
+        Route::delete('/videos/{video}', [VideoManagementController::class, 'destroy'])->name('videos.destroy');
 
         Route::get('/packages/{package}/questions', [PackageQuestionController::class, 'edit'])->name('packages.questions.edit');
         Route::post('/packages/{package}/questions', [PackageQuestionController::class, 'attach'])->name('packages.questions.attach');

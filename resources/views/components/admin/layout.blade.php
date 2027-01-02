@@ -53,6 +53,14 @@
             'icon' => 'award',
         ],
         [
+            'key' => 'videos',
+            'label' => 'Video Belajar',
+            'href' => \Illuminate\Support\Facades\Route::has('admin.videos.index')
+                ? route('admin.videos.index')
+                : '#',
+            'icon' => 'video',
+        ],
+        [
             'key' => 'package-exports',
             'label' => 'Export PDF',
             'href' => \Illuminate\Support\Facades\Route::has('admin.package-exports.index')
@@ -197,6 +205,12 @@
                                 <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <circle cx="7.5" cy="15.5" r="4.5"/>
                                     <path stroke-linecap="round" stroke-linejoin="round" d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>
+                                </svg>
+                                @break
+                            @case('video')
+                                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/>
+                                    <rect width="14" height="12" x="2" y="6" rx="2"/>
                                 </svg>
                                 @break
                         @endswitch

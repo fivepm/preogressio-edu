@@ -13,6 +13,7 @@ export default defineConfig({
                 'resources/js/question-editor.js',
                 'resources/css/exam.css',
                 'resources/js/exam.js',
+                'resources/js/video-upload.js',
             ],
             refresh: true,
             fonts: [
