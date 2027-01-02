@@ -6,8 +6,8 @@ Aplikasi web **Progressio Edu Solutions** untuk bimbingan belajar SKD (TWK, TIU,
 - **Stack**: PHP 8.3.30, Laravel 13.49.0, `laravel/socialite` ^5.33, `symfony/html-sanitizer` ^7.4, `phpoffice/phpspreadsheet` ^5.14, Blade, Alpine.js (`alpinejs` ^3.15), MySQL (lokal/produksi), SQLite `:memory:` (PHPUnit 12.5.12), Tailwind CSS 4 (`@tailwindcss/vite` ^4.0.0), Vite 8 (`^8.0.0`), `laravel-vite-plugin` ^3.1 (Bunny Fonts: Poppins 700 & Plus Jakarta Sans 400/600/700), GSAP ^3.15.1, Quill, KaTeX, MathLive, Node v22.22.0.
 
 ## 2. Status Saat Ini
-- **Fase**: Fase 7 (Video Pembelajaran Bunny Stream, Grup Diskusi, dan Kelas Offline) selesai di level kode dan test otomatis pada branch `fitur/fase-7-video-kelas` (Tugas 1–5 selesai, menunggu uji manual & review sebelum merge ke `main`).
-- **Branch aktif**: `fitur/fase-7-video-kelas` (dibuat dari `main` pasca merge Fase 6 `a0794b4`).
+- **Fase**: Fase 7 (Video Pembelajaran Bunny Stream, Grup Diskusi, dan Kelas Offline) selesai dan sudah di-merge ke `main`.
+- **Branch aktif**: `main` (branch `fitur/fase-7-video-kelas` sudah di-merge ke `main` dan dihapus lokal maupun remote).
 - **Deploy & Uji**: Uji otomatis seluruhnya lulus (**196 test, 1642 assertions**). Seluruh 3 migration Fase 7 (`2027_01_04_000001`..`2027_01_04_000003`) sudah dijalankan di MySQL lokal dan aset Vite (`video-upload.js`, `video-player.js`) sudah ter-build.
 
 ## 3. Pekerjaan Selesai
