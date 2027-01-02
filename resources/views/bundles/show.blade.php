@@ -165,6 +165,12 @@
                         <div class="flex flex-wrap items-center gap-2">
                             @if ($item['entitlement'] !== null)
                                 <a
+                                    href="{{ route('leaderboard.package', $pkg) }}"
+                                    class="inline-flex min-h-10 items-center justify-center rounded-lg border border-line bg-surface px-3.5 py-2 text-xs font-semibold text-heading transition-colors hover:bg-mist"
+                                >
+                                    Leaderboard
+                                </a>
+                                <a
                                     href="{{ route('packages.show', $pkg) }}"
                                     class="inline-flex min-h-10 items-center justify-center rounded-lg bg-navy px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-navy-dark dark:bg-yellow dark:font-bold dark:text-navy dark:hover:bg-gold-deep"
                                 >

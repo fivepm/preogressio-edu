@@ -116,6 +116,13 @@
                                     Soal paket ini sedang dilengkapi tim soal (belum mencapai 110 soal siap pakai).
                                 </span>
                             @endif
+
+                            <a
+                                href="{{ route('leaderboard.package', $package) }}"
+                                class="inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-heading transition-colors hover:bg-mist"
+                            >
+                                Lihat Leaderboard
+                            </a>
                         </div>
                     @endif
                 </div>
