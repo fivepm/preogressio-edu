@@ -61,6 +61,14 @@
             'icon' => 'video',
         ],
         [
+            'key' => 'classes',
+            'label' => 'Kelas Offline',
+            'href' => \Illuminate\Support\Facades\Route::has('admin.classes.index')
+                ? route('admin.classes.index')
+                : '#',
+            'icon' => 'users',
+        ],
+        [
             'key' => 'package-exports',
             'label' => 'Export PDF',
             'href' => \Illuminate\Support\Facades\Route::has('admin.package-exports.index')

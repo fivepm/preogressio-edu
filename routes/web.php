@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\BundleManagementController;
 use App\Http\Controllers\Admin\DashboardBannerManagementController;
 use App\Http\Controllers\Admin\EntitlementManagementController;
 use App\Http\Controllers\Admin\MasterManagementController;
+use App\Http\Controllers\Admin\OfflineClassManagementController;
 use App\Http\Controllers\Admin\OperatorManagementController;
 use App\Http\Controllers\Admin\PackageManagementController;
 use App\Http\Controllers\Admin\PackagePdfExportController;
@@ -28,6 +29,7 @@ use App\Http\Controllers\ExamController;
 use App\Http\Controllers\ExamMediaController;
 use App\Http\Controllers\ExamReportController;
 use App\Http\Controllers\LeaderboardController;
+use App\Http\Controllers\OfflineClassController;
 use App\Http\Controllers\Master\MasterAuthController;
 use App\Http\Controllers\Master\MasterPackageReviewController;
 use App\Http\Controllers\Operator\OperatorAuthController;
@@ -133,6 +135,12 @@ Route::middleware(['auth', 'single.device'])->group(function () {
 
         Route::get('/video/{video}', [VideoController::class, 'show'])->name('videos.show');
         Route::post('/video/{video}/progres', [VideoController::class, 'saveProgress'])->name('videos.progress.store');
+
+        Route::get('/kelas-offline', [OfflineClassController::class, 'index'])->name('classes.index');
+        Route::get('/kelas-saya', [OfflineClassController::class, 'mine'])->name('classes.mine');
+        Route::get('/kelas-offline/{offlineClass:slug}', [OfflineClassController::class, 'show'])->name('classes.show');
+        Route::post('/kelas-offline/{offlineClass:slug}/cek-promo', [OfflineClassController::class, 'checkPromo'])->name('classes.promo.check');
+        Route::post('/kelas-offline/{offlineClass:slug}/checkout', [OfflineClassController::class, 'checkout'])->name('classes.checkout');
     });
 });
 
@@ -198,6 +206,16 @@ Route::prefix($adminPath)->name('admin.')->group(function () {
         Route::get('/videos/{video}/edit', [VideoManagementController::class, 'edit'])->name('videos.edit');
         Route::put('/videos/{video}', [VideoManagementController::class, 'update'])->name('videos.update');
         Route::delete('/videos/{video}', [VideoManagementController::class, 'destroy'])->name('videos.destroy');
+
+        Route::get('/classes', [OfflineClassManagementController::class, 'index'])->name('classes.index');
+        Route::get('/classes/create', [OfflineClassManagementController::class, 'create'])->name('classes.create');
+        Route::post('/classes', [OfflineClassManagementController::class, 'store'])->name('classes.store');
+        Route::get('/classes/{offlineClass}', [OfflineClassManagementController::class, 'show'])->name('classes.show');
+        Route::get('/classes/{offlineClass}/edit', [OfflineClassManagementController::class, 'edit'])->name('classes.edit');
+        Route::put('/classes/{offlineClass}', [OfflineClassManagementController::class, 'update'])->name('classes.update');
+        Route::delete('/classes/{offlineClass}', [OfflineClassManagementController::class, 'destroy'])->name('classes.destroy');
+        Route::post('/classes/{offlineClass}/participants', [OfflineClassManagementController::class, 'addParticipant'])->name('classes.participants.store');
+        Route::patch('/classes/{offlineClass}/enrollments/{enrollment}/extend', [OfflineClassManagementController::class, 'extendEnrollment'])->name('classes.enrollments.extend');
 
         Route::get('/packages/{package}/questions', [PackageQuestionController::class, 'edit'])->name('packages.questions.edit');
         Route::post('/packages/{package}/questions', [PackageQuestionController::class, 'attach'])->name('packages.questions.attach');
